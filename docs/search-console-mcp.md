@@ -59,16 +59,39 @@ Download an OAuth client ID JSON from the same Credentials screen, then in
 Drop `GSC_SKIP_OAUTH`. A browser opens on first use and the token is cached
 afterwards. This cannot work in the web/remote environment.
 
+### Claude Code on the web — pass the key as an environment variable
+
+A path is no use in the web environment: the container is rebuilt from the
+repo each session and reclaimed afterwards, so there is no file to point at,
+and the key must not go in the repo. `scripts/gsc-mcp.sh` (what `.mcp.json`
+actually launches) accepts the key's *contents* instead and writes it to
+`$TMPDIR/gsc-mcp-<uid>/service_account.json` at mode 0600 before starting the
+server.
+
+In the environment's configuration, set **one** of:
+
+| Variable | Value |
+| --- | --- |
+| `GSC_SERVICE_ACCOUNT_JSON` | the entire contents of the downloaded key file |
+| `GSC_SERVICE_ACCOUNT_B64` | the same, base64-encoded — use this if the settings UI mangles quotes or newlines |
+
+An explicit `GSC_CREDENTIALS_PATH` always takes precedence, so setting one of
+these changes nothing for a laptop that already works.
+
+Verified end to end with a stand-in key: with neither variable set the path
+stays unset; with either one set the file is created at 0600 and
+`GSC_CREDENTIALS_PATH` points at it; and with `GSC_CREDENTIALS_PATH` also set,
+that path wins.
+
 ## Two things to expect
 
 **It is not available in the session that added it.** `.mcp.json` is read when
 a session starts, so the `gsc` tools appear in the *next* session.
 
-**The remote container is ephemeral.** Anything written to disk there —
-including a credentials file — is gone when the container is reclaimed. For
-the web environment, either re-supply the file each session or set
-`GSC_CREDENTIALS_PATH` in the environment's configuration and keep the file on
-persistent storage. Locally there is nothing to do; the path just stays valid.
+**`.mcp.json` runs the launcher by a relative path** (`sh scripts/gsc-mcp.sh`),
+which assumes Claude Code was started from the repo root — the usual case. If
+you start it from a subdirectory and the server fails to launch, change the arg
+to an absolute path.
 
 ## What it can reach
 

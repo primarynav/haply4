@@ -5,10 +5,9 @@
       "url": "https://mcp.supabase.com/mcp?project_ref=ignlircqmifvmxnmwjks&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching"
     },
     "gsc": {
-      "command": "uvx",
-      "args": ["mcp-search-console"],
+      "command": "sh",
+      "args": ["scripts/gsc-mcp.sh"],
       "env": {
-        "GSC_CREDENTIALS_PATH": "${GSC_CREDENTIALS_PATH:-}",
         "GSC_SKIP_OAUTH": "true"
       }
     }
