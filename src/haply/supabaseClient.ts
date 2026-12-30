@@ -25,3 +25,5 @@ const SUPABASE_PUBLISHABLE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY |
 export const IS_STAGING_BACKEND = SUPABASE_URL !== PRODUCTION_URL;
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+export const SUPABASE_AUTH_SETTINGS_URL = `${SUPABASE_URL}/auth/v1/settings?apikey=${encodeURIComponent(SUPABASE_PUBLISHABLE_KEY)}`;

@@ -134,10 +134,10 @@ export function applyFilters(pool: Profile[], f: DiscoverFilters, hidden: string
     if (f.originLat !== undefined && f.originLng !== undefined && p.lat !== undefined && p.lng !== undefined) {
       miles = distanceMiles(f.originLat, f.originLng, p.lat, p.lng);
       if (f.radius > 0 && miles > f.radius) continue;
-    } else if (f.radius > 0) {
-      // A radius was requested but one side has no coordinates — can't honour it.
-      continue;
     }
+    // No coordinates for them: keep them, sorted last and with no distance shown.
+    // The search box pre-fills a radius, so excluding them here hid every member
+    // who hadn't given a ZIP the moment someone pressed Search.
 
     out.push({ profile: p, miles });
   }

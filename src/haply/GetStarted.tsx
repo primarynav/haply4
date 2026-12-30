@@ -239,7 +239,7 @@ export function GetStarted({ h }: { h: H }) {
             </button>
           </div>
           <p style={{ fontSize: 13, color: '#78716C', textAlign: 'center', margin: '16px 0 0', lineHeight: 1.6 }}>
-            Next step: create your free account with Google, Facebook, or Apple.
+            Next step: create your free account.
             <br />
             Trust and privacy first — your details are never shown publicly.
           </p>

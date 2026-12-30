@@ -1,3 +1,4 @@
+import { SafetyMenu } from './MemberTools';
 import { avatarForPost, generatedAvatarDataUri } from './avatars';
 import { IdentityLink } from './CommunityIdentity';
 import { CATS, type Post } from './data';
@@ -10,7 +11,7 @@ function engagementScore(h: H, p: Post): number {
 }
 
 export function filteredPosts(h: H): Post[] {
-  const byCat = h.commCat === 'All Topics' ? h.posts : h.posts.filter((p) => p.cat === h.commCat);
+  const byCat = (h.commCat === 'All Topics' ? h.posts : h.posts.filter((p) => p.cat === h.commCat)).filter((p) => !p.userId || !h.blocked.includes(p.userId));
   // Pinned posts (staff announcements) always lead, regardless of sort — same convention as a subreddit's sticky post.
   const pinned = byCat.filter((p) => p.time === 'Pinned');
   const rest = byCat.filter((p) => p.time !== 'Pinned');
@@ -88,7 +89,7 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
   const liked = !!h.postLikes[post.id];
   const av = avatarForPost(post);
   const open = !!h.commentsOpen[post.id];
-  const list = h.comments[post.id] || [];
+  const list = (h.comments[post.id] || []).filter((c) => !h.blocked.includes(c.userId));
   const nameBlock = (
     <>
       <img src={av.src} alt={post.name} style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, background: '#F0E9E2' }} />
@@ -124,6 +125,7 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1 }}>{nameBlock}</div>
           )}
           <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 999 }}>{post.cat}</span>
+          {post.userId && post.userId !== h.user?.id && <SafetyMenu h={h} target={{ id: post.userId, name: post.name, postId: post.id }} />}
         </div>
         <h3 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 6px', color: '#211D1A' }}>{post.title}</h3>
         <p style={{ fontSize: 15, color: '#44403C', margin: '0 0 14px', lineHeight: 1.6 }}>{post.body}</p>
@@ -148,6 +150,11 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
                       <span style={{ fontSize: 13, fontWeight: 600 }}>{c.name}</span>
                     </IdentityLink>
                     <span style={{ fontSize: 11, color: '#A8A29E' }}>{c.time}</span>
+                    {h.user && c.userId !== h.user.id && (
+                      <span style={{ marginLeft: 'auto' }}>
+                        <SafetyMenu h={h} target={{ id: c.userId, name: c.name, commentId: c.id }} />
+                      </span>
+                    )}
                   </div>
                   <p style={{ fontSize: 14, color: '#44403C', margin: '2px 0 0', lineHeight: 1.5 }}>{c.body}</p>
                 </div>

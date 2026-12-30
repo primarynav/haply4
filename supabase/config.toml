@@ -1,0 +1,9 @@
+project_id = "ignlircqmifvmxnmwjks"
+
+# These two are called by services that hold no Supabase login. Each does its
+# own check: PayPal's signature, and a Vault-held secret for the purge.
+[functions.paypal-webhook]
+verify_jwt = false
+
+[functions.purge-verification-docs]
+verify_jwt = false

@@ -90,7 +90,7 @@ export const TERMS_OF_SERVICE: LegalSection[] = [
 export const PRIVACY_POLICY: LegalSection[] = [
   {
     heading: 'What we collect',
-    body: 'Account information (name, email), profile details you choose to share (age, city, interests, intro), community posts and comments, and — if you use divorce verification — the details you enter (claimed status, legal name(s), date of birth, jurisdiction, approximate finalization date) and the document you upload.'
+    body: 'Account information (name, email), profile details you choose to share (age, gender, city, ZIP code, interests, intro and a photo), messages you exchange with matches, reports you make, community posts and comments, and — if you use divorce verification — the details you enter (claimed status, legal name(s), date of birth, jurisdiction, approximate finalization date) and the document you upload.'
   },
   {
     heading: 'How AI is used',
@@ -106,7 +106,7 @@ export const PRIVACY_POLICY: LegalSection[] = [
   },
   {
     heading: 'What other members see',
-    body: 'Your display name, age, city, interests, intro, and community posts/comments are visible to other members. Your verification badge status (verified or not) is visible to other members — that visibility is the point of the feature. Your uploaded document, legal name at time of divorce (if different from your display name), date of birth, and exact address are never shown to other members. Your document is not read by our staff as part of an ordinary verification — that decision is automated. A member of our team can open it only where you have asked us to review a decision, or where the automated check could not resolve it and the submission was referred for review; every such access is logged against the individual reviewer.'
+    body: 'Your first name, age, city, interests and intro are visible to other members. Community posts and comments are public: anyone can read them, with your first name, without logging in. Your profile photo is checked by a person and is then visible only to verified members. If a member reports a conversation, our reviewer can see its most recent messages. Your verification badge status (verified or not) is visible to other members — that visibility is the point of the feature. Your uploaded document, legal name at time of divorce (if different from your display name), date of birth, and exact address are never shown to other members. Your document is not read by our staff as part of an ordinary verification — that decision is automated. A member of our team can open it only where you have asked us to review a decision, or where the automated check could not resolve it and the submission was referred for review; every such access is logged against the individual reviewer.'
   },
   {
     heading: 'Your rights',

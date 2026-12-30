@@ -252,6 +252,7 @@ export interface MemberRow {
   wants_more_kids: string | null;
   last_active: string | null;
   total_count: number;
+  photo_path?: string | null;
 }
 
 export const POSTS: Post[] = COMMUNITY_POSTS;
@@ -281,4 +282,4 @@ export function violatesLanguagePolicy(text: string): boolean {
   return FLAGGED.some((w) => (w.includes(' ') ? t.includes(' ' + w + ' ') : words.some((word) => word === w || word.startsWith(w))));
 }
 
-export const INVITE_LINK = 'https://haply.com/invite/second-chapter';
+export const INVITE_LINK = 'https://happilyeverafteragain.com/?ref=friend';
