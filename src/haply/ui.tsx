@@ -20,7 +20,7 @@ export function Ic({ name, fill, size, color, style }: { name: string; fill?: bo
   // contains it — "Continue arrow_forward", "Send send" — which is what a screen
   // reader announces.
   return (
-    <span className={fill ? 'msf' : 'mso'} aria-hidden="true" style={{ fontSize: size, color, ...style }}>
+    <span className={fill ? 'msf' : 'mso'} aria-hidden="true" translate="no" style={{ fontSize: size, color, ...style }}>
       {name}
     </span>
   );
@@ -52,7 +52,7 @@ export const serif = "'Source Serif 4',Georgia,serif";
 export function TrustChip({ verified, demo, size = 13 }: { verified?: boolean; demo?: boolean; size?: number }) {
   if (demo) {
     return (
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F5F5F4', color: '#57534E', border: '1px solid #E7E5E4', borderRadius: 999, padding: '3px 10px', fontSize: size, fontWeight: 600 }}>
+      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F5F5F4', color: '#57534E', border: '1px solid #E7E5E4', borderRadius: 999, padding: '3px 10px', fontSize: Math.max(size, 14), fontWeight: 600, whiteSpace: 'nowrap' }}>
         <Ic name="info" size={size} />
         Example profile
       </span>
@@ -60,7 +60,7 @@ export function TrustChip({ verified, demo, size = 13 }: { verified?: boolean; d
   }
   if (!verified) return null;
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F0FDF4', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 999, padding: '3px 10px', fontSize: size, fontWeight: 600 }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F0FDF4', color: '#166534', border: '1px solid #BBF7D0', borderRadius: 999, padding: '3px 10px', fontSize: Math.max(size, 14), fontWeight: 600, whiteSpace: 'nowrap' }}>
       <Ic name="verified" fill size={size} />
       Verified
     </span>

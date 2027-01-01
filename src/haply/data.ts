@@ -1,4 +1,3 @@
-import { GENERATED_PROFILES } from './generatedProfiles';
 import { COMMUNITY_POSTS } from './communityPosts';
 import type { CustodySchedule, KidsAgeBand, WantsMoreKids } from './journey';
 
@@ -139,25 +138,23 @@ const SEED_PROFILES: Profile[] = [
  */
 export const DEMO_PROFILES_ENABLED = import.meta.env.VITE_DEMO_PROFILES === '1';
 
-/**
- * The 2,000-person sample pool, built whether or not it is shown.
- *
- * Every entry is marked `demo`, which is what makes the UI label it "Example
- * profile" and refuse it a verification badge. Marked in one place rather than
- * on 2,000 literals so a new batch cannot forget.
- */
-export const DEMO_PROFILES: Profile[] =
-  // GENERATED_PROFILES is parsed from JSON, where the ids are still numbers.
-  [...SEED_PROFILES, ...GENERATED_PROFILES].map((p) => ({ ...p, id: String(p.id), demo: true, divorceVerified: false }));
+const asDemo = (p: Profile): Profile => ({ ...p, id: String(p.id), demo: true, divorceVerified: false });
 
 /**
- * The sample profiles every session sees. Off unless VITE_DEMO_PROFILES=1.
+ * The 2,000-person sample pool, fetched only when something shows it.
  *
- * Test accounts get them separately, at runtime — see `showDemoProfiles` in
- * HaplyApp — so one person can exercise Discover and the matchmaker against a
- * populated pool without 2,000 invented people appearing on the public site.
+ * It is 1.5 MB, and it used to be part of the file every visitor's phone had to
+ * download and read before the first screen appeared. Every entry is marked
+ * `demo`, which is what makes the UI label it "Example profile" and refuse it a
+ * verification badge.
  */
-export const PROFILES: Profile[] = DEMO_PROFILES_ENABLED ? DEMO_PROFILES : [];
+export async function loadDemoProfiles(): Promise<Profile[]> {
+  const { GENERATED_PROFILES } = await import('./generatedProfiles');
+  return [...SEED_PROFILES, ...GENERATED_PROFILES].map(asDemo);
+}
+
+/** The handful of samples a demo build starts with. Empty on the real site. */
+export const PROFILES: Profile[] = DEMO_PROFILES_ENABLED ? SEED_PROFILES.map(asDemo) : [];
 
 export const LIKES_BACK = ['2', '5'];
 

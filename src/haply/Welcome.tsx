@@ -35,7 +35,7 @@ export function Welcome({ h }: { h: H }) {
         <button onClick={h.goGetStarted} style={{ ...wide, background: '#be123c', color: '#fff', border: 'none' }}>Create a free account</button>
         <button onClick={h.openLogin} style={{ ...wide, background: '#fff', color: '#211D1A', border: '1px solid #D6CCC2' }}>Log in</button>
         <button onClick={h.goCommunity} style={{ background: 'none', border: 'none', padding: 12, fontSize: 15.5, fontWeight: 600, color: '#be123c', cursor: 'pointer' }}>Look around the community</button>
-        <p style={{ margin: 0, textAlign: 'center', fontSize: 13, color: '#6B645E' }}>
+        <p style={{ margin: 0, textAlign: 'center', fontSize: 14, color: '#6B645E' }}>
           21 and over.{' '}
           <button onClick={() => h.openLegal('terms')} style={link}>Terms</button> and{' '}
           <button onClick={() => h.openLegal('privacy')} style={link}>Privacy</button>

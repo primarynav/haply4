@@ -1,3 +1,32 @@
+/* Shipped with the site and apps rather than fetched from Google: the same on
+   every device, there when offline, and icons never flash up as words. */
+@font-face {
+  font-family: 'Material Symbols Outlined';
+  src: url('/fonts/icons.woff2') format('woff2');
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4.woff2') format('woff2');
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+/* startDeviceFit() in native.ts replaces these with what is really visible. */
+:root {
+  --app-h: 100vh;
+  --app-top: 0px;
+  --sheet-h: calc(var(--app-h) - 32px);
+  color-scheme: only light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+@supports (height: 100dvh) {
+  :root {
+    --app-h: 100dvh;
+  }
+}
 html,
 body {
   overflow-x: hidden;
@@ -82,6 +111,8 @@ textarea::placeholder {
   }
 }
 
+/* Touch screens keep a hover colour stuck on after a tap, so only real pointers get them. */
+@media (hover: hover) {
 /* Hover states (inline styles need !important to be overridden) */
 .hvc-rose:hover {
   color: #e11d48 !important;
@@ -131,6 +162,7 @@ textarea::placeholder {
   box-shadow: 0 8px 20px -8px rgba(33, 29, 26, 0.18) !important;
   border-color: #fecdd3 !important;
 }
+}
 
 /* Focus states for inputs */
 .fcb-rose:focus {
@@ -159,9 +191,11 @@ textarea::placeholder {
   min-width: 0;
   max-width: 100%;
 }
-.dash-tab:hover:not([data-on='1']) {
-  background: rgba(225, 27, 72, 0.08) !important;
-  color: #be123c !important;
+@media (hover: hover) {
+  .dash-tab:hover:not([data-on='1']) {
+    background: rgba(225, 27, 72, 0.08) !important;
+    color: #be123c !important;
+  }
 }
 .dash-tab:focus-visible {
   outline: 2px solid #e11d48;
@@ -175,28 +209,36 @@ textarea::placeholder {
     flex-direction: column !important;
     gap: 3px !important;
     padding: 8px 4px !important;
+    font-size: 14px !important;
+  }
+}
+/* Phones: each tab is as wide as its word, so "Matchmaker" can borrow room from
+   "Matches" and none is cut short. With larger text the row scrolls sideways. */
+@media (max-width: 560px) {
+  .dash-nav {
+    display: flex !important;
+    padding: 4px !important;
+    gap: 0 !important;
+    border-radius: 20px !important;
+  }
+  .dash-tab {
+    flex: 1 0 auto;
+    padding: 8px 3px !important;
+    border-radius: 16px !important;
+    font-size: 13px !important;
+    letter-spacing: -0.02em;
+  }
+}
+@media (max-width: 400px) {
+  .dash-tab {
     font-size: 12px !important;
   }
 }
-/* Phone: give the labels back the space the track's own padding was taking,
-   so the longest ("Matchmaker") still fits its cell instead of ellipsising. */
-@media (max-width: 480px) {
-  .dash-nav {
-    padding: 4px !important;
-    gap: 2px !important;
-  }
+@media (max-width: 340px) {
   .dash-tab {
-    padding: 7px 1px !important;
-    font-size: 10px !important;
-    letter-spacing: -0.01em;
-  }
-}
-/* Smallest phones still in circulation (320pt). One more step down keeps
-   "Matchmaker" whole rather than ellipsised. */
-@media (max-width: 360px) {
-  .dash-tab {
-    font-size: 9px !important;
-    letter-spacing: -0.02em;
+    padding: 8px 1px !important;
+    font-size: 11px !important;
+    letter-spacing: -0.03em;
   }
 }
 
@@ -250,6 +292,16 @@ input[type='date']::-webkit-date-and-time-value {
   text-align: left;
 }
 
+@media (max-width: 360px) {
+  .dash-actions {
+    gap: 2px !important;
+  }
+  .dash-actions button {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+}
+
 /* Smallest phones: icons keep their labels for screen readers only. */
 @media (max-width: 360px) {
   [data-xs-hide='1'] {
@@ -280,10 +332,81 @@ input[type='date']::-webkit-date-and-time-value {
   display: none;
 }
 @media (max-width: 480px) {
-  .dash-tab {
-    font-size: 11px !important;
-  }
   [data-xs-hide='2'] {
     display: none !important;
   }
+}
+
+/* Dialogs cover what is visible, above the keyboard, and don't drag the page
+   behind them along. */
+.overlay {
+  top: var(--app-top) !important;
+  bottom: auto !important;
+  height: var(--app-h);
+  box-sizing: border-box;
+}
+.overlay * {
+  overscroll-behavior: contain;
+}
+/* Phones, upright or sideways: a conversation uses the whole screen. */
+@media (max-width: 560px), (max-height: 500px) {
+  .chat-overlay {
+    padding: 0 !important;
+  }
+  .chat-panel {
+    height: 100% !important;
+    max-height: none !important;
+    max-width: none !important;
+    border-radius: 0 !important;
+  }
+}
+
+/* Fingers need 44px. Mouse users keep the compact sizes. */
+@media (any-pointer: coarse) {
+  button,
+  select,
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  footer a {
+    min-height: 44px;
+    box-sizing: border-box;
+  }
+  button[aria-label] {
+    min-width: 44px;
+    justify-content: center;
+  }
+  footer a {
+    display: inline-flex;
+    align-items: center;
+  }
+  input[type='checkbox'],
+  input[type='radio'] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+  input[type='range'] {
+    min-height: 32px;
+  }
+  /* Small to look at, big to touch. */
+  button.dot {
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+  }
+  button.dot::after {
+    content: '';
+    position: absolute;
+    inset: -17px -4px;
+  }
+}
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid #e11d48;
+  outline-offset: 2px;
 }

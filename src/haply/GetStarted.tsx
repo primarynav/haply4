@@ -7,7 +7,7 @@ import { Ic, serif } from './ui';
 const selOn = { background: '#FFF1F2', border: '2px solid #e11d48', color: '#be123c' };
 const selOff = { background: '#fff', border: '2px solid #EDE6DF', color: '#44403C' };
 
-const errText: CSSProperties = { fontSize: 13, color: '#dc2626', margin: '6px 0 0' };
+const errText: CSSProperties = { fontSize: 14, color: '#dc2626', margin: '6px 0 0' };
 
 function pickStyle(active: boolean): CSSProperties {
   return active ? selOn : selOff;
@@ -21,7 +21,7 @@ function pickStyle(active: boolean): CSSProperties {
 function OutOfArea({ h }: { h: H }) {
   const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(h.gsWaitlistEmail.trim());
   return (
-    <div style={{ minHeight: '100vh', background: '#FAF7F4', display: 'flex', justifyContent: 'center', padding: '64px 16px' }}>
+    <div style={{ minHeight: 'var(--app-h)', background: '#FAF7F4', display: 'flex', justifyContent: 'center', padding: '64px 16px' }}>
       <div style={{ width: '100%', maxWidth: 460 }}>
         <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 20, boxShadow: '0 20px 40px -20px rgba(33,29,26,0.15)', padding: 32 }}>
           {h.gsWaitlistDone ? (
@@ -91,14 +91,14 @@ export function GetStarted({ h }: { h: H }) {
   const showDating = (h.gsIntent === 'dating' || h.gsIntent === 'both') && h.gsStage === 'ready';
   if (h.gsOutOfArea) return <OutOfArea h={h} />;
   return (
-    <div style={{ minHeight: '100vh', background: '#FAF7F4' }}>
+    <div style={{ minHeight: 'var(--app-h)', background: '#FAF7F4' }}>
       <div style={{ borderBottom: '1px solid #EDE6DF', background: '#FAF7F4' }}>
-        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '16px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto', padding: '16px clamp(16px,4vw,32px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 20 }}>
           <button onClick={h.goHome} className="hvc-rose" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: '#57534E', fontSize: 15, cursor: 'pointer', padding: 0 }}>
             <Ic name="arrow_back" size={20} />
             <span>Back</span>
           </button>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#166534', fontWeight: 600 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#166534', fontWeight: 600 }}>
             <Ic name="verified" fill size={15} />
             The divorced dating community · 21+
           </span>
@@ -118,7 +118,7 @@ export function GetStarted({ h }: { h: H }) {
                   <Ic name="diversity_1" fill size={20} />
                   <span style={{ flex: 1 }}>
                     <strong>Community</strong> — support, groups & meetups
-                    <span style={{ display: 'block', fontSize: 12, color: '#6B645E', fontWeight: 400 }}>Most people start here</span>
+                    <span style={{ display: 'block', fontSize: 14, color: '#6B645E', fontWeight: 400 }}>Most people start here</span>
                   </span>
                 </button>
                 <button onClick={() => h.pickIntent('dating')} style={{ width: '100%', padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', fontSize: 15, transition: 'all .15s', ...pickStyle(h.gsIntent === 'dating'), display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -138,7 +138,7 @@ export function GetStarted({ h }: { h: H }) {
             </div>
             <div style={{ borderTop: '1px dashed #EDE6DF', paddingTop: 22 }}>
               <label style={{ color: '#211D1A', marginBottom: 4, display: 'block', fontSize: 16, fontWeight: 600 }}>Where are you in all this?</label>
-              <p style={{ fontSize: 13, color: '#6B645E', margin: '0 0 12px', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 14, color: '#6B645E', margin: '0 0 12px', lineHeight: 1.5 }}>
                 There's no right answer, and you can change it whenever. It just decides what we put in front of you.
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -151,14 +151,14 @@ export function GetStarted({ h }: { h: H }) {
                     <Ic name={s.icon} fill size={20} style={{ marginTop: 1, flexShrink: 0 }} />
                     <span style={{ flex: 1 }}>
                       <strong>{s.label}</strong>
-                      <span style={{ display: 'block', fontSize: 12.5, color: '#6B645E', fontWeight: 400, lineHeight: 1.45, marginTop: 2 }}>{s.blurb}</span>
+                      <span style={{ display: 'block', fontSize: 14, color: '#6B645E', fontWeight: 400, lineHeight: 1.45, marginTop: 2 }}>{s.blurb}</span>
                     </span>
                   </button>
                 ))}
               </div>
               {h.gsErr.stage && <p style={errText}>Let us know where you're at</p>}
               {h.gsStage && h.gsStage !== 'ready' && (
-                <p style={{ fontSize: 13, color: '#166534', background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 10, padding: '10px 12px', margin: '12px 0 0', lineHeight: 1.5 }}>
+                <p style={{ fontSize: 14, color: '#166534', background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 10, padding: '10px 12px', margin: '12px 0 0', lineHeight: 1.5 }}>
                   We'll keep dating switched off for now. The community is where most people start — turn dating on yourself whenever you're ready.
                 </p>
               )}
@@ -208,7 +208,7 @@ export function GetStarted({ h }: { h: H }) {
                 style={{ width: '100%', boxSizing: 'border-box', background: '#FAF7F4', border: `1.5px solid ${h.gsErr.postal ? '#ef4444' : 'transparent'}`, borderRadius: 12, padding: '12px 14px', fontSize: 15, outline: 'none' }}
               />
               {h.gsErr.postal && <p style={errText}>Please enter a valid 5-digit ZIP code</p>}
-              <p style={{ fontSize: 13, color: '#6B645E', margin: '6px 0 0', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 14, color: '#6B645E', margin: '6px 0 0', lineHeight: 1.5 }}>
                 You can join from anywhere. Dating opens city by city — {metroListSentence()}. Anywhere else, we'll add you to the list.
               </p>
             </div>
@@ -238,7 +238,7 @@ export function GetStarted({ h }: { h: H }) {
               <Ic name="arrow_forward" size={20} />
             </button>
           </div>
-          <p style={{ fontSize: 13, color: '#6B645E', textAlign: 'center', margin: '16px 0 0', lineHeight: 1.6 }}>
+          <p style={{ fontSize: 14, color: '#6B645E', textAlign: 'center', margin: '16px 0 0', lineHeight: 1.6 }}>
             Next step: create your free account.
             <br />
             Trust and privacy first — your details are never shown publicly.

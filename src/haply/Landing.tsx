@@ -6,14 +6,14 @@ import { SUPPORT_EMAIL } from './legalContent';
 import { Ic, Logo, serif, usePrefersReducedMotion } from './ui';
 
 const container: React.CSSProperties = { maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px,4vw,32px)' };
-const eyebrow: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#be123c', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 12 };
+const eyebrow: React.CSSProperties = { fontSize: 14, fontWeight: 700, color: '#be123c', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 12 };
 const h2: React.CSSProperties = { fontFamily: serif, fontSize: 'clamp(30px,4.5vw,42px)', fontWeight: 600, margin: '0 0 14px', lineHeight: 1.15 };
 
 export function Landing({ h }: { h: H }) {
   return (
     <div>
       {/* utility strip */}
-      <div style={{ background: '#211D1A', color: '#E7E0DA', padding: '9px 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, fontSize: 13 }}>
+      <div style={{ background: '#211D1A', color: '#E7E0DA', padding: '9px 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, fontSize: 14 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <Ic name="verified" fill size={15} color="#4ade80" />
           Real sign-ins, real people
@@ -31,7 +31,7 @@ export function Landing({ h }: { h: H }) {
             <Logo size={30} color="#e11d48" />
             <div>
               <h1 style={{ fontFamily: serif, fontSize: 22, fontWeight: 700, margin: 0, lineHeight: 1.1 }}>Haply</h1>
-              <p data-xs-hide="2" style={{ fontSize: 11, color: '#6B645E', margin: 0, letterSpacing: '.02em' }}>Community for divorced people</p>
+              <p data-xs-hide="2" style={{ fontSize: 14, color: '#6B645E', margin: 0, letterSpacing: '.02em' }}>Community for divorced people</p>
             </div>
           </div>
           <nav style={{ display: 'flex', alignItems: 'center', gap: 28 }} data-rs-hide="1">
@@ -63,7 +63,7 @@ export function Landing({ h }: { h: H }) {
       <section style={{ padding: '72px 0 64px', background: '#FAF7F4' }}>
         <div style={{ ...container, display: 'grid', gridTemplateColumns: '1.05fr 1fr', gap: 56, alignItems: 'center' }} data-rs="1">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', padding: '7px 14px', borderRadius: 999, alignSelf: 'flex-start', fontSize: 13, fontWeight: 600 }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', padding: '7px 14px', borderRadius: 999, alignSelf: 'flex-start', fontSize: 14, fontWeight: 600 }}>
               <Ic name="verified" fill size={15} />
               Divorce verification · 21+ · open nationwide
             </div>
@@ -91,7 +91,7 @@ export function Landing({ h }: { h: H }) {
                 Dating in {metroListSentence()}
               </button>
             </div>
-            <p style={{ fontSize: 13, color: '#6B645E', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: 14, color: '#6B645E', margin: 0, lineHeight: 1.6 }}>
               Free — no credit card, ever. Verification is optional and free too; your document is never shown to other members, is only ever opened by a person if you ask us to review a decision, and is deleted after 90 days.
             </p>
           </div>
@@ -143,11 +143,11 @@ export function Landing({ h }: { h: H }) {
                   <div style={{ width: 38, height: 38, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: iconBg }}>
                     <Ic name={icon} fill size={20} color={iconColor} />
                   </div>
-                  <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 11, fontWeight: 700, padding: '3px 10px', borderRadius: 999, marginLeft: 'auto' }}>{cat}</span>
+                  <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 14, fontWeight: 700, padding: '3px 10px', borderRadius: 999, marginLeft: 'auto' }}>{cat}</span>
                 </div>
                 <h3 style={{ fontSize: 17, fontWeight: 600, margin: 0, lineHeight: 1.35 }}>{title}</h3>
                 <p style={{ fontSize: 14, color: '#57534E', margin: 0, lineHeight: 1.6 }}>{body}</p>
-                <div style={{ display: 'flex', gap: 6, fontSize: 13, color: '#be123c', fontWeight: 600, marginTop: 'auto', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: 6, fontSize: 14, color: '#be123c', fontWeight: 600, marginTop: 'auto', alignItems: 'center' }}>
                   Join the conversation
                   <Ic name="arrow_forward" size={15} />
                 </div>
@@ -177,7 +177,7 @@ export function Landing({ h }: { h: H }) {
                 <div style={{ width: 52, height: 52, borderRadius: 14, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Ic name={icon} fill size={26} color={color} />
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#6B645E' }}>{step}</div>
+                <div style={{ fontSize: 14, fontWeight: 700, color: '#6B645E' }}>{step}</div>
                 <h3 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: 0 }}>{title}</h3>
                 <p style={{ fontSize: 15, color: '#57534E', lineHeight: 1.6, margin: 0 }}>{body}</p>
               </div>
@@ -190,7 +190,7 @@ export function Landing({ h }: { h: H }) {
       <section id="trust-anchor" style={{ background: '#1C2B22', color: '#F2F7F3', padding: '88px 0' }}>
         <div style={{ ...container, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 64, alignItems: 'center' }} data-rs="1">
           <div>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 12 }}>Trust & privacy</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 12 }}>Trust & privacy</div>
             <h2 style={{ fontFamily: serif, fontSize: 'clamp(30px,4.5vw,42px)', fontWeight: 600, margin: '0 0 18px', lineHeight: 1.15 }}>Built on trust. Designed for privacy.</h2>
             <p style={{ fontSize: 17, color: '#B7C8BC', lineHeight: 1.7, margin: '0 0 28px' }}>
               A community like this only works if it feels safe. You can report or block anyone, and you decide whether you're visible for dating.
@@ -224,7 +224,7 @@ export function Landing({ h }: { h: H }) {
                 </div>
                 <div>
                   <div style={{ fontSize: 18, fontWeight: 700 }}>Every Haply profile</div>
-                  <div style={{ fontSize: 13, color: '#B7C8BC' }}>the same protections, for everyone</div>
+                  <div style={{ fontSize: 14, color: '#B7C8BC' }}>the same protections, for everyone</div>
                 </div>
               </div>
               {(
@@ -238,7 +238,7 @@ export function Landing({ h }: { h: H }) {
                   <Ic name={icon} fill size={22} color="#4ade80" />
                   <div>
                     <div style={{ fontSize: 14, fontWeight: 700 }}>{title}</div>
-                    <div style={{ fontSize: 12, color: '#B7C8BC' }}>{sub}</div>
+                    <div style={{ fontSize: 14, color: '#B7C8BC' }}>{sub}</div>
                   </div>
                 </div>
               ))}
@@ -268,7 +268,7 @@ export function Landing({ h }: { h: H }) {
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 17, fontWeight: 700 }}>{g.city}</div>
-                  <div style={{ fontSize: 13, color: '#6B645E' }}>{g.vibe}</div>
+                  <div style={{ fontSize: 14, color: '#6B645E' }}>{g.vibe}</div>
                 </div>
                 <Ic name="arrow_forward" size={20} color="#A8A29E" />
               </div>
@@ -279,7 +279,7 @@ export function Landing({ h }: { h: H }) {
               <div key={ev.name} style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#F0E9E2', borderRadius: 999, padding: '9px 18px 9px 12px' }}>
                 <Ic name={ev.icon} fill size={18} color="#b45309" />
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{ev.name}</span>
-                <span style={{ fontSize: 13, color: '#6B645E' }}>{ev.sub}</span>
+                <span style={{ fontSize: 14, color: '#6B645E' }}>{ev.sub}</span>
               </div>
             ))}
           </div>
@@ -301,7 +301,7 @@ export function Landing({ h }: { h: H }) {
                 <div style={{ fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
                   Dating, on your terms <Ic name="verified" fill size={15} color="#16a34a" />
                 </div>
-                <div style={{ fontSize: 13, color: '#57534E' }}>Opt in when you're ready · community comes first</div>
+                <div style={{ fontSize: 14, color: '#57534E' }}>Opt in when you're ready · community comes first</div>
               </div>
             </div>
           </div>
@@ -368,7 +368,7 @@ export function Landing({ h }: { h: H }) {
               <h2 style={{ fontFamily: serif, fontSize: 32, fontWeight: 600, margin: '0 0 10px', lineHeight: 1.2 }}>Know someone starting over?</h2>
               <p style={{ fontSize: 16, lineHeight: 1.6, margin: 0, opacity: 0.9 }}>The best communities grow friend by friend. Give someone a place to land — membership is free.</p>
             </div>
-            <button onClick={h.invite} className="hvb-rose50" style={{ background: '#fff', color: '#be123c', border: 'none', borderRadius: 999, padding: '15px 30px', fontSize: 16, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 10 }}>
+            <button onClick={h.invite} className="hvb-rose50" style={{ background: '#fff', color: '#be123c', border: 'none', borderRadius: 999, padding: '15px 30px', fontSize: 16, fontWeight: 700, cursor: 'pointer', maxWidth: '100%', display: 'flex', alignItems: 'center', gap: 10 }}>
               <Ic name="content_copy" size={20} />
               Copy invite link
             </button>
@@ -424,7 +424,7 @@ export function Landing({ h }: { h: H }) {
               ]}
             />
           </div>
-          <div style={{ borderTop: '1px solid #3A342F', paddingTop: 24, display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', color: '#A8A29E', fontSize: 13 }}>
+          <div style={{ borderTop: '1px solid #3A342F', paddingTop: 24, display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', color: '#A8A29E', fontSize: 14 }}>
             <span>© {new Date().getFullYear()} Haply. Made with love for second chances.</span>
             <span>21+ only · Free to join · Moderated for respect</span>
           </div>
@@ -483,6 +483,7 @@ function HeroShowcase() {
               aria-selected={i === idx}
               aria-label={s.label}
               title={s.label}
+              className="dot"
               onClick={() => setIdx(i)}
               style={{
                 width: i === idx ? 24 : 10,
@@ -503,13 +504,13 @@ function HeroShowcase() {
         <Ic name="location_on" fill size={20} color="#16a34a" />
         <div>
           <div style={{ fontSize: 14, fontWeight: 700 }}>City groups</div>
-          <div style={{ fontSize: 12, color: '#6B645E' }}>opening as members join</div>
+          <div style={{ fontSize: 14, color: '#6B645E' }}>opening as members join</div>
         </div>
       </div>
       <div data-rs-cardl="1" style={{ position: 'absolute', bottom: -28, left: -28, background: '#fff', borderRadius: 14, boxShadow: '0 12px 32px rgba(33,29,26,0.16)', padding: '16px 18px', maxWidth: 290, border: '1px solid #F0E9E2' }}>
         <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4, minHeight: 40 }}>{slide.caption}</div>
-        <div style={{ fontSize: 12, color: '#6B645E', marginBottom: 8 }}>{slide.sub}</div>
-        <div style={{ display: 'flex', gap: 14, fontSize: 12, color: '#6B645E' }}>
+        <div style={{ fontSize: 14, color: '#6B645E', marginBottom: 8 }}>{slide.sub}</div>
+        <div style={{ display: 'flex', gap: 14, fontSize: 14, color: '#6B645E' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <Ic name="favorite" fill size={14} color="#e11d48" />
             cheer each other on

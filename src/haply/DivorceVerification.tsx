@@ -7,7 +7,7 @@ import { Ic, serif } from './ui';
 type Step = 'idle' | 'consent' | 'form' | 'submitting' | 'appeal';
 
 const inputStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: '#FAF7F4', border: '1.5px solid transparent', borderRadius: 10, padding: '10px 12px', fontSize: 16, outline: 'none' };
-const labelStyle: React.CSSProperties = { fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 5 };
+const labelStyle: React.CSSProperties = { fontSize: 14, fontWeight: 600, display: 'block', marginBottom: 5 };
 const cardStyle: React.CSSProperties = { background: '#fff', border: '1px solid #EDE6DF', borderRadius: 18, padding: 24 };
 
 function StatusBadge({ status }: { status: 'more_info_needed' | 'rejected' | 'pending' }) {
@@ -17,7 +17,7 @@ function StatusBadge({ status }: { status: 'more_info_needed' | 'rejected' | 'pe
     pending: { bg: '#F0E9E2', fg: '#44403C', label: 'Reviewing' }
   } as const;
   const s = map[status];
-  return <span style={{ background: s.bg, color: s.fg, fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999 }}>{s.label}</span>;
+  return <span style={{ background: s.bg, color: s.fg, fontSize: 14, fontWeight: 700, padding: '4px 12px', borderRadius: 999 }}>{s.label}</span>;
 }
 
 /** iPads report themselves as Macs, so touch support tells them apart. */
@@ -86,7 +86,7 @@ export function DivorceVerification({ h }: { h: H }) {
   const bypassCard = canBypass ? (
     <div style={{ ...cardStyle, border: '1.5px dashed #D6CCC2', background: '#FFFBEB', marginBottom: 14 }}>
       <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 4px' }}>Test account</h3>
-      <p style={{ color: '#57534E', fontSize: 13, margin: '0 0 12px', lineHeight: 1.55 }}>
+      <p style={{ color: '#57534E', fontSize: 14, margin: '0 0 12px', lineHeight: 1.55 }}>
         This account is on the test list, so it can take the badge without a document. Nothing is reviewed and no submission is recorded — it exists to
         exercise the rest of the app, and it is logged.
       </p>
@@ -131,7 +131,7 @@ export function DivorceVerification({ h }: { h: H }) {
           </button>
         </div>
         {escalated && (
-          <p style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', fontSize: 13, borderRadius: 10, padding: '8px 12px', margin: '0 0 12px', lineHeight: 1.5 }}>
+          <p style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', fontSize: 14, borderRadius: 10, padding: '8px 12px', margin: '0 0 12px', lineHeight: 1.5 }}>
             Your request for human review has been recorded. We can't promise a turnaround time — to follow up, email{' '}
             <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: '#166534', fontWeight: 600 }}>
               {SUPPORT_EMAIL}
@@ -140,7 +140,7 @@ export function DivorceVerification({ h }: { h: H }) {
           </p>
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 280, overflowY: 'auto', marginBottom: 12 }}>
-          {appealMessages.length === 0 && <p style={{ color: '#6B645E', fontSize: 13, margin: 0 }}>Ask about your verification result — I can help you fix it or resubmit.</p>}
+          {appealMessages.length === 0 && <p style={{ color: '#6B645E', fontSize: 14, margin: 0 }}>Ask about your verification result — I can help you fix it or resubmit.</p>}
           {appealMessages.map((m, i) => (
             <div key={i} style={{ display: 'flex', justifyContent: m.from === 'me' ? 'flex-end' : 'flex-start' }}>
               <div style={{ maxWidth: '85%', padding: '8px 12px', fontSize: 14, lineHeight: 1.5, borderRadius: m.from === 'me' ? '14px 14px 4px 14px' : '14px 14px 14px 4px', background: m.from === 'me' ? '#e11d48' : '#FAF7F4', color: m.from === 'me' ? '#fff' : '#211D1A' }}>
@@ -173,26 +173,26 @@ export function DivorceVerification({ h }: { h: H }) {
     return (
       <div style={cardStyle}>
         <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px' }}>Before you upload</h3>
-        <p style={{ color: '#6B645E', fontSize: 13, margin: '0 0 16px' }}>Please read these — then we'll ask for your details and document.</p>
+        <p style={{ color: '#6B645E', fontSize: 14, margin: '0 0 16px' }}>Please read these — then we'll ask for your details and document.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 18 }}>
           {VERIFICATION_CONSENT.map((s) => (
             <div key={s.heading}>
-              <h4 style={{ fontSize: 13, fontWeight: 700, margin: '0 0 3px' }}>{s.heading}</h4>
-              <p style={{ fontSize: 13, color: '#57534E', margin: 0, lineHeight: 1.5 }}>{s.body}</p>
+              <h4 style={{ fontSize: 14, fontWeight: 700, margin: '0 0 3px' }}>{s.heading}</h4>
+              <p style={{ fontSize: 14, color: '#57534E', margin: 0, lineHeight: 1.5 }}>{s.body}</p>
             </div>
           ))}
         </div>
         <button onClick={() => setConsentAi(!consentAi)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0, marginBottom: 10, width: '100%' }}>
           <Ic name={consentAi ? 'check_circle' : 'radio_button_unchecked'} fill={consentAi} size={19} color={consentAi ? '#16a34a' : '#A8A29E'} style={{ marginTop: 1, flexShrink: 0 }} />
-          <span style={{ fontSize: 13, color: '#44403C', lineHeight: 1.5 }}>I consent to Haply using AI to review the details and document I submit, and I understand no person reviews it first.</span>
+          <span style={{ fontSize: 14, color: '#44403C', lineHeight: 1.5 }}>I consent to Haply using AI to review the details and document I submit, and I understand no person reviews it first.</span>
         </button>
         <button onClick={() => setConsentBadge(!consentBadge)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0, marginBottom: 10, width: '100%' }}>
           <Ic name={consentBadge ? 'check_circle' : 'radio_button_unchecked'} fill={consentBadge} size={19} color={consentBadge ? '#16a34a' : '#A8A29E'} style={{ marginTop: 1, flexShrink: 0 }} />
-          <span style={{ fontSize: 13, color: '#44403C', lineHeight: 1.5 }}>I understand my badge will be shown to other members, and that it does not verify my identity.</span>
+          <span style={{ fontSize: 14, color: '#44403C', lineHeight: 1.5 }}>I understand my badge will be shown to other members, and that it does not verify my identity.</span>
         </button>
         <button onClick={() => setConsentRedact(!consentRedact)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0, marginBottom: 18, width: '100%' }}>
           <Ic name={consentRedact ? 'check_circle' : 'radio_button_unchecked'} fill={consentRedact} size={19} color={consentRedact ? '#16a34a' : '#A8A29E'} style={{ marginTop: 1, flexShrink: 0 }} />
-          <span style={{ fontSize: 13, color: '#44403C', lineHeight: 1.5 }}>I've blacked out Social Security and account numbers, and any children's details.</span>
+          <span style={{ fontSize: 14, color: '#44403C', lineHeight: 1.5 }}>I've blacked out Social Security and account numbers, and any children's details.</span>
         </button>
         <div style={{ display: 'flex', gap: 10 }}>
           <button onClick={() => setStep('idle')} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '10px 18px', fontSize: 14, fontWeight: 600, color: '#44403C', cursor: 'pointer' }}>
@@ -249,7 +249,7 @@ export function DivorceVerification({ h }: { h: H }) {
                 <button
                   key={s}
                   onClick={() => setStatusClaimed(s)}
-                  style={{ padding: '9px 10px', borderRadius: 10, fontSize: 13, fontWeight: 600, cursor: 'pointer', border: statusClaimed === s ? '2px solid #e11d48' : '1.5px solid #EDE6DF', background: statusClaimed === s ? '#FFF1F2' : '#fff', color: statusClaimed === s ? '#be123c' : '#44403C' }}
+                  style={{ padding: '9px 10px', borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: 'pointer', border: statusClaimed === s ? '2px solid #e11d48' : '1.5px solid #EDE6DF', background: statusClaimed === s ? '#FFF1F2' : '#fff', color: statusClaimed === s ? '#be123c' : '#44403C' }}
                 >
                   {s === 'divorced' ? 'Divorced' : 'Legally separated'}
                 </button>
@@ -313,13 +313,13 @@ export function DivorceVerification({ h }: { h: H }) {
               <Ic name={file ? 'check_circle' : 'upload_file'} size={20} color={file ? '#16a34a' : '#57534E'} style={{ flexShrink: 0 }} />
               <span style={{ overflowWrap: 'anywhere' }}>{preparing ? 'Opening…' : file ? fileName : 'Choose a file or take a photo'}</span>
             </button>
-            <p style={{ fontSize: 13, color: '#57534E', margin: '8px 0 0', lineHeight: 1.5 }}>
+            <p style={{ fontSize: 14, color: '#57534E', margin: '8px 0 0', lineHeight: 1.5 }}>
               {file ? 'Tap to choose a different file.' : 'A PDF or a clear photo.'}
               {!file && isIos && ' In Google Drive? Tap Choose File, then Browse, then Google Drive.'}
               {!file && !isIos && ' Files in Google Drive work too, if Drive is set up on this device.'}
             </p>
             {!file && isIos && (
-              <details style={{ fontSize: 13, color: '#57534E', marginTop: 6, lineHeight: 1.55 }}>
+              <details style={{ fontSize: 14, color: '#57534E', marginTop: 6, lineHeight: 1.55 }}>
                 <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#be123c' }}>Don't see Google Drive?</summary>
                 <ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
                   <li>Install the Google Drive app and sign in.</li>
@@ -330,7 +330,7 @@ export function DivorceVerification({ h }: { h: H }) {
               </details>
             )}
           </div>
-          {formError && <p style={{ color: '#dc2626', fontSize: 13, margin: 0 }}>{formError}</p>}
+          {formError && <p style={{ color: '#dc2626', fontSize: 14, margin: 0 }}>{formError}</p>}
           <div style={{ display: 'flex', gap: 10 }}>
             <button onClick={() => setStep('idle')} disabled={submitting} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '10px 18px', fontSize: 14, fontWeight: 600, color: '#44403C', cursor: submitting ? 'default' : 'pointer' }}>
               Cancel
@@ -344,7 +344,7 @@ export function DivorceVerification({ h }: { h: H }) {
               {submitting ? 'Reviewing…' : 'Submit for review'}
             </button>
           </div>
-          <p style={{ fontSize: 12, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
             An AI reviews this, usually in under a minute. If you disagree with the result you can ask for a person to review it.
           </p>
         </div>
@@ -385,7 +385,7 @@ export function DivorceVerification({ h }: { h: H }) {
             here and not buried behind a conversation with another AI. */}
         <div style={{ borderTop: '1px solid #F0E9E2', marginTop: 16, paddingTop: 12 }}>
           {humanReviewRequested ? (
-            <p style={{ fontSize: 13, color: '#166534', margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 14, color: '#166534', margin: 0, lineHeight: 1.5 }}>
               Human review requested. We can't promise a turnaround time — to follow up, email{' '}
               <a href={`mailto:${SUPPORT_EMAIL}`} style={{ color: '#166534', fontWeight: 600 }}>
                 {SUPPORT_EMAIL}
@@ -393,7 +393,7 @@ export function DivorceVerification({ h }: { h: H }) {
               .
             </p>
           ) : (
-            <p style={{ fontSize: 13, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 14, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
               This decision was made by an AI.{' '}
               <button
                 onClick={() => void askForHuman()}

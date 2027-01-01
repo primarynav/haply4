@@ -31,7 +31,7 @@ export function CatPills({ h, small }: { h: H; small?: boolean }) {
             style={{
               borderRadius: 999,
               padding: small ? '7px 15px' : '8px 16px',
-              fontSize: small ? 13 : 14,
+              fontSize: 14,
               fontWeight: 500,
               cursor: 'pointer',
               transition: 'all .15s',
@@ -68,7 +68,7 @@ export function SortToggle({ h }: { h: H }) {
               border: 'none',
               borderRadius: 999,
               padding: '7px 14px',
-              fontSize: 13,
+              fontSize: 14,
               fontWeight: 600,
               cursor: 'pointer',
               background: on ? '#fff' : 'transparent',
@@ -99,7 +99,7 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
             profile page show the real badge once identity resolves — showing a
             check on every author would assert a verification nobody performed. */}
         <div style={{ fontSize: 15, fontWeight: 600, color: '#211D1A', display: 'flex', alignItems: 'center', gap: 5 }}>{post.name}</div>
-        <div style={{ fontSize: 12, color: '#6B645E' }}>{post.time}</div>
+        <div style={{ fontSize: 14, color: '#6B645E' }}>{post.time}</div>
       </div>
     </>
   );
@@ -115,7 +115,7 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
         >
           <Ic name="arrow_upward" fill={liked} size={22} />
         </button>
-        <span style={{ fontSize: 13, fontWeight: 700, color: liked ? '#e11d48' : '#44403C' }}>{post.likes + (liked ? 1 : 0)}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: liked ? '#e11d48' : '#44403C' }}>{post.likes + (liked ? 1 : 0)}</span>
       </div>
       <div style={{ flex: 1, minWidth: 0, padding: '20px 24px 20px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
@@ -136,7 +136,7 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
             <Ic name="chat_bubble" size={18} />
             {post.comments}
           </button>
-          <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', background: '#FFF1F2', color: '#be123c', fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 999 }}>{post.cat}</span>
+          <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', background: '#FFF1F2', color: '#be123c', fontSize: 14, fontWeight: 600, padding: '4px 12px', borderRadius: 999 }}>{post.cat}</span>
         </div>
         {open && (
         <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #F0E9E2', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -150,9 +150,9 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
                 <div style={{ background: '#FAF7F4', borderRadius: 12, padding: '8px 12px', flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                     <IdentityLink h={h} target={{ kind: 'member', uid: c.userId, name: c.name }}>
-                      <span style={{ fontSize: 13, fontWeight: 600 }}>{c.name}</span>
+                      <span style={{ fontSize: 14, fontWeight: 600 }}>{c.name}</span>
                     </IdentityLink>
-                    <span style={{ fontSize: 11, color: '#6B645E' }}>{c.time}</span>
+                    <span style={{ fontSize: 14, color: '#6B645E' }}>{c.time}</span>
                     {h.user && c.userId !== h.user.id && (
                       <span style={{ marginLeft: 'auto' }}>
                         <SafetyMenu h={h} target={{ id: c.userId, name: c.name, commentId: c.id }} />
@@ -164,7 +164,7 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
               </div>
             );
           })}
-          {list.length === 0 && <p style={{ fontSize: 13, color: '#6B645E', margin: 0 }}>No replies yet — be the first.</p>}
+          {list.length === 0 && <p style={{ fontSize: 14, color: '#6B645E', margin: 0 }}>No replies yet — be the first.</p>}
           {h.user ? (
             <div style={{ display: 'flex', gap: 10 }}>
               <img src={generatedAvatarDataUri(h.user.id || h.userName, h.userInitial)} alt="" style={{ width: 30, height: 30, borderRadius: '50%', flexShrink: 0 }} />
@@ -185,8 +185,8 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
               </button>
             </div>
           ) : (
-            <p style={{ fontSize: 13, color: '#6B645E', margin: 0 }}>
-              <button onClick={h.goGetStarted} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#be123c', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 13 }}>
+            <p style={{ fontSize: 14, color: '#6B645E', margin: 0 }}>
+              <button onClick={h.goGetStarted} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#be123c', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 14 }}>
                 Join free
               </button>{' '}
               to reply.
@@ -223,7 +223,7 @@ export function Composer({ h, dash }: { h: H; dash?: boolean }) {
 
 export function CommunityPublic({ h }: { h: H }) {
   return (
-    <div style={{ minHeight: '100vh', background: '#FAF7F4' }}>
+    <div style={{ minHeight: 'var(--app-h)', background: '#FAF7F4' }}>
       <div style={{ background: '#FAF7F4', borderBottom: '1px solid #EDE6DF', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px,4vw,32px)', display: 'flex', alignItems: 'center', gap: 16, height: 64 }}>
           <button onClick={h.goBackFromCommunity} className="hvc-rose" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: '#57534E', fontSize: 15, cursor: 'pointer', padding: 0 }}>
@@ -234,7 +234,7 @@ export function CommunityPublic({ h }: { h: H }) {
             <Logo size={26} color="#e11d48" />
             <div>
               <h1 style={{ fontFamily: serif, fontSize: 18, fontWeight: 700, margin: 0 }}>Haply Community</h1>
-              <p style={{ fontSize: 12, color: '#6B645E', margin: 0 }}>The divorced dating community</p>
+              <p style={{ fontSize: 14, color: '#6B645E', margin: 0 }}>The divorced dating community</p>
             </div>
           </div>
         </div>
