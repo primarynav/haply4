@@ -97,6 +97,10 @@ export const PRIVACY_POLICY: LegalSection[] = [
     body: "Haply uses Anthropic's Claude API to: (1) help you draft your profile intro from a conversation, (2) review a divorce-verification submission by comparing the document you upload against what you entered, and (3) power a support conversation if a verification result needs follow-up. Submitted verification documents and conversation content are sent to Anthropic for this processing under its API terms; Anthropic does not use this data to train its models under those terms. We do not use your data to train our own models."
   },
   {
+    heading: 'Emails we send',
+    body: 'We email you about your account (confirming your address, resetting your password) and, unless you turn it off, when you have a new match or a message waiting. Match and message emails never include names or what was written. You can turn them off in your profile or with the link in any of them. Our email provider, Resend, receives your email address and the content of these emails in order to deliver them.'
+  },
+  {
     heading: 'Verification documents and sensitive information',
     body: "A divorce decree is sensitive, and it usually contains information about people other than you — your former spouse, and often children. Please black out anything not needed to show the court, the parties' names, and the date before you upload: Social Security numbers, financial account numbers, home addresses, and children's names and dates of birth. Our automated review is instructed not to transcribe or reason about those details, and the short rationale we keep is written to avoid repeating any contents of your document. Your uploaded file is stored encrypted in a private location, is not readable by other members or by you after upload, and only the automated review process can access it. It is deleted automatically 90 days after a decision — the window exists so a declined result can still be revisited. You can ask us to delete it sooner at any time."
   },

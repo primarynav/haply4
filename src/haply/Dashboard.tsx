@@ -15,7 +15,7 @@ const blurStyle = (on: boolean): React.CSSProperties =>
   on ? { filter: 'blur(14px)', transform: 'scale(1.06)' } : {};
 import type { DashTab, H } from './HaplyApp';
 import { CatPills, Composer, PostCard, SortToggle, filteredPosts } from './CommunityPublic';
-import { DeleteAccount, missingForMatching } from './MemberTools';
+import { DeleteAccount, EmailAlerts, missingForMatching } from './MemberTools';
 import { DivorceVerification } from './DivorceVerification';
 import { generatedAvatarDataUri } from './avatars';
 import { CUSTODY_OPTIONS, KIDS_AGE_BANDS, STAGES, WANTS_MORE_OPTIONS, stageMeta, type CoParenting } from './journey';
@@ -1320,6 +1320,7 @@ function ProfileTab({ h }: { h: H }) {
             </div>
           </div>
         )}
+        <EmailAlerts />
         <DeleteAccount h={h} />
       </div>
     </div>

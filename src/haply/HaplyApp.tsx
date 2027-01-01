@@ -1,4 +1,4 @@
-import { EditProfile, NewPassword, ReportDialog, TermsGate } from './MemberTools';
+import { EditProfile, EmailOff, NewPassword, ReportDialog, TermsGate } from './MemberTools';
 import { useEffect, useRef, useState } from 'react';
 import './styles.css';
 import { CHAT_REPLIES, DEMO_PROFILES, DEMO_PROFILES_ENABLED, INVITE_LINK, LIKES_BACK, POSTS, PROFILES, violatesLanguagePolicy, type Post, type Profile } from './data';
@@ -1445,6 +1445,7 @@ export default function HaplyApp() {
       {user && needsTerms && <TermsGate h={h} />}
       {user && editingProfile && <EditProfile h={h} />}
       {reportTarget && <ReportDialog h={h} target={reportTarget} />}
+      <EmailOff />
       {recovering && (
         <NewPassword
           onDone={() => {

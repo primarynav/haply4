@@ -7,3 +7,11 @@ verify_jwt = false
 
 [functions.purge-verification-docs]
 verify_jwt = false
+
+# Called by pg_cron, with a Vault-held secret.
+[functions.send-alerts]
+verify_jwt = false
+
+# Called by mail apps. The token in the link is the authorisation.
+[functions.email-unsubscribe]
+verify_jwt = false

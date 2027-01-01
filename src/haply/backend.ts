@@ -883,6 +883,21 @@ export async function markMatchRead(matchId: string): Promise<void> {
   }
 }
 
+/** Match and message emails. Null means it couldn't be read, so the switch isn't shown in a state that may be wrong. */
+export async function getEmailAlerts(): Promise<boolean | null> {
+  const { data, error } = await supabase.rpc('get_email_alerts');
+  return error || typeof data !== 'boolean' ? null : data;
+}
+export async function setEmailAlerts(on: boolean): Promise<boolean> {
+  const { error } = await supabase.rpc('set_email_alerts', { p_on: on });
+  return !error;
+}
+/** From the link in an email, so it works without logging in. */
+export async function unsubscribeAlerts(token: string): Promise<'off' | 'unknown' | 'error'> {
+  const { data, error } = await supabase.rpc('unsubscribe_alerts', { p_token: token });
+  return error ? 'error' : data === true ? 'off' : 'unknown';
+}
+
 /** Current version of the divorce-verification-specific consent (AI processing + public badge display) shown before upload. */
 export const VERIFICATION_CONSENT_VERSION = '2026-07-v2';
 
