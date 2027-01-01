@@ -1053,10 +1053,10 @@ export async function fetchMyPhoto(uid: string): Promise<MyPhoto | null> {
 }
 
 /**
- * Re-encodes to a JPEG no larger than 1200px. Besides size, this strips the
+ * Re-encodes to a JPEG, by default no larger than 1200px. Besides size, this strips the
  * photo's metadata, which on a phone includes where it was taken.
  */
-async function shrink(file: File): Promise<Blob | null> {
+async function shrink(file: File, max = 1200, quality = 0.85): Promise<Blob | null> {
   const src = URL.createObjectURL(file);
   try {
     const img = await new Promise<HTMLImageElement>((res, rej) => {
@@ -1065,17 +1065,38 @@ async function shrink(file: File): Promise<Blob | null> {
       i.onerror = rej;
       i.src = src;
     });
-    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
     const c = document.createElement('canvas');
     c.width = Math.round(img.naturalWidth * k);
     c.height = Math.round(img.naturalHeight * k);
     c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
-    return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85));
+    return await new Promise((res) => c.toBlob(res, 'image/jpeg', quality));
   } catch {
     return null;
   } finally {
     URL.revokeObjectURL(src);
   }
+}
+
+const DOC_MAX_BYTES = 20_000_000;
+/**
+ * Gets a chosen decree into a form the document check can read. PDFs go as they
+ * are. iPhone photos are often HEIC, or too large for the check, and used to
+ * fail there with no useful message, so those become a JPEG still big enough to
+ * read small print from.
+ */
+export async function prepareDocument(file: File): Promise<{ file?: File; error?: string }> {
+  if (!file.size) return { error: "That file is empty. If it's in Google Drive or iCloud, open it there once so it downloads, then choose it again." };
+  const ext = file.name.split('.').pop()?.toLowerCase() ?? '';
+  if (file.type === 'application/pdf' || ext === 'pdf') {
+    if (file.size > DOC_MAX_BYTES) return { error: 'That PDF is over 20 MB. Please choose a smaller one, or photos of the pages with the names, court and date.' };
+    return { file: ext === 'pdf' ? file : new File([file], 'document.pdf', { type: 'application/pdf' }) };
+  }
+  const fits = { 'image/jpeg': ['jpg', 'jpeg'], 'image/png': ['png'], 'image/webp': ['webp'] }[file.type]?.includes(ext) && file.size < 3_000_000;
+  if (fits) return { file };
+  const blob = await shrink(file, 2400, 0.9);
+  if (!blob) return { error: 'We can only read a PDF or a photo. If this is a Google Doc or Word file, save it as a PDF first.' };
+  return { file: new File([blob], 'document.jpg', { type: 'image/jpeg' }) };
 }
 
 /** Returns a message to show on failure, or null when it worked. */

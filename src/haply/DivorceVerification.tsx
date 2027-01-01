@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { H } from './HaplyApp';
-import { bypassVerification, fetchCanBypassVerification, type AppealChatMessage, type ClaimedStatus } from './backend';
+import { bypassVerification, fetchCanBypassVerification, prepareDocument, type AppealChatMessage, type ClaimedStatus } from './backend';
 import { SUPPORT_EMAIL, VERIFICATION_CONSENT } from './legalContent';
 import { Ic, serif } from './ui';
 
 type Step = 'idle' | 'consent' | 'form' | 'submitting' | 'appeal';
 
-const inputStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: '#FAF7F4', border: '1.5px solid transparent', borderRadius: 10, padding: '10px 12px', fontSize: 14, outline: 'none' };
+const inputStyle: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: '#FAF7F4', border: '1.5px solid transparent', borderRadius: 10, padding: '10px 12px', fontSize: 16, outline: 'none' };
 const labelStyle: React.CSSProperties = { fontSize: 13, fontWeight: 600, display: 'block', marginBottom: 5 };
 const cardStyle: React.CSSProperties = { background: '#fff', border: '1px solid #EDE6DF', borderRadius: 18, padding: 24 };
 
@@ -19,6 +19,9 @@ function StatusBadge({ status }: { status: 'more_info_needed' | 'rejected' | 'pe
   const s = map[status];
   return <span style={{ background: s.bg, color: s.fg, fontSize: 12, fontWeight: 700, padding: '4px 12px', borderRadius: 999 }}>{s.label}</span>;
 }
+
+/** iPads report themselves as Macs, so touch support tells them apart. */
+const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 /** Onboarding card: verify your divorce/separation status with an uploaded decree, reviewed by Claude. Shows a real badge state (verified / needs more info / not verified / never submitted) rather than a modal. */
 export function DivorceVerification({ h }: { h: H }) {
@@ -42,6 +45,9 @@ export function DivorceVerification({ h }: { h: H }) {
   const [county, setCounty] = useState('');
   const [finalizationDateApprox, setFinalizationDateApprox] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [fileName, setFileName] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
   const [formError, setFormError] = useState('');
 
   const [appealMessages, setAppealMessages] = useState<AppealChatMessage[]>([]);
@@ -277,8 +283,52 @@ export function DivorceVerification({ h }: { h: H }) {
             <input type="date" value={finalizationDateApprox} onChange={(e) => setFinalizationDateApprox(e.target.value)} className="fcb-rose" style={inputStyle} />
           </div>
           <div>
-            <label style={labelStyle}>Upload your decree or certificate of dissolution</label>
-            <input type="file" accept="image/*,.pdf" onChange={(e) => setFile(e.target.files?.[0] ?? null)} style={{ fontSize: 13 }} />
+            <span style={labelStyle}>Upload your decree or certificate of dissolution</span>
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*,application/pdf,.pdf"
+              aria-label="Choose your decree or certificate"
+              style={{ display: 'none' }}
+              onChange={async (e) => {
+                const picked = e.target.files?.[0];
+                e.target.value = '';
+                if (!picked) return;
+                setFormError('');
+                setPreparing(true);
+                const ready = await prepareDocument(picked);
+                setPreparing(false);
+                setFile(ready.file ?? null);
+                setFileName(ready.file ? picked.name : '');
+                if (ready.error) setFormError(ready.error);
+              }}
+            />
+            <button
+              type="button"
+              disabled={submitting || preparing}
+              onClick={() => fileInput.current?.click()}
+              className="hvb-cream"
+              style={{ width: '100%', boxSizing: 'border-box', background: '#fff', border: '1.5px dashed #D6CCC2', borderRadius: 12, padding: '14px 12px', fontSize: 15, fontWeight: 600, color: '#211D1A', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}
+            >
+              <Ic name={file ? 'check_circle' : 'upload_file'} size={20} color={file ? '#16a34a' : '#57534E'} style={{ flexShrink: 0 }} />
+              <span style={{ overflowWrap: 'anywhere' }}>{preparing ? 'Opening…' : file ? fileName : 'Choose a file or take a photo'}</span>
+            </button>
+            <p style={{ fontSize: 13, color: '#57534E', margin: '8px 0 0', lineHeight: 1.5 }}>
+              {file ? 'Tap to choose a different file.' : 'A PDF or a clear photo.'}
+              {!file && isIos && ' In Google Drive? Tap Choose File, then Browse, then Google Drive.'}
+              {!file && !isIos && ' Files in Google Drive work too, if Drive is set up on this device.'}
+            </p>
+            {!file && isIos && (
+              <details style={{ fontSize: 13, color: '#57534E', marginTop: 6, lineHeight: 1.55 }}>
+                <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#be123c' }}>Don't see Google Drive?</summary>
+                <ol style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+                  <li>Install the Google Drive app and sign in.</li>
+                  <li>Open the Files app and tap Browse.</li>
+                  <li>Tap the More button (•••), then Edit.</li>
+                  <li>Turn on Google Drive and tap Done.</li>
+                </ol>
+              </details>
+            )}
           </div>
           {formError && <p style={{ color: '#dc2626', fontSize: 13, margin: 0 }}>{formError}</p>}
           <div style={{ display: 'flex', gap: 10 }}>
@@ -287,7 +337,7 @@ export function DivorceVerification({ h }: { h: H }) {
             </button>
             <button
               onClick={() => void submit()}
-              disabled={submitting}
+              disabled={submitting || preparing}
               className="hvb-rosedeep"
               style={{ flex: 1, background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 18px', fontSize: 14, fontWeight: 600, cursor: submitting ? 'default' : 'pointer', opacity: submitting ? 0.7 : 1 }}
             >
