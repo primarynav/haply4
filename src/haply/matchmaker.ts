@@ -356,7 +356,7 @@ export function matchmakerReply(a: Absorbed, firstReveal: boolean): { text: stri
   }
 
   if (firstReveal) {
-    parts.push("Here are the members I'd introduce you to — on the right, ranked by fit. Keep chatting and I'll re-rank them.");
+    parts.push("Here are the members I'd introduce you to, best fit first. Keep chatting and I'll re-rank them.");
     return { text: parts.join(' '), lastAsked: null };
   }
   parts.push(q);

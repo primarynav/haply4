@@ -598,6 +598,71 @@ export default function HaplyApp() {
     if (extraTab) setDashTab(extraTab);
   };
 
+  /** Closes whatever is on top. False when nothing was open. */
+  const closeTop = (): boolean => {
+    if (reportTarget) setReportTarget(null);
+    else if (editingProfile) setEditingProfile(false);
+    else if (legalSection) setLegalSection(null);
+    else if (matchPopId !== null) setMatchPopId(null);
+    else if (chatId !== null) {
+      setChatId(null);
+      setChatTyping(false);
+    } else if (detailId !== null) setDetailId(null);
+    else if (authOpen) setAuthOpen(false);
+    else return false;
+    return true;
+  };
+  const closeTopRef = useRef(closeTop);
+  closeTopRef.current = closeTop;
+
+  /**
+   * The phone's back gesture. Everything here lives at one URL, so without this
+   * a swipe back from Messages left the site. Back closes an open window first,
+   * then returns to the previous screen.
+   */
+  const shown = useRef<{ page: Page; dashTab: DashTab } | null>(null);
+  const fromBack = useRef(false);
+  useEffect(() => {
+    const now = { page, dashTab };
+    const was = shown.current;
+    shown.current = now;
+    if (fromBack.current) {
+      fromBack.current = false;
+      return;
+    }
+    // Signing in replaces the public page rather than stacking on top of it.
+    const signedIn = page === 'dashboard' && was && ['home', 'get-started', 'switch'].includes(was.page);
+    const samePlace = was && was.page === page && (page !== 'dashboard' || was.dashTab === dashTab);
+    if (!was || signedIn || samePlace) window.history.replaceState({ haply: now }, '');
+    else window.history.pushState({ haply: now }, '');
+  }, [page, dashTab]);
+  useEffect(() => {
+    const back = (e: PopStateEvent) => {
+      const to = (e.state as { haply?: { page: Page; dashTab: DashTab } } | null)?.haply;
+      if (!to) return;
+      if (closeTopRef.current()) {
+        window.history.pushState({ haply: shown.current }, '');
+        return;
+      }
+      const me = !!userRef.current;
+      const target = me && ['home', 'get-started', 'switch'].includes(to.page) ? 'dashboard' : !me && to.page === 'dashboard' ? 'home' : to.page;
+      const cur = shown.current;
+      if (cur && cur.page === target && cur.dashTab === to.dashTab) return;
+      fromBack.current = true;
+      setPage(target);
+      setDashTab(to.dashTab);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeTopRef.current();
+    };
+    window.addEventListener('popstate', back);
+    window.addEventListener('keydown', esc);
+    return () => {
+      window.removeEventListener('popstate', back);
+      window.removeEventListener('keydown', esc);
+    };
+  }, []);
+
   const matchedProfiles = matchRows.map((m) => m.profile);
   // Demo matches live in local state; real ones come back from the database.
   const matchedIds = [...new Set([...matched, ...matchRows.map((m) => m.profile.id)])];
@@ -955,6 +1020,10 @@ export default function HaplyApp() {
       setAuthError('Please agree to the Terms of Service and Privacy Policy to continue.');
       return;
     }
+    if (authType === 'signup' && authPassword.length < 8) {
+      setAuthError('Use at least 8 characters for your password.');
+      return;
+    }
     emailFlowActive.current = true;
     try {
       if (authType === 'signup') {
@@ -1016,7 +1085,7 @@ export default function HaplyApp() {
       if (user) nav('dashboard', 'community');
       else showToast(`Join free to enter the ${city} group`);
     },
-    rsvp: (name) => showToast(`${name} unlock as your city group grows — we'll let you know 🎟`),
+    rsvp: (name) => showToast(`${name} aren't scheduled yet. We'll announce them in the community`),
     groupToast: () => showToast('Group chat opens in the full app — coming soon!'),
     settingsToast: () => showToast('Profile settings are not part of this prototype yet.'),
 
@@ -1368,7 +1437,7 @@ export default function HaplyApp() {
       }
       const cat = commCat === 'All Topics' ? 'Divorce Support' : commCat;
       const title = text.length > 60 ? text.slice(0, 57) + '…' : text;
-      const body = text.length > 60 ? text : 'Posted to the Haply community.';
+      const body = text.length > 60 ? text : '';
       setPostDraft('');
       if (user?.id) {
         void createPost(user.id, user.name, cat, title, body).then((row) => {
@@ -1411,6 +1480,7 @@ export default function HaplyApp() {
           setComments((cs) => ({ ...cs, [postId]: [...(cs[postId] || []), c] }));
           setPosts((ps) => ps.map((p) => (p.id === postId ? { ...p, comments: p.comments + 1 } : p)));
         } else {
+          setCommentDrafts((d) => ({ ...d, [postId]: d[postId] || text }));
           showToast("Couldn't post your reply right now — please try again.");
         }
       });

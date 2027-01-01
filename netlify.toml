@@ -1,0 +1,5 @@
+# The site is served by GitHub Pages. An old Netlify project (haply2) is still
+# linked to this repo and failed on every push; exit 0 tells it there is nothing
+# to build.
+[build]
+  ignore = "exit 0"

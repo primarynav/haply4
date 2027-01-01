@@ -42,15 +42,15 @@ export function CommunityProfilePage({ h }: { h: H }) {
             </div>
           </div>
           {identity.status === 'gated' && (
-            <p style={{ color: '#78716C', fontSize: 15, margin: '20px 0 0' }}>
-              <button onClick={h.goGetStarted} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#e11d48', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 15 }}>
+            <p style={{ color: '#6B645E', fontSize: 15, margin: '20px 0 0' }}>
+              <button onClick={h.goGetStarted} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#be123c', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 15 }}>
                 Join free
               </button>{' '}
               to see {identity.name}'s full community profile.
             </p>
           )}
-          {identity.status === 'loading' && <p style={{ color: '#78716C', fontSize: 15, margin: '20px 0 0' }}>Loading…</p>}
-          {identity.status === 'empty' && <p style={{ color: '#78716C', fontSize: 15, margin: '20px 0 0' }}>This member hasn't shared a bio yet.</p>}
+          {identity.status === 'loading' && <p style={{ color: '#6B645E', fontSize: 15, margin: '20px 0 0' }}>Loading…</p>}
+          {identity.status === 'empty' && <p style={{ color: '#6B645E', fontSize: 15, margin: '20px 0 0' }}>This member hasn't shared a bio yet.</p>}
           {identity.status === 'ready' && (
             <>
               {identity.intro && <p style={{ color: '#44403C', fontSize: 15, lineHeight: 1.65, margin: '20px 0 0' }}>{identity.intro}</p>}
@@ -69,7 +69,7 @@ export function CommunityProfilePage({ h }: { h: H }) {
 
         {authoredPosts.length > 0 && (
           <div>
-            <h3 style={{ fontSize: 13, fontWeight: 700, color: '#78716C', textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 12px' }}>Posts by {identity.name}</h3>
+            <h3 style={{ fontSize: 13, fontWeight: 700, color: '#6B645E', textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 12px' }}>Posts by {identity.name}</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {authoredPosts.map((p) => (
                 <PostCard key={p.id} post={p} h={h} />

@@ -42,7 +42,7 @@ export const SUPPORT_EMAIL = 'support@happilyeverafteragain.com';
  * with TERMS_VERSION in backend.ts, which is what gets recorded against each
  * member's acceptance.
  */
-export const LEGAL_LAST_UPDATED = 'July 2026';
+export const LEGAL_LAST_UPDATED = 'December 2026';
 
 export const TERMS_OF_SERVICE: LegalSection[] = [
   {

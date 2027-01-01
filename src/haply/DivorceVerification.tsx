@@ -126,7 +126,7 @@ export function DivorceVerification({ h }: { h: H }) {
       <div style={cardStyle}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Verification support</h3>
-          <button onClick={() => setStep('idle')} className="hvc-ink" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#78716C', display: 'flex' }}>
+          <button onClick={() => setStep('idle')} className="hvc-ink" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B645E', display: 'flex' }}>
             <Ic name="close" size={20} />
           </button>
         </div>
@@ -140,7 +140,7 @@ export function DivorceVerification({ h }: { h: H }) {
           </p>
         )}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxHeight: 280, overflowY: 'auto', marginBottom: 12 }}>
-          {appealMessages.length === 0 && <p style={{ color: '#78716C', fontSize: 13, margin: 0 }}>Ask about your verification result — I can help you fix it or resubmit.</p>}
+          {appealMessages.length === 0 && <p style={{ color: '#6B645E', fontSize: 13, margin: 0 }}>Ask about your verification result — I can help you fix it or resubmit.</p>}
           {appealMessages.map((m, i) => (
             <div key={i} style={{ display: 'flex', justifyContent: m.from === 'me' ? 'flex-end' : 'flex-start' }}>
               <div style={{ maxWidth: '85%', padding: '8px 12px', fontSize: 14, lineHeight: 1.5, borderRadius: m.from === 'me' ? '14px 14px 4px 14px' : '14px 14px 14px 4px', background: m.from === 'me' ? '#e11d48' : '#FAF7F4', color: m.from === 'me' ? '#fff' : '#211D1A' }}>
@@ -173,7 +173,7 @@ export function DivorceVerification({ h }: { h: H }) {
     return (
       <div style={cardStyle}>
         <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px' }}>Before you upload</h3>
-        <p style={{ color: '#78716C', fontSize: 13, margin: '0 0 16px' }}>Please read these — then we'll ask for your details and document.</p>
+        <p style={{ color: '#6B645E', fontSize: 13, margin: '0 0 16px' }}>Please read these — then we'll ask for your details and document.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14, marginBottom: 18 }}>
           {VERIFICATION_CONSENT.map((s) => (
             <div key={s.heading}>
@@ -344,7 +344,7 @@ export function DivorceVerification({ h }: { h: H }) {
               {submitting ? 'Reviewing…' : 'Submit for review'}
             </button>
           </div>
-          <p style={{ fontSize: 12, color: '#A8A29E', margin: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 12, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
             An AI reviews this, usually in under a minute. If you disagree with the result you can ask for a person to review it.
           </p>
         </div>
@@ -393,12 +393,12 @@ export function DivorceVerification({ h }: { h: H }) {
               .
             </p>
           ) : (
-            <p style={{ fontSize: 13, color: '#78716C', margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 13, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
               This decision was made by an AI.{' '}
               <button
                 onClick={() => void askForHuman()}
                 disabled={requestingHuman}
-                style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: '#e11d48', fontWeight: 600, textDecoration: 'underline', cursor: requestingHuman ? 'default' : 'pointer' }}
+                style={{ background: 'none', border: 'none', padding: 0, font: 'inherit', color: '#be123c', fontWeight: 600, textDecoration: 'underline', cursor: requestingHuman ? 'default' : 'pointer' }}
               >
                 {requestingHuman ? 'Requesting…' : 'Request human review'}
               </button>{' '}

@@ -74,7 +74,7 @@ function OutOfArea({ h }: { h: H }) {
               </button>
             </>
           )}
-          <button onClick={h.gsBackToPostal} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#78716C', fontSize: 14, cursor: 'pointer', padding: '16px 0 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <button onClick={h.gsBackToPostal} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#6B645E', fontSize: 14, cursor: 'pointer', padding: '16px 0 0', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Ic name="arrow_back" size={17} />
             Use a different ZIP code
           </button>
@@ -118,7 +118,7 @@ export function GetStarted({ h }: { h: H }) {
                   <Ic name="diversity_1" fill size={20} />
                   <span style={{ flex: 1 }}>
                     <strong>Community</strong> — support, groups & meetups
-                    <span style={{ display: 'block', fontSize: 12, color: '#78716C', fontWeight: 400 }}>Most people start here</span>
+                    <span style={{ display: 'block', fontSize: 12, color: '#6B645E', fontWeight: 400 }}>Most people start here</span>
                   </span>
                 </button>
                 <button onClick={() => h.pickIntent('dating')} style={{ width: '100%', padding: '14px 16px', borderRadius: 12, textAlign: 'left', cursor: 'pointer', fontSize: 15, transition: 'all .15s', ...pickStyle(h.gsIntent === 'dating'), display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -138,7 +138,7 @@ export function GetStarted({ h }: { h: H }) {
             </div>
             <div style={{ borderTop: '1px dashed #EDE6DF', paddingTop: 22 }}>
               <label style={{ color: '#211D1A', marginBottom: 4, display: 'block', fontSize: 16, fontWeight: 600 }}>Where are you in all this?</label>
-              <p style={{ fontSize: 13, color: '#78716C', margin: '0 0 12px', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 13, color: '#6B645E', margin: '0 0 12px', lineHeight: 1.5 }}>
                 There's no right answer, and you can change it whenever. It just decides what we put in front of you.
               </p>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -151,7 +151,7 @@ export function GetStarted({ h }: { h: H }) {
                     <Ic name={s.icon} fill size={20} style={{ marginTop: 1, flexShrink: 0 }} />
                     <span style={{ flex: 1 }}>
                       <strong>{s.label}</strong>
-                      <span style={{ display: 'block', fontSize: 12.5, color: '#78716C', fontWeight: 400, lineHeight: 1.45, marginTop: 2 }}>{s.blurb}</span>
+                      <span style={{ display: 'block', fontSize: 12.5, color: '#6B645E', fontWeight: 400, lineHeight: 1.45, marginTop: 2 }}>{s.blurb}</span>
                     </span>
                   </button>
                 ))}
@@ -201,14 +201,14 @@ export function GetStarted({ h }: { h: H }) {
               </label>
               <input
                 type="text"
-                placeholder="e.g., 98101"
+                placeholder="e.g., 60601"
                 value={h.gsPostal}
                 onChange={(e) => h.setGsPostal(e.target.value)}
                 className="fcb-rose"
                 style={{ width: '100%', boxSizing: 'border-box', background: '#FAF7F4', border: `1.5px solid ${h.gsErr.postal ? '#ef4444' : 'transparent'}`, borderRadius: 12, padding: '12px 14px', fontSize: 15, outline: 'none' }}
               />
               {h.gsErr.postal && <p style={errText}>Please enter a valid 5-digit ZIP code</p>}
-              <p style={{ fontSize: 13, color: '#78716C', margin: '6px 0 0', lineHeight: 1.5 }}>
+              <p style={{ fontSize: 13, color: '#6B645E', margin: '6px 0 0', lineHeight: 1.5 }}>
                 You can join from anywhere. Dating opens city by city — {metroListSentence()}. Anywhere else, we'll add you to the list.
               </p>
             </div>
@@ -238,7 +238,7 @@ export function GetStarted({ h }: { h: H }) {
               <Ic name="arrow_forward" size={20} />
             </button>
           </div>
-          <p style={{ fontSize: 13, color: '#78716C', textAlign: 'center', margin: '16px 0 0', lineHeight: 1.6 }}>
+          <p style={{ fontSize: 13, color: '#6B645E', textAlign: 'center', margin: '16px 0 0', lineHeight: 1.6 }}>
             Next step: create your free account.
             <br />
             Trust and privacy first — your details are never shown publicly.

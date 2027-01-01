@@ -117,10 +117,13 @@ Deno.serve(async (req: Request) => {
     return json({ escalated: true });
   }
 
-  const history = (body.messages ?? []).slice(-20).filter((m) => (m.role === 'me' || m.role === 'agent') && typeof m.text === 'string' && m.text.trim());
+  const history = (body.messages ?? []).slice(-20).filter((m) => (m.role === 'me' || m.role === 'agent') && typeof m.text === 'string' && m.text.trim()).map((m) => ({ ...m, text: m.text.slice(0, 2000) }));
   if (!verificationId || !history.length) return json({ error: 'bad_request' }, 400);
 
   const admin = createClient(supabaseUrl, serviceKey);
+  const { data: allowed, error: limitErr } = await admin.rpc('take_ai_turn', { p_profile: profileId, p_kind: 'appeal', p_limit: 60 });
+  if (limitErr) console.error('verification-appeal-chat limit check failed:', limitErr.message);
+  if (allowed !== true) return json({ error: 'rate_limited' }, 429);
 
   // Scoped to this caller's own submission even though the service role would
   // bypass RLS — never trust verificationId alone.

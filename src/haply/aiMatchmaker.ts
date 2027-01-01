@@ -36,7 +36,7 @@ function toWire(p: UserProfile) {
 }
 
 /** Merge the model's profile back, keeping values it left null and validating enums. */
-function merge(prev: UserProfile, ai: AiProfile): UserProfile {
+function merge(prev: UserProfile, ai: AiProfile, askedAboutIntro: boolean): UserProfile {
   const seeking = ai.seeking === 'women' || ai.seeking === 'men' || ai.seeking === 'anyone' ? ai.seeking : prev.seeking;
   const gender = ai.gender === 'man' || ai.gender === 'woman' ? ai.gender : prev.gender;
   const age = typeof ai.age === 'number' && ai.age >= 21 && ai.age <= 99 ? ai.age : prev.age;
@@ -70,6 +70,8 @@ function merge(prev: UserProfile, ai: AiProfile): UserProfile {
     prefKidsOk: typeof ai.prefKidsOk === 'boolean' ? ai.prefKidsOk : prev.prefKidsOk,
     lastAsked: null
   };
+  // Words someone wrote about themselves are theirs; only rewrite them if asked.
+  if (prev.customIntro && prev.intro && !askedAboutIntro) return next;
   next.intro = typeof ai.intro === 'string' && ai.intro.trim().length > 12 ? ai.intro.trim() : makeIntro(next);
   return next;
 }
@@ -90,7 +92,7 @@ export async function aiTurn(messages: AiMsg[], profile: UserProfile): Promise<A
       body: { messages: messages.map((m) => ({ role: m.from, text: m.text })), profile: toWire(profile) }
     });
     if (error || !data?.result?.reply || typeof data.result.reply !== 'string') return null;
-    return { profile: merge(profile, data.result.profile ?? {}), reply: data.result.reply.trim() };
+    return { profile: merge(profile, data.result.profile ?? {}, /\b(intro|bio|about me|profile text)\b/i.test([...messages].reverse().find((m) => m.from === 'me')?.text ?? '')), reply: data.result.reply.trim() };
   } catch {
     return null;
   }

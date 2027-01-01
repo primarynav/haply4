@@ -74,7 +74,7 @@ export function AdminReview() {
     <div style={{ maxWidth: 780, margin: '0 auto' }}>
       <ReportsAndPhotos />
       <h2 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: '0 0 4px' }}>Verification review</h2>
-      <p style={{ color: '#78716C', fontSize: 13.5, lineHeight: 1.6, margin: '0 0 18px' }}>
+      <p style={{ color: '#6B645E', fontSize: 13.5, lineHeight: 1.6, margin: '0 0 18px' }}>
         Submissions a member escalated, or that the automated check couldn't settle. Opening a document is recorded against your account.
       </p>
 
@@ -83,14 +83,14 @@ export function AdminReview() {
       )}
 
       {items === null ? (
-        <p style={{ color: '#78716C', fontSize: 14 }}>Loading…</p>
+        <p style={{ color: '#6B645E', fontSize: 14 }}>Loading…</p>
       ) : failed ? (
         <div style={{ ...card, textAlign: 'center' }}>
           <p style={{ margin: '0 0 12px', color: '#44403C', fontSize: 15 }}>Couldn't load the queue.</p>
           <button onClick={load} style={btn('#fff', '#44403C')}>Try again</button>
         </div>
       ) : items.length === 0 ? (
-        <div style={{ ...card, textAlign: 'center', color: '#78716C', fontSize: 14.5 }}>
+        <div style={{ ...card, textAlign: 'center', color: '#6B645E', fontSize: 14.5 }}>
           Nothing waiting. Escalations and unresolved checks show up here.
         </div>
       ) : (
@@ -99,10 +99,10 @@ export function AdminReview() {
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div>
                 <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{it.memberName}</h3>
-                <p style={{ fontSize: 13, color: '#78716C', margin: '3px 0 0' }}>
+                <p style={{ fontSize: 13, color: '#6B645E', margin: '3px 0 0' }}>
                   Claims: {it.statusClaimed === 'divorced' ? 'divorced' : 'legally separated'} · automated result: {it.status.replace(/_/g, ' ')}
                 </p>
-                <p style={{ fontSize: 13, color: '#78716C', margin: '3px 0 0' }}>
+                <p style={{ fontSize: 13, color: '#6B645E', margin: '3px 0 0' }}>
                   {it.reason} · submitted {new Date(it.submittedAt).toLocaleDateString()}
                 </p>
               </div>
@@ -178,11 +178,11 @@ function ReportsAndPhotos() {
       {msg && <p role="status" style={{ background: '#FFF7ED', border: '1px solid #FED7AA', color: '#9A3412', borderRadius: 12, padding: '10px 14px', fontSize: 14 }}>{msg}</p>}
       {failed && <p style={{ color: '#dc2626', fontSize: 14 }}>Couldn't load everything. <button onClick={load} style={btn('#fff', '#44403C')}>Try again</button></p>}
       <h2 style={h2}>Reports{reports ? ` (${reports.length})` : ''}</h2>
-      {reports?.length === 0 && !failed && <div style={{ ...card, color: '#78716C', fontSize: 14.5 }}>No open reports.</div>}
+      {reports?.length === 0 && !failed && <div style={{ ...card, color: '#6B645E', fontSize: 14.5 }}>No open reports.</div>}
       {reports?.map((r) => (
         <div key={r.report_id} style={card}>
           <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{r.reported_name}: {REPORT_REASONS.find(([v]) => v === r.reason)?.[1] ?? r.reason}</h3>
-          <p style={{ fontSize: 13, color: '#78716C', margin: '4px 0 10px' }}>Reported by {r.reporter_name} · {r.kind} · {new Date(r.created_at).toLocaleString()}</p>
+          <p style={{ fontSize: 13, color: '#6B645E', margin: '4px 0 10px' }}>Reported by {r.reporter_name} · {r.kind} · {new Date(r.created_at).toLocaleString()}</p>
           {r.details && <p style={{ fontSize: 14.5, margin: '0 0 10px', lineHeight: 1.55 }}>{r.details}</p>}
           {r.context && <p style={{ background: '#FAF7F4', borderRadius: 10, padding: '10px 12px', fontSize: 14, margin: '0 0 12px', whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>{r.context}</p>}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
@@ -193,7 +193,7 @@ function ReportsAndPhotos() {
         </div>
       ))}
       <h2 style={{ ...h2, marginTop: 28 }}>Photos to approve{photos ? ` (${photos.length})` : ''}</h2>
-      {photos?.length === 0 && !failed && <div style={{ ...card, color: '#78716C', fontSize: 14.5 }}>No photos waiting.</div>}
+      {photos?.length === 0 && !failed && <div style={{ ...card, color: '#6B645E', fontSize: 14.5 }}>No photos waiting.</div>}
       {photos?.map((p) => (
         <div key={p.photo_id} style={{ ...card, display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
           {p.url && <img src={p.url} alt={`Submitted by ${p.member_name}`} style={{ width: 150, height: 150, objectFit: 'cover', borderRadius: 12 }} />}
