@@ -33,4 +33,4 @@ jobs:
           fi
           echo "Functions in repo:"
           ls -1 supabase/functions
-          npx --yes supabase@latest functions deploy --project-ref "$PROJECT_REF"
+          npx --yes supabase@latest functions deploy --yes --project-ref "$PROJECT_REF"
