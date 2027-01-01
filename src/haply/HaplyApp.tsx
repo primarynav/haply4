@@ -1,9 +1,27 @@
+import { EditProfile, NewPassword, ReportDialog, TermsGate } from './MemberTools';
 import { useEffect, useRef, useState } from 'react';
 import './styles.css';
 import { CHAT_REPLIES, DEMO_PROFILES, DEMO_PROFILES_ENABLED, INVITE_LINK, LIKES_BACK, POSTS, PROFILES, violatesLanguagePolicy, type Post, type Profile } from './data';
 import { absorbMessage, buildIntros, countMatches, describeFilters, emptyProfile, matchmakerReply, profileReady, type Intro, type UserProfile } from './matchmaker';
 import {
   acceptTerms,
+  blockMemberRow,
+  deleteMyAccount,
+  endMatch,
+  fetchBlocked,
+  fetchMyPhoto,
+  fetchProviders,
+  forgetSignup,
+  recallSignup,
+  rememberSignup,
+  reportMember,
+  sendPasswordReset,
+  touchActive,
+  uploadMyPhoto,
+  type MyPhoto,
+  type ReportReason,
+  type ReportTarget,
+  type SignupAnswers,
   appealChat,
   requestHumanReview,
   createComment,
@@ -196,6 +214,30 @@ export interface H {
   authSubmit: () => void;
   socialAuth: (provider: 'Google' | 'Facebook' | 'Apple') => void;
   closeAuth: () => void;
+  providers: { google: boolean; facebook: boolean; apple: boolean };
+  forgotPassword: () => void;
+
+  editingProfile: boolean;
+  openEditProfile: () => void;
+  closeEditProfile: () => void;
+  saveDetails: (name: string, p: UserProfile, postal: string) => Promise<boolean>;
+  myPhoto: MyPhoto | null;
+  /** Resolves to a message on failure, null on success. */
+  uploadPhoto: (f: File) => Promise<string | null>;
+  agreeToTerms: () => Promise<boolean>;
+  deleteAccount: () => Promise<boolean>;
+
+  reportTarget: ReportTarget | null;
+  openReport: (t: ReportTarget) => void;
+  closeReport: () => void;
+  submitReport: (t: ReportTarget, reason: ReportReason, details: string, block: boolean) => Promise<boolean>;
+  blockMember: (t: ReportTarget) => Promise<boolean>;
+  unmatch: (t: ReportTarget) => Promise<void>;
+  blocked: string[];
+  matchIdFor: (profileId: string) => string | undefined;
+  /** Newest line and unread count per match, straight from the database. */
+  matchMeta: Record<string, { last?: string; mine?: boolean; at?: string; unread: number }>;
+  unreadTotal: number;
 
   legalSection: 'terms' | 'privacy' | null;
   openLegal: (section: 'terms' | 'privacy') => void;
@@ -388,9 +430,15 @@ export default function HaplyApp() {
     if (/^\/privacy\/?$/i.test(window.location.pathname)) setLegalSection('privacy');
     if (/^\/terms\/?$/i.test(window.location.pathname)) setLegalSection('terms');
   }, []);
+  // Set when state was just filled from the database, so loading isn't a write.
+  const skipSave = useRef(false);
   // Signed-in members also get their matchmaker profile saved to their account.
   useEffect(() => {
     const u = userRef.current;
+    if (skipSave.current) {
+      skipSave.current = false;
+      return;
+    }
     if (u?.id) void saveProfile(u.id, u.name, userProfile, datingOn, {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userProfile, datingOn]);
@@ -406,6 +454,17 @@ export default function HaplyApp() {
    */
   const datingOpen = (stage: DivorceStage | null, metro: string | null) =>
     datingAvailableForStage(stage) && metro !== METRO_OUTSIDE;
+
+  const [providers, setProviders] = useState({ google: true, facebook: false, apple: false });
+  useEffect(() => {
+    void fetchProviders().then(setProviders);
+  }, []);
+  const [editingProfile, setEditingProfile] = useState(false);
+  const [needsTerms, setNeedsTerms] = useState(false);
+  const [recovering, setRecovering] = useState(false);
+  const [myPhoto, setMyPhoto] = useState<MyPhoto | null>(null);
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  const [blocked, setBlocked] = useState<string[]>([]);
 
   const [detailId, setDetailId] = useState<string | null>(null);
   const [matchPopId, setMatchPopId] = useState<string | null>(null);
@@ -507,7 +566,9 @@ export default function HaplyApp() {
       setHidden((h2) => [...new Set([...h2, ...mine.passed])]);
     });
     void fetchMatches().then((rows) => {
-      if (live && rows) setMatchRows(rows);
+      if (!live || !rows) return;
+      matchCount.current = new Set(rows.map((m) => m.matchId));
+      setMatchRows(rows);
     });
     return () => {
       live = false;
@@ -565,6 +626,41 @@ export default function HaplyApp() {
     });
   };
 
+  // Keep matches and the open conversation current. Without this the other
+  // person's reply, or a match they completed, only appeared after a reload.
+  const matchCount = useRef<Set<string> | null>(null);
+  const poll = useRef<() => void>(() => {});
+  poll.current = () => {
+    if (document.hidden || !userRef.current?.id) return;
+    void fetchMatches().then((rows) => {
+      if (!rows || !userRef.current) return;
+      const known = matchCount.current;
+      const fresh = known && rows.find((m) => !known.has(m.matchId));
+      matchCount.current = new Set(rows.map((m) => m.matchId));
+      const open = chatIdRef.current;
+      setMatchRows(rows.map((m) => (m.profile.id === open ? { ...m, unread: 0 } : m)));
+      if (fresh && !chatIdRef.current) setMatchPopId(fresh.profile.id);
+      const cur = rows.find((m) => m.profile.id === open);
+      if (open && cur && cur.unread > 0) {
+        loadConversation(open);
+        scrollBottom('chatScroll');
+      }
+    });
+  };
+  useEffect(() => {
+    if (!user?.id) {
+      matchCount.current = null;
+      return;
+    }
+    const t = setInterval(() => poll.current(), chatId ? 4000 : 20000);
+    const wake = () => poll.current();
+    document.addEventListener('visibilitychange', wake);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener('visibilitychange', wake);
+    };
+  }, [user?.id, chatId]);
+
   const scrollAnchor = (id: string) => {
     const el = document.getElementById(id);
     if (el) window.scrollTo({ top: el.offsetTop - 80, behavior: 'smooth' });
@@ -577,6 +673,11 @@ export default function HaplyApp() {
     if (!isDemo(id) && !verification.divorceVerified) {
       showToast('Verify your divorce to like and match — it takes a couple of minutes');
       setDashTab('profile');
+      return;
+    }
+    if (!isDemo(id) && (!userProfile.gender || !userProfile.age)) {
+      showToast('Add your gender and age first, so they can see you too');
+      setEditingProfile(true);
       return;
     }
     setLiked((l) => [...l, id]);
@@ -598,6 +699,7 @@ export default function HaplyApp() {
         showToast("That didn't save — please try again.");
         return;
       }
+      matchCount.current = new Set(res.matches.map((m) => m.matchId));
       setMatchRows(res.matches);
       if (res.newMatch) setMatchPopId(id);
     });
@@ -634,6 +736,9 @@ export default function HaplyApp() {
       if (!matchId) return;
       void sendMessage(matchId, text).then((ok) => {
         if (!ok) {
+          // Take it back out of the thread: leaving it there looks delivered.
+          setConvos((c) => ({ ...c, [id]: (c[id] || []).filter((m) => !(m.from === 'me' && m.text === text && m.time === 'Just now')) }));
+          setChatDraft(text);
           showToast("That message didn't send — please try again.");
           return;
         }
@@ -722,47 +827,79 @@ export default function HaplyApp() {
   }, []);
 
   /** Bring a signed-in member into the app: load their saved profile, land on the dashboard. */
-  const enterAsUser = async (u: DbUser, opts: { toast?: string; intent?: Intent; isNew?: boolean }) => {
-    setUser({ name: u.name, email: u.email, id: u.id });
+  const enterAsUser = async (u: DbUser, opts: { toast?: string }) => {
+    const loaded = await loadProfile(u.id);
+    if (loaded === 'error') {
+      // Going on without a profile would save blanks over a real one.
+      setAuthError("We couldn't load your account. Please check your connection and try again.");
+      showToast("We couldn't load your account — please try again.");
+      return;
+    }
+    const answers = recallSignup(u);
+    const existing = loaded === 'missing' ? null : loaded;
+    // An account from before the answers were kept still has blanks they can fill.
+    const profile: UserProfile = existing
+      ? { ...existing.profile, gender: existing.profile.gender ?? answers.gender, seeking: existing.profile.seeking ?? answers.seeking }
+      : { ...emptyProfile(), gender: answers.gender, seeking: answers.seeking };
+    const name = existing?.name || u.name;
+    const stage = existing?.journey.stage ?? answers.stage ?? null;
+    const metro = existing?.journey.metro ?? answers.metro ?? null;
+    const wantsDating = existing ? existing.datingOn : answers.intent !== 'community' && datingOpen(stage, metro);
+
+    const saved =
+      existing && !Object.keys(answers).length
+        ? true
+        : await saveProfile(u.id, name, profile, wantsDating, { intent: answers.intent, postal: answers.postal, metro, stage });
+    if (!saved) {
+      showToast("We couldn't finish setting up your account — please try again.");
+      return;
+    }
+    if (!existing && answers.intent && answers.intent !== 'community' && metro === METRO_OUTSIDE && answers.postal) void joinWaitlist(u.email, answers.postal, 'dating');
+    let terms = existing?.termsAccepted ?? false;
+    if (!terms && answers.termsVersion) terms = await acceptTerms(u.id, answers.termsVersion);
+    forgetSignup();
+
+    skipSave.current = true;
+    setUser({ name, email: u.email, id: u.id });
     setAuthOpen(false);
     setAuthError('');
-    const loaded = opts.isNew ? null : await loadProfile(u.id);
-    if (loaded) {
-      setUserProfile((prev) => (profileReady(loaded.profile) || loaded.profile.intro ? loaded.profile : prev));
-      setDatingOn(loaded.datingOn);
-      setVerification(loaded.verification);
-      setJourney(loaded.journey);
-      setDashTab('community');
-    } else {
-      const intent = opts.intent ?? gsIntent;
-      const stage: DivorceStage | null = gsStage || null;
-      // Dating only opens for someone who said they're ready for it, whatever
-      // they picked as their intent — the stage answer is the honest one.
-      // Dating needs a launch metro as well as a workable stage. Someone who
-      // signed up for dating from outside one still gets an account — community
-      // is national — so record what they came for, which is also how we learn
-      // where the next metro should be.
-      // Record which kind of "no metro" this is: checked and outside, versus
-      // never asked. Only the first should ever close dating.
-      const metro = gsMetro?.slug ?? (gsPostal ? METRO_OUTSIDE : null);
-      const wantsDating = intent !== 'community' && datingOpen(stage, metro);
-      if (intent !== 'community' && metro === METRO_OUTSIDE) void joinWaitlist(u.email, gsPostal, 'dating');
-      setDatingOn(wantsDating);
-      setVerification({ divorceVerified: false, divorceStatus: null, divorceVerifiedAt: null });
-      setJourney({ metro, stage, coParenting: {} });
-      setDashTab(wantsDating && intent === 'dating' ? 'discover' : 'community');
-      void saveProfile(u.id, u.name, userProfile, wantsDating, {
-        intent: intent || undefined,
-        postal: gsPostal || undefined,
-        metro,
-        stage
-      });
-      if (opts.isNew) void acceptTerms(u.id, TERMS_VERSION);
-    }
+    setAuthPassword('');
+    setUserProfile(profile);
+    setDatingOn(wantsDating);
+    setVerification(existing?.verification ?? { divorceVerified: false, divorceStatus: null, divorceVerifiedAt: null });
+    setJourney({ metro, stage, coParenting: existing?.journey.coParenting ?? {} });
+    setDashTab(!existing && wantsDating && answers.intent === 'dating' ? 'discover' : 'community');
+    setNeedsTerms(!terms);
+    void touchActive(u.id);
+    void fetchMyPhoto(u.id).then(setMyPhoto);
+    void fetchBlocked().then(setBlocked);
     void fetchLatestVerification(u.id).then(setLatestVerification);
     nav('dashboard');
     if (opts.toast) showToast(opts.toast);
     void refreshPosts(u.id);
+  };
+
+  /** Everything tied to one person, so the next sign-in on this device starts clean. */
+  const clearSession = () => {
+    setUser(null);
+    setUserProfile(emptyProfile());
+    setLiked(DEMO_PROFILES_ENABLED ? ['1', '3'] : []);
+    setHidden([]);
+    setMatchRows([]);
+    setConvos({});
+    setChatId(null);
+    setDetailId(null);
+    setMatchPopId(null);
+    setMyPhoto(null);
+    setBlocked([]);
+    setNeedsTerms(false);
+    setEditingProfile(false);
+    setLatestVerification(null);
+    setVerification({ divorceVerified: false, divorceStatus: null, divorceVerifiedAt: null });
+    setJourney({ metro: null, stage: null, coParenting: {} });
+    setAiShowMatches(false);
+    setAiMsgs((m) => m.slice(0, 1));
+    setPostLikes({});
   };
 
   // Surface OAuth failures that come back on the redirect (provider disabled,
@@ -785,10 +922,22 @@ export default function HaplyApp() {
       if (u && !userRef.current && !emailFlowActive.current) {
         void enterAsUser(u, {});
       }
-    });
+      if (!u && userRef.current?.id) clearSession();
+    }, () => setRecovering(true));
     return off;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const signupAnswers = (): SignupAnswers => ({
+    intent: gsIntent || undefined,
+    gender: gsGender === 'woman' || gsGender === 'man' ? gsGender : undefined,
+    seeking: gsLooking === 'woman' ? 'women' : gsLooking === 'man' ? 'men' : gsLooking === 'any' ? 'anyone' : undefined,
+    postal: gsPostal.trim() || undefined,
+    // Checked and outside, versus never asked: only the first closes dating.
+    metro: gsMetro?.slug ?? (gsPostal ? METRO_OUTSIDE : null),
+    stage: gsStage || null,
+    termsVersion: authTermsChecked ? TERMS_VERSION : undefined
+  });
 
   const authSubmit = async () => {
     if (!authEmail.trim() || !authPassword.trim() || (authType === 'signup' && !authName.trim())) {
@@ -802,14 +951,16 @@ export default function HaplyApp() {
     emailFlowActive.current = true;
     try {
       if (authType === 'signup') {
-        const r = await signUpEmail(authName.trim(), authEmail.trim(), authPassword);
+        const answers = signupAnswers();
+        rememberSignup(answers);
+        const r = await signUpEmail(authName.trim(), authEmail.trim(), authPassword, answers);
         if (r.error) setAuthError(r.error);
         else if (r.needsConfirm) {
           setAuthError('');
           setAuthType('login');
           showToast('Almost there — check your email to confirm your account, then log in 💛');
         } else if (r.user) {
-          await enterAsUser(r.user, { toast: `Welcome to Haply, ${r.user.name} — your free account is ready 💛`, intent: gsIntent, isNew: true });
+          await enterAsUser(r.user, { toast: `Welcome to Haply, ${r.user.name} — your free account is ready 💛` });
         }
       } else {
         const r = await signInEmail(authEmail.trim(), authPassword);
@@ -824,6 +975,16 @@ export default function HaplyApp() {
   const invite = () => {
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(INVITE_LINK).catch(() => {});
     showToast('Invite link copied — share it with someone starting over 💛');
+  };
+
+  const blockLocal = async (id: string): Promise<boolean> => {
+    if (!user?.id || !(await blockMemberRow(user.id, id))) return false;
+    setBlocked((b) => [...new Set([...b, id])]);
+    setHidden((x) => [...new Set([...x, id])]);
+    setMatchRows((rows) => rows.filter((m) => m.profile.id !== id));
+    setChatId((c) => (c === id ? null : c));
+    setDetailId((d) => (d === id ? null : d));
+    return true;
   };
 
   const h: H = {
@@ -858,9 +1019,7 @@ export default function HaplyApp() {
     },
     logout: () => {
       void signOutBackend();
-      setUser(null);
-      setUserProfile(emptyProfile());
-      setAiShowMatches(false);
+      clearSession();
       nav('home');
       showToast('You have been logged out');
     },
@@ -994,11 +1153,96 @@ export default function HaplyApp() {
         setAuthError('Please agree to the Terms of Service and Privacy Policy to continue.');
         return;
       }
+      if (authType === 'signup') rememberSignup(signupAnswers());
+      else forgetSignup();
       void signInProvider(provider.toLowerCase() as 'google' | 'facebook' | 'apple').then(({ error }) => {
         if (error) showToast(`${provider} sign-in isn't enabled yet — email works right now.`);
       });
     },
     closeAuth: () => setAuthOpen(false),
+    providers,
+    forgotPassword: () => {
+      const email = authEmail.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+        setAuthError('Enter your email above first, then tap "Forgot password?" again.');
+        return;
+      }
+      setAuthError('');
+      void sendPasswordReset(email).then((problem) => {
+        if (problem) setAuthError(problem);
+        else showToast('If that email has an account, a reset link is on its way');
+      });
+    },
+
+    editingProfile,
+    openEditProfile: () => setEditingProfile(true),
+    closeEditProfile: () => setEditingProfile(false),
+    saveDetails: async (name, p, postal) => {
+      if (!user?.id) return false;
+      const metro = postal ? metroForPostal(postal)?.slug ?? METRO_OUTSIDE : journey.metro;
+      const ok = await saveProfile(user.id, name, p, datingOn && datingOpen(journey.stage, metro), { metro, postal: postal || undefined });
+      if (!ok) return false;
+      skipSave.current = true;
+      setUser({ ...user, name });
+      setUserProfile(p);
+      setJourney((j) => ({ ...j, metro }));
+      setEditingProfile(false);
+      reloadPool();
+      showToast('Profile saved');
+      return true;
+    },
+    myPhoto,
+    uploadPhoto: async (f) => {
+      if (!user?.id) return 'Please log in again.';
+      const problem = await uploadMyPhoto(user.id, f);
+      if (!problem) setMyPhoto(await fetchMyPhoto(user.id));
+      return problem;
+    },
+    agreeToTerms: async () => {
+      if (!user?.id) return false;
+      const ok = await acceptTerms(user.id, TERMS_VERSION);
+      if (ok) setNeedsTerms(false);
+      return ok;
+    },
+    deleteAccount: async () => {
+      if (!(await deleteMyAccount())) return false;
+      await signOutBackend();
+      clearSession();
+      nav('home');
+      showToast('Your account has been deleted');
+      return true;
+    },
+
+    reportTarget,
+    openReport: (t) => {
+      if (user?.id) setReportTarget(t);
+      else showToast('Log in to report this');
+    },
+    closeReport: () => setReportTarget(null),
+    submitReport: async (t, reason, details, block) => {
+      if (!user?.id || !(await reportMember(user.id, t, reason, details))) return false;
+      setReportTarget(null);
+      const didBlock = block && (await blockLocal(t.id));
+      showToast(block && !didBlock ? 'Report sent, but the block failed — please try blocking again' : 'Report sent. Thank you for telling us');
+      return true;
+    },
+    blockMember: async (t) => {
+      const ok = await blockLocal(t.id);
+      showToast(ok ? `${t.name} is blocked` : "That didn't work — please try again");
+      return ok;
+    },
+    unmatch: async (t) => {
+      const ok = !!t.matchId && (await endMatch(t.matchId));
+      if (ok) {
+        setMatchRows((rows) => rows.filter((m) => m.matchId !== t.matchId));
+        setChatId(null);
+      }
+      showToast(ok ? `You've unmatched ${t.name}` : "That didn't work — please try again");
+    },
+    blocked,
+    matchIdFor,
+    matchMeta: Object.fromEntries(matchRows.map((m) => [m.profile.id, { last: m.lastBody, mine: m.lastSenderId === user?.id, at: m.lastAt, unread: m.unread }])),
+    unreadTotal: matchRows.reduce((n, m) => n + m.unread, 0),
 
     legalSection,
     openLegal: (section) => setLegalSection(section),
@@ -1023,6 +1267,10 @@ export default function HaplyApp() {
       const next = !datingOn;
       setDatingOn(next);
       if (!next) setDashTab('community');
+      if (next && !verification.divorceVerified) {
+        showToast('Dating is on. Verify your divorce so other members can see you');
+        return;
+      }
       showToast(next ? "Dating is on — you're visible in Discover" : "Community-only mode — you're hidden from daters");
     },
 
@@ -1112,7 +1360,8 @@ export default function HaplyApp() {
             setPosts((ps) => [row, ...ps.filter((p) => !p.time.startsWith('Sending'))]);
             showToast('Posted to the community 💬');
           } else {
-            showToast("Couldn't reach the community right now — please try again.");
+            setPostDraft(text);
+            showToast("Couldn't post that right now — please try again.");
           }
         });
       } else {
@@ -1193,6 +1442,17 @@ export default function HaplyApp() {
       {page === 'dashboard' && <Dashboard h={h} />}
       {page === 'community-profile' && <CommunityProfilePage h={h} />}
       {authOpen && <AuthModal h={h} />}
+      {user && needsTerms && <TermsGate h={h} />}
+      {user && editingProfile && <EditProfile h={h} />}
+      {reportTarget && <ReportDialog h={h} target={reportTarget} />}
+      {recovering && (
+        <NewPassword
+          onDone={() => {
+            setRecovering(false);
+            showToast('Your password has been changed');
+          }}
+        />
+      )}
       {legalSection && <LegalModal h={h} />}
       {chatId !== null && <ChatDialog h={h} />}
       {detailId !== null && <DetailModal h={h} />}

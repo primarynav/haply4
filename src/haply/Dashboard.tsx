@@ -15,6 +15,7 @@ const blurStyle = (on: boolean): React.CSSProperties =>
   on ? { filter: 'blur(14px)', transform: 'scale(1.06)' } : {};
 import type { DashTab, H } from './HaplyApp';
 import { CatPills, Composer, PostCard, SortToggle, filteredPosts } from './CommunityPublic';
+import { DeleteAccount, missingForMatching } from './MemberTools';
 import { DivorceVerification } from './DivorceVerification';
 import { generatedAvatarDataUri } from './avatars';
 import { CUSTODY_OPTIONS, KIDS_AGE_BANDS, STAGES, WANTS_MORE_OPTIONS, stageMeta, type CoParenting } from './journey';
@@ -33,7 +34,7 @@ export function Dashboard({ h }: { h: H }) {
           { tab: 'discover', icon: 'explore', label: 'Discover', onClick: h.tabDiscover },
           { tab: 'ai-match', icon: 'forum', label: 'Matchmaker', onClick: h.tabAI },
           { tab: 'matches', icon: 'favorite', label: 'Matches', onClick: () => h.setDashTab('matches') },
-          { tab: 'messages', icon: 'chat_bubble', label: 'Messages', onClick: () => h.setDashTab('messages') }
+          { tab: 'messages', icon: 'chat_bubble', label: h.unreadTotal ? `Messages (${h.unreadTotal})` : 'Messages', onClick: () => h.setDashTab('messages') }
         ] as const)
       : []),
     // Only for accounts the database recognises as reviewers.
@@ -159,22 +160,7 @@ function CommunityTab({ h }: { h: H }) {
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 16, padding: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <div style={{ width: 40, height: 40, borderRadius: 12, background: '#FFF1F2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <Ic name="location_on" fill size={20} color="#e11d48" />
-            </div>
-            <div>
-              <div style={{ fontSize: 15, fontWeight: 700 }}>Seattle group</div>
-              <div style={{ fontSize: 12, color: '#78716C' }}>your city's community · you're in</div>
-            </div>
-          </div>
-          <p style={{ fontSize: 13, color: '#57534E', margin: '0 0 12px', lineHeight: 1.5 }}>Divorced locals, real meetups. Say hello in the group chat — someone will be glad you did.</p>
-          <button onClick={h.groupToast} className="hvb-ink2" style={{ width: '100%', background: '#211D1A', color: '#fff', border: 'none', borderRadius: 999, padding: 10, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-            Open group chat
-          </button>
-        </div>
-        <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 16, padding: 20 }}>
-          <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 14px' }}>Meetups to look forward to</h3>
+          <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 14px' }}>Meetups we're planning</h3>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             {EVENTS.map((de) => (
               <div key={de.name} onClick={() => h.rsvp(de.name)} className="hvb-cream" style={{ display: 'flex', gap: 12, alignItems: 'center', cursor: 'pointer', borderRadius: 10, padding: 4, margin: -4 }}>
@@ -192,7 +178,7 @@ function CommunityTab({ h }: { h: H }) {
         </div>
         <div style={{ background: 'linear-gradient(135deg,#e11d48,#be123c)', borderRadius: 16, padding: 20, color: '#fff' }}>
           <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 6px' }}>Know someone starting over?</h3>
-          <p style={{ fontSize: 13, margin: '0 0 14px', opacity: 0.9, lineHeight: 1.5 }}>Most members are here because a friend sent them. Pass it on.</p>
+          <p style={{ fontSize: 13, margin: '0 0 14px', opacity: 0.9, lineHeight: 1.5 }}>Share Haply with a friend who would find it useful.</p>
           <button onClick={h.invite} className="hvb-rose50" style={{ width: '100%', background: '#fff', color: '#be123c', border: 'none', borderRadius: 999, padding: 9, fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
             <Ic name="content_copy" size={16} />
             Copy invite link
@@ -684,8 +670,22 @@ function DiscoverTab({ h }: { h: H }) {
 
   const visible = results.slice(0, shown);
 
+  const missing = missingForMatching(h);
   return (
     <div>
+      {(missing.length > 0 || !h.verification.divorceVerified) && (
+        <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', borderRadius: 14, padding: '16px 18px', marginBottom: 16 }}>
+          <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 6px', color: '#7C2D12' }}>Other members can't see you yet</h3>
+          <p style={{ margin: '0 0 12px', fontSize: 14, color: '#7C2D12', lineHeight: 1.55 }}>
+            {missing.length > 0 && `Add ${missing.join(', ')}. `}
+            {!h.verification.divorceVerified && 'Verify your divorce or separation.'}
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            {missing.length > 0 && <button onClick={h.openEditProfile} style={{ background: '#9A3412', color: '#fff', border: 'none', borderRadius: 999, padding: '9px 18px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>Complete my profile</button>}
+            {!h.verification.divorceVerified && <button onClick={() => h.setDashTab('profile')} style={{ background: '#fff', color: '#9A3412', border: '1px solid #FED7AA', borderRadius: 999, padding: '9px 18px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>Verify</button>}
+          </div>
+        </div>
+      )}
       <FilterBar
         draft={draft}
         setDraft={setDraft}
@@ -706,7 +706,7 @@ function DiscoverTab({ h }: { h: H }) {
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 12, marginBottom: 12, flexWrap: 'wrap' }}>
         <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>
           {results.length.toLocaleString()} {results.length === 1 ? 'member' : 'members'}
-          {applied.originLabel && applied.radius > 0 ? ` within ${applied.radius} mi of ${applied.originLabel.split(',')[0]}` : ''}
+          {applied.originLabel && applied.radius > 0 && results.every((x) => x.miles !== undefined) ? ` within ${applied.radius} mi of ${applied.originLabel.split(',')[0]}` : ''}
         </h2>
         {dirty && <span style={{ fontSize: 13, color: '#be123c', fontWeight: 600 }}>Filters changed — press Search to apply</span>}
       </div>
@@ -759,7 +759,7 @@ function DiscoverTab({ h }: { h: H }) {
             {metroBySlug(h.journey.metro)?.short ?? 'Your city'} is just getting started
           </p>
           <p style={{ color: '#78716C', fontSize: 14, margin: '0 auto', lineHeight: 1.6, maxWidth: 420 }}>
-            You're one of the first members here, so there's nobody to show you yet. The community is the place to be in the meantime — and every person who
+            There's nobody to show you yet. The community is the place to be in the meantime — and every person who
             joins makes this page worth opening.
           </p>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 18, flexWrap: 'wrap' }}>
@@ -1056,6 +1056,7 @@ function MatchesTab({ h }: { h: H }) {
       </div>
       <div style={{ padding: 24 }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 20 }}>
+          {matchList.length === 0 && <p style={{ margin: 0, color: '#78716C', fontSize: 14.5, lineHeight: 1.6 }}>No matches yet. You match when you and another verified member like each other.</p>}
           {matchList.map((mt) => (
             <div key={mt.id} onClick={() => h.openChat(mt.id)} className="hv-matchcard" style={{ border: '1px solid #EDE6DF', borderRadius: 14, padding: 16, cursor: 'pointer', transition: 'all .2s' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -1084,7 +1085,12 @@ function MessagesTab({ h }: { h: H }) {
   const msgList = [...h.matchedProfiles, ...h.pool.filter((p) => p.demo && h.matched.includes(p.id))].map((p) => {
     const msgs = h.convos[p.id] || [];
     const lastM = msgs[msgs.length - 1];
-    return { ...p, last: lastM ? lastM.text : 'Start a conversation', time: lastM ? lastM.time : '' };
+    // Real conversations come from the server; convos only holds opened ones.
+    const meta = h.matchMeta[p.id];
+    if (meta) {
+      return { ...p, last: meta.last ? `${meta.mine ? 'You: ' : ''}${meta.last}` : 'Start a conversation', time: meta.at ? new Date(meta.at).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '', unread: meta.unread };
+    }
+    return { ...p, last: lastM ? lastM.text : 'Start a conversation', time: lastM ? lastM.time : '', unread: 0 };
   });
   return (
     <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 18 }}>
@@ -1092,6 +1098,7 @@ function MessagesTab({ h }: { h: H }) {
         <h2 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: 0 }}>Messages</h2>
       </div>
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        {msgList.length === 0 && <p style={{ margin: 0, color: '#78716C', fontSize: 14.5, lineHeight: 1.6 }}>No conversations yet. When you and someone else like each other, you can message here.</p>}
         {msgList.map((mg) => (
           <div key={mg.id} onClick={() => h.openChat(mg.id)} className="hvb-cream" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 16px', border: '1px solid #EDE6DF', borderRadius: 14, cursor: 'pointer', transition: 'background .15s' }}>
             <img src={mg.image} alt={mg.name} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover' }} />
@@ -1099,9 +1106,9 @@ function MessagesTab({ h }: { h: H }) {
               <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
                 {mg.name} <TrustChip verified={mg.divorceVerified} demo={mg.demo} size={11} />
               </h3>
-              <p style={{ fontSize: 14, color: '#57534E', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{mg.last}</p>
+              <p style={{ fontSize: 14, color: '#57534E', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: mg.unread ? 700 : 400 }}>{mg.last}</p>
             </div>
-            <div style={{ fontSize: 12, color: '#78716C', whiteSpace: 'nowrap' }}>{mg.time}</div>
+            <div style={{ fontSize: 12, color: '#78716C', whiteSpace: 'nowrap', textAlign: 'right' }}>{mg.time}{mg.unread > 0 && <span style={{ display: 'block', marginTop: 4, color: '#be123c', fontWeight: 700 }}>{mg.unread} new</span>}</div>
           </div>
         ))}
       </div>
@@ -1223,7 +1230,7 @@ function ProfileTab({ h }: { h: H }) {
       </div>
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 24 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-          <img src={generatedAvatarDataUri(h.user?.id || h.userName, h.userInitial)} alt="" style={{ width: 92, height: 92, borderRadius: '50%', flexShrink: 0 }} />
+          <img src={h.myPhoto?.url ?? generatedAvatarDataUri(h.user?.id || h.userName, h.userInitial)} alt="" style={{ width: 92, height: 92, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
           <div>
             <h3 style={{ fontSize: 24, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
               {h.userName}{' '}
@@ -1243,7 +1250,7 @@ function ProfileTab({ h }: { h: H }) {
               {metroBySlug(h.journey.metro) ? ` · ${metroBySlug(h.journey.metro)!.short} group` : ''}
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button onClick={h.settingsToast} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#211D1A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
+              <button onClick={h.openEditProfile} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#211D1A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
                 <Ic name="settings" size={15} />
                 Edit profile
               </button>
@@ -1274,9 +1281,9 @@ function ProfileTab({ h }: { h: H }) {
         <div>
           <h4 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 8px' }}>My intro</h4>
           <p style={{ color: '#44403C', margin: 0, fontSize: 15, lineHeight: 1.65, maxWidth: 640 }}>
-            {h.userProfile.intro || "Recently divorced and ready for what's next. I believe in second chances and new beginnings — looking for people who understand the journey."}
+            {h.userProfile.intro || 'Nothing here yet. Tap Edit profile to write a few lines, or let the matchmaker help.'}
           </p>
-          <p style={{ color: '#78716C', margin: '8px 0 0', fontSize: 13 }}>Written by your matchmaker from what you've shared — chat with it any time to update this.</p>
+          <p style={{ color: '#78716C', margin: '8px 0 0', fontSize: 13 }}>Edit this yourself, or chat with the matchmaker to update it.</p>
         </div>
         {(h.userProfile.age || h.userProfile.city || h.userProfile.kids) && (
           <div>
@@ -1313,6 +1320,7 @@ function ProfileTab({ h }: { h: H }) {
             </div>
           </div>
         )}
+        <DeleteAccount h={h} />
       </div>
     </div>
   );

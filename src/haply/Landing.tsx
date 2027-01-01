@@ -168,7 +168,7 @@ export function Landing({ h }: { h: H }) {
           <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 24, padding: 'clamp(24px,5vw,56px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 40 }}>
             {(
               [
-                ['#F0FDF4', '#16a34a', 'verified', 'STEP 1', 'Sign up free in seconds', "Continue with Google, Facebook, or Apple — real accounts keep the community real. Confirm you're 21+ and divorced or separated, and you're in."],
+                ['#F0FDF4', '#16a34a', 'verified', 'STEP 1', 'Sign up free in seconds', "Join with your email or Google. Confirm you're 21+ and divorced or separated, and you're in."],
                 ['#FFF1F2', '#e11d48', 'diversity_1', 'STEP 2', "Join your city's group", "Post topics, comment, and meet people nearby who've been through it. Community is free — no pressure to date, ever."],
                 ['#FEF3C7', '#b45309', 'favorite', 'STEP 3', "Date when you're ready", 'Flip on dating whenever it feels right. Everyone you meet signed up the same way you did — no explaining, no judgment.']
               ] as const
@@ -193,17 +193,17 @@ export function Landing({ h }: { h: H }) {
             <div style={{ fontSize: 13, fontWeight: 700, color: '#4ade80', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 12 }}>Trust & privacy</div>
             <h2 style={{ fontFamily: serif, fontSize: 'clamp(30px,4.5vw,42px)', fontWeight: 600, margin: '0 0 18px', lineHeight: 1.15 }}>Built on trust. Designed for privacy.</h2>
             <p style={{ fontSize: 17, color: '#B7C8BC', lineHeight: 1.7, margin: '0 0 28px' }}>
-              A community like this only works if it feels safe. That's why every account is tied to a real sign-in, every space is watched over, and your business stays your business.
+              A community like this only works if it feels safe. You can report or block anyone, and you decide whether you're visible for dating.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
               {(
                 [
-                  ['task_alt', 'Verified sign-in', 'Every member joins with a real Google, Facebook, or Apple account — no anonymous throwaways.'],
+                  ['task_alt', 'Report and block', 'Report a post, a member or a conversation from the menu beside it, and block anyone you never want to see again.'],
                   // Says only what the product does today: an automated language
-                  // check runs on every post. There is no moderation team and no
-                  // report queue yet, so neither is claimed here.
+                  // check runs on every post. Reports reach a reviewer, but there is
+                  // no round-the-clock team, so none is claimed here.
                   ['shield_person', 'Automated language screening', 'Every post is checked for unsafe or disrespectful language before it goes up, and members can leave any space at any time.'],
-                  ['lock', 'Private by default', 'We never sell your data. What you share on Haply stays on Haply — and daters only see you if you opt in.']
+                  ['lock', 'Private by default', 'We never sell your data. Community posts are public and show only your first name. Your dating profile is only for signed-in members, and only when dating is on.']
                 ] as const
               ).map(([icon, title, body]) => (
                 <div key={icon} style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
@@ -229,7 +229,7 @@ export function Landing({ h }: { h: H }) {
               </div>
               {(
                 [
-                  ['verified', 'Real sign-in required', 'Google, Facebook, or Apple ID'],
+                  ['verified', 'Account required', 'Email or Google'],
                   ['badge', '21+ and divorced or separated', 'Confirmed at signup'],
                   ['lock', 'Members-only visibility', 'Your profile is never public on the web']
                 ] as const
@@ -345,10 +345,10 @@ export function Landing({ h }: { h: H }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 20 }}>
             {(
               [
-                ['Who can join Haply?', 'Divorced or legally separated people aged 21 and over. Membership is free — sign up with Google, Facebook, or Apple in seconds.'],
+                ['Who can join Haply?', 'Divorced or legally separated people aged 21 and over. Membership is free — sign up with your email or Google.'],
                 ['Is Haply free?', 'Yes. Joining, posting, city groups, and meeting people are free. Optional premium features may come later, but community membership stays free.'],
-                ['How does Haply keep members safe?', 'Members sign in with a real Google, Facebook, Apple or email account, every post is automatically screened for unsafe or disrespectful language, and members can verify their divorce against a court document so you know who you are talking to. We are a small new team — we do not yet have round-the-clock human moderators, and we would rather tell you that than imply otherwise.'],
-                ['What about my privacy?', 'Trust and privacy come first. Your data is never sold, your posts stay inside the community, and daters only see you if you turn dating on.']
+                ['How does Haply keep members safe?', 'You can report or block any member, every post is automatically screened for unsafe or disrespectful language, and members can verify their divorce against a court document so you know who you are talking to. We are a small new team — we do not yet have round-the-clock human moderators, and we would rather tell you that than imply otherwise.'],
+                ['What about my privacy?', 'Trust and privacy come first. Your data is never sold, community posts are public but show only your first name, and daters only see you if you turn dating on.']
               ] as const
             ).map(([q, a]) => (
               <div key={q} style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 16, padding: 24 }}>

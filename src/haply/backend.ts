@@ -1,14 +1,58 @@
-import { supabase } from './supabaseClient';
+import { SUPABASE_AUTH_SETTINGS_URL, supabase } from './supabaseClient';
 import { initialsAvatar, profileFromMember, type MemberRow, type Post, type Profile } from './data';
 import { metroBySlug } from './launchMarkets';
 import type { CoParenting, CustodySchedule, DivorceStage, KidsAgeBand, WantsMoreKids } from './journey';
 import { emptyProfile, type UserProfile } from './matchmaker';
 import { clearReferral, storedReferral } from './referral';
 
+/**
+ * The signup wizard's answers.
+ *
+ * They have to outlive the page: confirming an email or signing in with Google
+ * both come back to a fresh load, and holding them only in React state meant
+ * every member arrived with no gender, preference, stage or location — which is
+ * why nobody could be matched. Kept in localStorage for the Google round trip
+ * and in the auth metadata for a confirmation link opened on another device.
+ */
+export interface SignupAnswers {
+  intent?: string;
+  gender?: 'man' | 'woman';
+  seeking?: 'men' | 'women' | 'anyone';
+  postal?: string;
+  metro?: string | null;
+  stage?: DivorceStage | null;
+  termsVersion?: string;
+}
+const SIGNUP_KEY = 'haply.signup';
+export function rememberSignup(a: SignupAnswers): void {
+  try {
+    localStorage.setItem(SIGNUP_KEY, JSON.stringify(a));
+  } catch {
+    /* private mode: the metadata copy still covers email signups */
+  }
+}
+export function recallSignup(u: DbUser): SignupAnswers {
+  try {
+    const raw = localStorage.getItem(SIGNUP_KEY);
+    if (raw) return JSON.parse(raw) as SignupAnswers;
+  } catch {
+    /* fall through */
+  }
+  return u.signup ?? {};
+}
+export function forgetSignup(): void {
+  try {
+    localStorage.removeItem(SIGNUP_KEY);
+  } catch {
+    /* nothing stored */
+  }
+}
+
 export interface DbUser {
   id: string;
   name: string;
   email: string;
+  signup?: SignupAnswers;
 }
 
 function toDbUser(u: { id: string; email?: string; user_metadata?: Record<string, unknown> } | null): DbUser | null {
@@ -16,7 +60,8 @@ function toDbUser(u: { id: string; email?: string; user_metadata?: Record<string
   const email = u.email || '';
   const metaName = typeof u.user_metadata?.name === 'string' ? (u.user_metadata.name as string) : '';
   const name = metaName || email.split('@')[0] || 'Member';
-  return { id: u.id, name: name.charAt(0).toUpperCase() + name.slice(1), email };
+  const signup = u.user_metadata?.signup;
+  return { id: u.id, name: name.charAt(0).toUpperCase() + name.slice(1), email, signup: signup && typeof signup === 'object' ? (signup as SignupAnswers) : undefined };
 }
 
 export async function fetchSession(): Promise<DbUser | null> {
@@ -28,13 +73,18 @@ export async function fetchSession(): Promise<DbUser | null> {
   }
 }
 
-export function onAuth(cb: (u: DbUser | null) => void): () => void {
-  const { data } = supabase.auth.onAuthStateChange((_event, session) => cb(toDbUser(session?.user ?? null)));
+export function onAuth(cb: (u: DbUser | null) => void, onRecovery?: () => void): () => void {
+  const { data } = supabase.auth.onAuthStateChange((event, session) => {
+    if (event === 'PASSWORD_RECOVERY') onRecovery?.();
+    // Supabase holds a lock while this callback runs, so any query made inside
+    // it can deadlock. Let it return first.
+    setTimeout(() => cb(toDbUser(session?.user ?? null)), 0);
+  });
   return () => data.subscription.unsubscribe();
 }
 
-export async function signUpEmail(name: string, email: string, password: string): Promise<{ user?: DbUser; needsConfirm?: boolean; error?: string }> {
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name } } });
+export async function signUpEmail(name: string, email: string, password: string, signup: SignupAnswers): Promise<{ user?: DbUser; needsConfirm?: boolean; error?: string }> {
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name, signup }, emailRedirectTo: window.location.origin } });
   if (error) return { error: error.message };
   if (!data.session) return { needsConfirm: true };
   return { user: toDbUser(data.user)! };
@@ -51,6 +101,29 @@ export async function signInProvider(provider: 'google' | 'facebook' | 'apple'):
   return error ? { error: error.message } : {};
 }
 
+export async function sendPasswordReset(email: string): Promise<string | null> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  return error ? error.message : null;
+}
+export async function updatePassword(password: string): Promise<string | null> {
+  const { error } = await supabase.auth.updateUser({ password });
+  return error ? error.message : null;
+}
+
+/**
+ * Which social sign-ins are actually switched on. A button for one that isn't
+ * sends the member to a raw error page, so only offer what the server reports.
+ */
+export async function fetchProviders(): Promise<{ google: boolean; facebook: boolean; apple: boolean }> {
+  try {
+    const res = await fetch(SUPABASE_AUTH_SETTINGS_URL);
+    const ext = ((await res.json()) as { external?: Record<string, boolean> }).external ?? {};
+    return { google: !!ext.google, facebook: !!ext.facebook, apple: !!ext.apple };
+  } catch {
+    return { google: true, facebook: false, apple: false };
+  }
+}
+
 export async function signOutBackend(): Promise<void> {
   try {
     await supabase.auth.signOut();
@@ -62,17 +135,28 @@ export async function signOutBackend(): Promise<void> {
 /** Current version of the site-wide Terms of Service / Privacy Policy a member agrees to at signup. */
 export const TERMS_VERSION = '2026-07-v1';
 
-export async function acceptTerms(uid: string, version: string = TERMS_VERSION): Promise<void> {
+/** Update, not upsert: the row must exist, and a silent insert hid failures. */
+export async function acceptTerms(uid: string, version: string = TERMS_VERSION): Promise<boolean> {
   try {
-    await supabase.from('profiles').upsert({ id: uid, terms_accepted_at: new Date().toISOString(), terms_version: version });
+    const { data, error } = await supabase.from('profiles').update({ terms_accepted_at: new Date().toISOString(), terms_version: version }).eq('id', uid).select('id');
+    return !error && !!data?.length;
   } catch {
-    /* best-effort; the checkbox itself already gated account creation client-side */
+    return false;
+  }
+}
+
+export async function touchActive(uid: string): Promise<void> {
+  try {
+    await supabase.from('profiles').update({ last_active: new Date().toISOString() }).eq('id', uid);
+  } catch {
+    /* only affects ordering */
   }
 }
 
 interface ProfileRow {
   id: string;
   name: string;
+  terms_accepted_at: string | null;
   gender: string | null;
   seeking: string | null;
   age: number | null;
@@ -110,11 +194,27 @@ export interface JourneyInfo {
   coParenting: CoParenting;
 }
 
-export async function loadProfile(uid: string): Promise<{ profile: UserProfile; datingOn: boolean; verification: VerificationInfo; journey: JourneyInfo } | null> {
+export interface LoadedProfile {
+  name: string;
+  termsAccepted: boolean;
+  profile: UserProfile;
+  datingOn: boolean;
+  verification: VerificationInfo;
+  journey: JourneyInfo;
+}
+
+/**
+ * 'missing' and 'error' must stay distinct: treating a failed read as a new
+ * account would overwrite an existing member's profile with blanks.
+ */
+export async function loadProfile(uid: string): Promise<LoadedProfile | 'missing' | 'error'> {
   try {
     const { data, error } = await supabase.from('profiles').select('*').eq('id', uid).maybeSingle<ProfileRow>();
-    if (error || !data) return null;
+    if (error) return 'error';
+    if (!data) return 'missing';
     return {
+      name: data.name,
+      termsAccepted: !!data.terms_accepted_at,
       profile: {
         ...emptyProfile(),
         age: data.age ?? undefined,
@@ -147,7 +247,7 @@ export async function loadProfile(uid: string): Promise<{ profile: UserProfile; 
       }
     };
   } catch {
-    return null;
+    return 'error';
   }
 }
 
@@ -159,12 +259,12 @@ export interface SaveProfileExtras {
   coParenting?: CoParenting;
 }
 
-export async function saveProfile(uid: string, name: string, p: UserProfile, datingOn: boolean, extras: SaveProfileExtras = {}): Promise<void> {
+export async function saveProfile(uid: string, name: string, p: UserProfile, datingOn: boolean, extras: SaveProfileExtras = {}): Promise<boolean> {
   const { intent, postal, metro, stage, coParenting } = extras;
   // First write after signup carries the partner code that brought them here.
   const { code: referralCode, source: referralSource } = storedReferral();
   try {
-    await supabase.from('profiles').upsert({
+    const { error } = await supabase.from('profiles').upsert({
       id: uid,
       name,
       gender: p.gender ?? null,
@@ -198,9 +298,11 @@ export async function saveProfile(uid: string, name: string, p: UserProfile, dat
     });
     // Only drop the stored attribution once it is safely on the row, so a
     // failed write doesn't silently lose a partner's credit.
+    if (error) return false;
     if (referralCode || referralSource) clearReferral();
+    return true;
   } catch {
-    /* saved locally regardless; retried on next change */
+    return false;
   }
 }
 
@@ -411,9 +513,13 @@ export async function fetchDiscoverPool(): Promise<Profile[] | null> {
   try {
     const { data, error } = await supabase.rpc('get_discover_feed', { p_limit: 200 });
     if (error || !data) return null;
-    return (data as MemberRow[]).map((row) => {
+    const rows = data as MemberRow[];
+    const urls = await signPhotos(rows.map((r) => r.photo_path));
+    return rows.map((row) => {
       const m = metroBySlug(row.metro);
-      return profileFromMember(row, m ? { lat: m.lat, lng: m.lng } : undefined);
+      const p = profileFromMember(row, m ? { lat: m.lat, lng: m.lng } : undefined);
+      const url = row.photo_path ? urls[row.photo_path] : undefined;
+      return url ? { ...p, image: url } : p;
     });
   } catch {
     return null;
@@ -693,7 +799,9 @@ export async function fetchMatches(): Promise<MatchSummary[] | null> {
   try {
     const { data, error } = await supabase.rpc('get_my_matches');
     if (error || !data) return null;
-    return (data as MatchRow[]).map((row) => ({
+    const rows = data as MatchRow[];
+    const urls = await signPhotos(rows.map((r) => r.photo_path));
+    return rows.map((row) => ({
       matchId: row.match_id,
       matchedAt: row.matched_at,
       lastBody: row.last_body ?? undefined,
@@ -708,7 +816,7 @@ export async function fetchMatches(): Promise<MatchSummary[] | null> {
         gender: 'woman',
         age: row.age ?? 0,
         location: row.city || '',
-        image: initialsAvatar(row.name || 'Member', row.other_id),
+        image: (row.photo_path && urls[row.photo_path]) || initialsAvatar(row.name || 'Member', row.other_id),
         bio: row.intro || '',
         divorceYear: 0,
         interests: row.interests ?? [],
@@ -733,6 +841,7 @@ interface MatchRow {
   last_at: string | null;
   last_sender_id: string | null;
   unread_count: number;
+  photo_path: string | null;
 }
 
 export async function fetchMessages(matchId: string): Promise<DbMessage[] | null> {
@@ -741,10 +850,12 @@ export async function fetchMessages(matchId: string): Promise<DbMessage[] | null
       .from('messages')
       .select('id, sender_id, body, created_at')
       .eq('match_id', matchId)
-      .order('created_at', { ascending: true })
+      // Newest 200, then flipped: ascending with a limit froze long
+      // conversations at their first 200 messages.
+      .order('created_at', { ascending: false })
       .limit(200);
     if (error || !data) return null;
-    return data.map((m) => ({ id: m.id as string, senderId: m.sender_id as string, body: m.body as string, createdAt: m.created_at as string }));
+    return data.reverse().map((m) => ({ id: m.id as string, senderId: m.sender_id as string, body: m.body as string, createdAt: m.created_at as string }));
   } catch {
     return null;
   }
@@ -891,4 +1002,195 @@ export async function appealChat(verificationId: string, messages: AppealChatMes
   } catch (e) {
     return { error: e instanceof Error ? e.message : 'unknown' };
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Photos                                                              */
+/* ------------------------------------------------------------------ */
+
+const signed: Record<string, { url: string; until: number }> = {};
+
+/** Short-lived links for private photos, reused so polling doesn't reload images. */
+async function signPhotos(paths: (string | null | undefined)[]): Promise<Record<string, string>> {
+  const all = [...new Set(paths.filter((p): p is string => !!p))];
+  const need = all.filter((p) => !signed[p] || signed[p].until < Date.now());
+  if (need.length) {
+    const { data } = await supabase.storage.from('photos').createSignedUrls(need, 3600);
+    for (const d of data ?? []) if (d.path && d.signedUrl) signed[d.path] = { url: d.signedUrl, until: Date.now() + 50 * 60 * 1000 };
+  }
+  return Object.fromEntries(all.filter((p) => signed[p]).map((p) => [p, signed[p].url]));
+}
+
+export interface MyPhoto {
+  url: string;
+  moderation: 'pending' | 'approved' | 'rejected';
+}
+
+export async function fetchMyPhoto(uid: string): Promise<MyPhoto | null> {
+  try {
+    const { data } = await supabase.from('photos').select('storage_path, moderation').eq('profile_id', uid).eq('position', 0).maybeSingle();
+    if (!data) return null;
+    const url = (await signPhotos([data.storage_path as string]))[data.storage_path as string];
+    return url ? { url, moderation: data.moderation as MyPhoto['moderation'] } : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Re-encodes to a JPEG no larger than 1200px. Besides size, this strips the
+ * photo's metadata, which on a phone includes where it was taken.
+ */
+async function shrink(file: File): Promise<Blob | null> {
+  const src = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = src;
+    });
+    const k = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(img.naturalWidth * k);
+    c.height = Math.round(img.naturalHeight * k);
+    c.getContext('2d')?.drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise((res) => c.toBlob(res, 'image/jpeg', 0.85));
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(src);
+  }
+}
+
+/** Returns a message to show on failure, or null when it worked. */
+export async function uploadMyPhoto(uid: string, file: File): Promise<string | null> {
+  const blob = await shrink(file);
+  if (!blob) return "We couldn't read that image. Please try a JPEG or PNG.";
+  try {
+    const { data: old } = await supabase.from('photos').select('storage_path').eq('profile_id', uid).eq('position', 0).maybeSingle();
+    const path = `${uid}/${Date.now()}.jpg`;
+    const up = await supabase.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' });
+    if (up.error) return "Your photo didn't upload. Please try again.";
+    const { error } = await supabase.from('photos').upsert({ profile_id: uid, position: 0, storage_path: path }, { onConflict: 'profile_id,position' });
+    if (error) {
+      await supabase.storage.from('photos').remove([path]);
+      return "Your photo didn't save. Please try again.";
+    }
+    if (old?.storage_path) await supabase.storage.from('photos').remove([old.storage_path as string]);
+    return null;
+  } catch {
+    return "Your photo didn't upload. Please try again.";
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Safety                                                              */
+/* ------------------------------------------------------------------ */
+
+export type ReportReason = 'fake_profile' | 'harassment' | 'inappropriate_content' | 'underage' | 'scam' | 'offline_behavior' | 'not_divorced' | 'other';
+export const REPORT_REASONS: [ReportReason, string][] = [
+  ['scam', 'Asking for money or a scam'],
+  ['harassment', 'Harassment or threats'],
+  ['fake_profile', 'Fake profile or impersonation'],
+  ['not_divorced', 'Not divorced or separated'],
+  ['inappropriate_content', 'Inappropriate content'],
+  ['underage', 'Seems underage'],
+  ['offline_behavior', 'Something that happened in person'],
+  ['other', 'Something else']
+];
+export interface ReportTarget {
+  id: string;
+  name: string;
+  postId?: number;
+  commentId?: number;
+  matchId?: string;
+}
+
+export async function reportMember(uid: string, t: ReportTarget, reason: ReportReason, details: string): Promise<boolean> {
+  try {
+    const { error } = await supabase.from('reports').insert({
+      reporter_id: uid, reported_id: t.id, reason, details: details || null,
+      post_id: t.postId ?? null, comment_id: t.commentId ?? null, match_id: t.matchId ?? null
+    });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function blockMemberRow(uid: string, id: string): Promise<boolean> {
+  try {
+    const { error } = await supabase.from('blocks').upsert({ blocker_id: uid, blocked_id: id }, { ignoreDuplicates: true });
+    return !error;
+  } catch {
+    return false;
+  }
+}
+
+export async function fetchBlocked(): Promise<string[]> {
+  try {
+    const { data } = await supabase.from('blocks').select('blocked_id');
+    return (data ?? []).map((r) => r.blocked_id as string);
+  } catch {
+    return [];
+  }
+}
+
+export async function endMatch(matchId: string): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.rpc('end_match', { p_match_id: matchId });
+    return !error && data === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function deleteMyAccount(): Promise<boolean> {
+  try {
+    const { data, error } = await supabase.functions.invoke('delete-account', { body: {} });
+    return !error && data?.deleted === true;
+  } catch {
+    return false;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Moderation (admins only; every call is checked in the database)     */
+/* ------------------------------------------------------------------ */
+
+export interface ReportItem {
+  report_id: string;
+  reported_name: string;
+  reporter_name: string;
+  reason: string;
+  details: string | null;
+  context: string | null;
+  kind: string;
+  created_at: string;
+}
+export async function fetchReports(): Promise<ReportItem[] | null> {
+  const { data, error } = await supabase.rpc('get_report_queue');
+  return error ? null : (data as ReportItem[]);
+}
+export async function resolveReport(id: string, action: 'dismiss' | 'remove_content' | 'ban'): Promise<string | null> {
+  const { error } = await supabase.rpc('resolve_report', { p_report_id: id, p_action: action });
+  return error ? error.message : null;
+}
+export interface PhotoItem {
+  photo_id: string;
+  member_name: string;
+  storage_path: string;
+  url?: string;
+}
+export async function fetchPhotoQueue(): Promise<PhotoItem[] | null> {
+  const { data, error } = await supabase.rpc('get_photo_queue');
+  if (error) return null;
+  const rows = data as PhotoItem[];
+  const urls = await signPhotos(rows.map((r) => r.storage_path));
+  return rows.map((r) => ({ ...r, url: urls[r.storage_path] }));
+}
+export async function decidePhoto(id: string, decision: 'approved' | 'rejected'): Promise<string | null> {
+  const { error } = await supabase.rpc('decide_photo', { p_photo_id: id, p_decision: decision });
+  return error ? error.message : null;
 }
