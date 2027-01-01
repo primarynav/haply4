@@ -1,4 +1,5 @@
 import Anthropic from 'npm:@anthropic-ai/sdk';
+import { createClient } from 'npm:@supabase/supabase-js';
 
 // Claude understands what the member says and writes the reply; the app applies
 // the extracted preferences as filters. Matching itself is never left to the
@@ -77,6 +78,18 @@ Deno.serve(async (req: Request) => {
   // Not configured yet: tell the client so it can fall back to its local engine.
   if (!apiKey) return json({ error: 'not_configured' }, 503);
 
+  // A real signed-in member, not just any valid project token: the public key
+  // that ships in the website would otherwise be enough to spend AI credit.
+  const supabaseUrl = Deno.env.get('SUPABASE_URL');
+  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
+  if (!supabaseUrl || !serviceKey) return json({ error: 'not_configured' }, 503);
+  const admin = createClient(supabaseUrl, serviceKey);
+  const { data: who } = await admin.auth.getUser((req.headers.get('authorization') ?? '').replace(/^Bearer /i, ''));
+  if (!who?.user) return json({ error: 'unauthorized' }, 401);
+  const { data: allowed, error: limitErr } = await admin.rpc('take_ai_turn', { p_profile: who.user.id, p_kind: 'matchmaker', p_limit: 100 });
+  if (limitErr) console.error('matchmaker limit check failed:', limitErr.message);
+  if (allowed !== true) return json({ error: 'rate_limited' }, 429);
+
   let body: { messages?: { role: string; text: string }[]; profile?: Record<string, unknown> };
   try {
     body = await req.json();
@@ -84,7 +97,8 @@ Deno.serve(async (req: Request) => {
     return json({ error: 'bad_request' }, 400);
   }
 
-  const history = (body.messages ?? []).slice(-20).filter((m) => typeof m.text === 'string' && m.text.trim());
+  const history = (body.messages ?? []).slice(-20).filter((m) => typeof m.text === 'string' && m.text.trim()).map((m) => ({ ...m, text: m.text.slice(0, 2000) }));
+  if (JSON.stringify(body.profile ?? {}).length > 6000) return json({ error: 'bad_request' }, 400);
   if (!history.length) return json({ error: 'bad_request' }, 400);
 
   const client = new Anthropic({ apiKey });
@@ -146,5 +160,5 @@ Deno.serve(async (req: Request) => {
 
   // Detail is echoed back so the failure is visible without reading logs; the
   // client still falls back to its local engine on any non-result response.
-  return json({ error: 'upstream', detail: lastError }, 200);
+  return json({ error: 'upstream' }, 200);
 });

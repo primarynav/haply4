@@ -92,6 +92,9 @@ export function IdentityLink({ h, target, style, children }: { h: H; target: Pro
   );
 
   const scheduleOpen = () => {
+    // A tap also fires mouseenter; on a phone the card only got in the way of
+    // the profile the tap was opening.
+    if (!window.matchMedia('(hover: hover)').matches) return;
     window.clearTimeout(closeTimer.current);
     openTimer.current = window.setTimeout(() => setHovering(true), 300);
   };
@@ -107,6 +110,11 @@ export function IdentityLink({ h, target, style, children }: { h: H; target: Pro
       onMouseEnter={scheduleOpen}
       onMouseLeave={scheduleClose}
       onClick={() => h.goToProfile(target)}
+      role="link"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' && e.target === e.currentTarget) h.goToProfile(target);
+      }}
     >
       {children}
       {hovering && identity && (
@@ -135,7 +143,7 @@ export function IdentityLink({ h, target, style, children }: { h: H; target: Pro
                 {identity.name}
                 {identity.age ? `, ${identity.age}` : ''}
               </div>
-              <div style={{ fontSize: 12, color: identity.status === 'ready' && identity.divorceVerified ? '#78716C' : '#A8A29E', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: 12, color: '#6B645E', display: 'flex', alignItems: 'center', gap: 4 }}>
                 {identity.status === 'ready' && identity.divorceVerified && <Ic name="verified" fill size={12} color="#16a34a" />}
                 {identity.status === 'ready' ? (identity.divorceVerified ? 'Verified' : 'Not verified') : 'Haply member'}
                 {identity.city ? ` · ${identity.city}` : ''}
@@ -143,22 +151,22 @@ export function IdentityLink({ h, target, style, children }: { h: H; target: Pro
             </div>
           </div>
           {identity.status === 'gated' && (
-            <p style={{ color: '#78716C', fontSize: 13, margin: '14px 0 0', lineHeight: 1.5 }}>
+            <p style={{ color: '#6B645E', fontSize: 13, margin: '14px 0 0', lineHeight: 1.5 }}>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   h.goGetStarted();
                 }}
                 className="hvc-rose"
-                style={{ background: 'none', border: 'none', color: '#e11d48', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 13 }}
+                style={{ background: 'none', border: 'none', color: '#be123c', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 13 }}
               >
                 Join free
               </button>{' '}
               to see {identity.name}'s community profile.
             </p>
           )}
-          {identity.status === 'loading' && <p style={{ color: '#78716C', fontSize: 13, margin: '14px 0 0' }}>Loading…</p>}
-          {identity.status === 'empty' && <p style={{ color: '#78716C', fontSize: 13, margin: '14px 0 0' }}>Hasn't shared a bio yet.</p>}
+          {identity.status === 'loading' && <p style={{ color: '#6B645E', fontSize: 13, margin: '14px 0 0' }}>Loading…</p>}
+          {identity.status === 'empty' && <p style={{ color: '#6B645E', fontSize: 13, margin: '14px 0 0' }}>Hasn't shared a bio yet.</p>}
           {identity.status === 'ready' && (
             <>
               {identity.intro && (
@@ -175,7 +183,7 @@ export function IdentityLink({ h, target, style, children }: { h: H; target: Pro
                   ))}
                 </div>
               )}
-              <p style={{ color: '#e11d48', fontSize: 12, fontWeight: 600, margin: '14px 0 0' }}>View full profile →</p>
+              <p style={{ color: '#be123c', fontSize: 12, fontWeight: 600, margin: '14px 0 0' }}>View full profile →</p>
             </>
           )}
         </div>

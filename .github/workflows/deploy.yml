@@ -25,7 +25,7 @@ jobs:
           node-version: 20
           cache: npm
 
-      - run: npm install
+      - run: npm ci
       - run: npm run build
 
       - uses: actions/upload-pages-artifact@v3
@@ -41,3 +41,17 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Tells Bing, Yandex, Naver, Seznam and Yep what to re-read (Google has its own
+  # Search Console). The key is public by design: it only proves we host the file.
+  announce:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: IndexNow
+        run: |
+          sleep 30
+          URLS=$(curl -fsS https://happilyeverafteragain.com/sitemap.xml | grep -oP '(?<=<loc>)[^<]+' | jq -R . | jq -s .)
+          jq -n --argjson u "$URLS" '{host:"happilyeverafteragain.com",key:"03fda9a9a2bd647348a5ee93144c5f6a",keyLocation:"https://happilyeverafteragain.com/03fda9a9a2bd647348a5ee93144c5f6a.txt",urlList:$u}' \
+            | curl -sS -w '\nIndexNow answered %{http_code}\n' -H 'Content-Type: application/json; charset=utf-8' -d @- https://api.indexnow.org/indexnow

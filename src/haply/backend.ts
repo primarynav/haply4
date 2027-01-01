@@ -169,6 +169,7 @@ interface ProfileRow {
   intro: string | null;
   custom_intro: boolean | null;
   dating_on: boolean | null;
+  community_on: boolean | null;
   divorce_verified: boolean | null;
   divorce_status: string | null;
   divorce_verified_at: string | null;
@@ -199,6 +200,7 @@ export interface LoadedProfile {
   termsAccepted: boolean;
   profile: UserProfile;
   datingOn: boolean;
+  communityOn: boolean;
   verification: VerificationInfo;
   journey: JourneyInfo;
 }
@@ -230,6 +232,7 @@ export async function loadProfile(uid: string): Promise<LoadedProfile | 'missing
         customIntro: data.custom_intro ?? undefined
       },
       datingOn: data.dating_on ?? true,
+      communityOn: data.community_on ?? true,
       verification: {
         divorceVerified: data.divorce_verified ?? false,
         divorceStatus: (data.divorce_status as ClaimedStatus) ?? null,
@@ -249,6 +252,11 @@ export async function loadProfile(uid: string): Promise<LoadedProfile | 'missing
   } catch {
     return 'error';
   }
+}
+
+export async function saveCommunityOn(uid: string, on: boolean): Promise<boolean> {
+  const { error } = await supabase.from('profiles').update({ community_on: on }).eq('id', uid);
+  return !error;
 }
 
 export interface SaveProfileExtras {

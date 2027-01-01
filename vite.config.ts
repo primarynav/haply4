@@ -39,6 +39,22 @@ function staticSite(outDir: string): Plugin {
       }
       fs.copyFileSync(index, path.join(root, '404.html'));
 
+      // /switch is an app screen people search for. Falling through to 404.html
+      // showed it, but with a "not found" status that search engines drop.
+      const html = fs.readFileSync(index, 'utf8');
+      const title = 'Is Your Dating Site Closing? A New Home for Divorced Singles | Haply';
+      const about = 'If EliteSingles, SilverSingles or another dating site you used has closed, Haply is a free community for divorced and legally separated people, 21+.';
+      const page = html
+        .replace(/<title>.*?<\/title>/s, `<title>${title}</title>`)
+        .replace(/(<meta name="description" content=")[^"]*/, `$1${about}`)
+        .replace(/(<link rel="canonical" href=")[^"]*/, '$1https://happilyeverafteragain.com/switch')
+        .replace(/(<meta property="og:url" content=")[^"]*/, '$1https://happilyeverafteragain.com/switch')
+        .replace(/(<meta (?:property="og:title"|name="twitter:title") content=")[^"]*/g, `$1${title}`)
+        .replace(/(<meta (?:property="og:description"|name="twitter:description") content=")[^"]*/g, `$1${about}`);
+      fs.mkdirSync(path.join(root, 'switch'), { recursive: true });
+      fs.writeFileSync(path.join(root, 'switch.html'), page);
+      fs.writeFileSync(path.join(root, 'switch', 'index.html'), page);
+
       for (const file of staticPages()) {
         const dest = path.join(root, file.fileName);
         fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -48,11 +64,38 @@ function staticSite(outDir: string): Plugin {
   };
 }
 
+/**
+ * Limits what the page may load or talk to, so injected markup has nowhere to
+ * send what it steals. GitHub Pages can't set headers, hence the meta tag; it
+ * can't express frame-ancestors, which src/main.tsx covers.
+ */
+function contentSecurityPolicy(): Plugin {
+  const api = new URL(process.env.VITE_SUPABASE_URL || 'https://ignlircqmifvmxnmwjks.supabase.co');
+  const paypal = 'https://www.paypal.com https://www.paypalobjects.com';
+  const policy = [
+    "default-src 'self'",
+    `script-src 'self' ${paypal}`,
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    `img-src 'self' data: blob: ${api.origin} https://www.paypalobjects.com`,
+    `connect-src 'self' ${api.origin} ${api.protocol === 'https:' ? 'wss' : 'ws'}://${api.host} ${paypal}`,
+    `frame-src ${paypal}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'"
+  ].join('; ');
+  return {
+    name: 'haply-csp',
+    apply: 'build',
+    transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: policy }, injectTo: 'head-prepend' }]
+  };
+}
+
 const OUT_DIR = 'build';
 
 export default defineConfig({
   base: '/',
-  plugins: [react(), staticSite(OUT_DIR)],
+  plugins: [react(), contentSecurityPolicy(), staticSite(OUT_DIR)],
   resolve: {
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
     alias: {

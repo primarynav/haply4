@@ -72,7 +72,7 @@ export function SortToggle({ h }: { h: H }) {
               fontWeight: 600,
               cursor: 'pointer',
               background: on ? '#fff' : 'transparent',
-              color: on ? '#211D1A' : '#78716C',
+              color: on ? '#211D1A' : '#6B645E',
               boxShadow: on ? '0 1px 3px rgba(33,29,26,0.12)' : 'none'
             }}
           >
@@ -99,7 +99,7 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
             profile page show the real badge once identity resolves — showing a
             check on every author would assert a verification nobody performed. */}
         <div style={{ fontSize: 15, fontWeight: 600, color: '#211D1A', display: 'flex', alignItems: 'center', gap: 5 }}>{post.name}</div>
-        <div style={{ fontSize: 12, color: '#78716C' }}>{post.time}</div>
+        <div style={{ fontSize: 12, color: '#6B645E' }}>{post.time}</div>
       </div>
     </>
   );
@@ -109,7 +109,9 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
         <button
           onClick={() => h.togglePostLike(post.id)}
           title="Upvote"
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 2, display: 'flex', color: liked ? '#e11d48' : '#A8A29E' }}
+          aria-label={`Upvote ${post.title}`}
+          aria-pressed={liked}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 8, display: 'flex', color: liked ? '#e11d48' : '#A8A29E' }}
         >
           <Ic name="arrow_upward" fill={liked} size={22} />
         </button>
@@ -124,16 +126,17 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flex: 1 }}>{nameBlock}</div>
           )}
-          <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 999 }}>{post.cat}</span>
           {post.userId && post.userId !== h.user?.id && <SafetyMenu h={h} target={{ id: post.userId, name: post.name, postId: post.id }} />}
         </div>
         <h3 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 6px', color: '#211D1A' }}>{post.title}</h3>
-        <p style={{ fontSize: 15, color: '#44403C', margin: '0 0 14px', lineHeight: 1.6 }}>{post.body}</p>
+        {/* Short posts were saved with this filler as their body. */}
+        {post.body && post.body !== 'Posted to the Haply community.' && <p style={{ fontSize: 15, color: '#44403C', margin: '0 0 14px', lineHeight: 1.6, overflowWrap: 'anywhere' }}>{post.body}</p>}
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <button onClick={() => h.toggleComments(post.id)} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#78716C', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+          <button onClick={() => h.toggleComments(post.id)} aria-expanded={open} aria-label={`${post.comments} ${post.comments === 1 ? 'reply' : 'replies'}`} style={{ minHeight: 36, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#6B645E', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
             <Ic name="chat_bubble" size={18} />
             {post.comments}
           </button>
+          <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', background: '#FFF1F2', color: '#be123c', fontSize: 12, fontWeight: 600, padding: '4px 12px', borderRadius: 999 }}>{post.cat}</span>
         </div>
         {open && (
         <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #F0E9E2', display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -149,7 +152,7 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
                     <IdentityLink h={h} target={{ kind: 'member', uid: c.userId, name: c.name }}>
                       <span style={{ fontSize: 13, fontWeight: 600 }}>{c.name}</span>
                     </IdentityLink>
-                    <span style={{ fontSize: 11, color: '#A8A29E' }}>{c.time}</span>
+                    <span style={{ fontSize: 11, color: '#6B645E' }}>{c.time}</span>
                     {h.user && c.userId !== h.user.id && (
                       <span style={{ marginLeft: 'auto' }}>
                         <SafetyMenu h={h} target={{ id: c.userId, name: c.name, commentId: c.id }} />
@@ -161,25 +164,29 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
               </div>
             );
           })}
-          {list.length === 0 && <p style={{ fontSize: 13, color: '#A8A29E', margin: 0 }}>No replies yet — be the first.</p>}
+          {list.length === 0 && <p style={{ fontSize: 13, color: '#6B645E', margin: 0 }}>No replies yet — be the first.</p>}
           {h.user ? (
             <div style={{ display: 'flex', gap: 10 }}>
               <img src={generatedAvatarDataUri(h.user.id || h.userName, h.userInitial)} alt="" style={{ width: 30, height: 30, borderRadius: '50%', flexShrink: 0 }} />
               <input
                 type="text"
                 placeholder="Write a reply..."
+                aria-label="Write a reply"
                 value={h.commentDrafts[post.id] || ''}
                 onChange={(e) => h.setCommentDraft(post.id, e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') h.submitComment(post.id);
                 }}
                 className="fcb-rose"
-                style={{ flex: 1, border: '1px solid #EDE6DF', borderRadius: 999, padding: '8px 14px', fontSize: 14, outline: 'none', background: '#FAF7F4' }}
+                style={{ flex: 1, minWidth: 0, border: '1px solid #EDE6DF', borderRadius: 999, padding: '8px 14px', fontSize: 14, outline: 'none', background: '#FAF7F4' }}
               />
+              <button onClick={() => h.submitComment(post.id)} aria-label="Send reply" className="hvb-rosedeep" style={{ width: 38, height: 38, flexShrink: 0, background: '#e11d48', color: '#fff', border: 'none', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Ic name="send" size={17} />
+              </button>
             </div>
           ) : (
-            <p style={{ fontSize: 13, color: '#78716C', margin: 0 }}>
-              <button onClick={h.goGetStarted} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#e11d48', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 13 }}>
+            <p style={{ fontSize: 13, color: '#6B645E', margin: 0 }}>
+              <button onClick={h.goGetStarted} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#be123c', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 13 }}>
                 Join free
               </button>{' '}
               to reply.
@@ -227,7 +234,7 @@ export function CommunityPublic({ h }: { h: H }) {
             <Logo size={26} color="#e11d48" />
             <div>
               <h1 style={{ fontFamily: serif, fontSize: 18, fontWeight: 700, margin: 0 }}>Haply Community</h1>
-              <p style={{ fontSize: 12, color: '#78716C', margin: 0 }}>The divorced dating community</p>
+              <p style={{ fontSize: 12, color: '#6B645E', margin: 0 }}>The divorced dating community</p>
             </div>
           </div>
         </div>

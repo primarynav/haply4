@@ -232,6 +232,14 @@ export function profileFromMember(row: MemberRow, metroPoint?: { lat: number; ln
   };
 }
 
+/** Null when they haven't said: a guess here tells members something untrue about each other. */
+export function kidsLabel(p: Profile): 'Has kids' | 'No kids' | null {
+  const said = p.children?.trim();
+  if (said) return /^(no\b|none\b)/i.test(said) ? 'No kids' : 'Has kids';
+  if (p.custodySchedule) return p.custodySchedule === 'none' ? 'No kids' : 'Has kids';
+  return p.kidsAtHome ? 'Has kids' : null;
+}
+
 /** One row of `get_discover_feed` — see supabase/migrations/*_discover_feed.sql. */
 export interface MemberRow {
   id: string;
@@ -260,7 +268,7 @@ export const POSTS: Post[] = COMMUNITY_POSTS;
 export const CATS = ['All Topics', 'Divorce Support', 'Co-Parenting', 'Dating Again', 'Success Stories', 'Self-Care'];
 
 export const GROUPS: CityGroup[] = [
-  { city: 'Seattle', vibe: 'Coffee walks & waterfront meetups' },
+  { city: 'Seattle', vibe: 'Coffee walks & waterfront' },
   { city: 'Austin', vibe: 'Live music & taco nights' },
   { city: 'Chicago', vibe: 'Supper clubs & lakefront walks' },
   { city: 'Portland', vibe: 'Group hikes & book clubs' },
@@ -275,7 +283,7 @@ export const EVENTS: HaplyEvent[] = [
 ];
 
 /** Lightweight respectful-language screen — placeholder for server-side moderation bots. */
-const FLAGGED = ['fuck', 'shit', 'bitch', 'asshole', 'cunt', 'whore', 'slut', 'bastard', 'retard', 'faggot', 'kill yourself', 'kys', 'nazi', 'rape'];
+const FLAGGED = ['fuck', 'shit', 'bitch', 'asshole', 'cunt', 'whore', 'slut', 'bastard', 'retard', 'faggot', 'kill yourself', 'kys', 'nazi'];
 export function violatesLanguagePolicy(text: string): boolean {
   const words = text.toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter(Boolean);
   const t = ' ' + words.join(' ') + ' ';

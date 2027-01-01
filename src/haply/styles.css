@@ -203,7 +203,7 @@ textarea::placeholder {
 /* Responsive: breakpoint 920px per design spec */
 @media (max-width: 920px) {
   [data-rs='1'] {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: minmax(0, 1fr) !important;
   }
   [data-rs-hide='1'] {
     display: none !important;
@@ -248,4 +248,42 @@ input[type='date'] {
 }
 input[type='date']::-webkit-date-and-time-value {
   text-align: left;
+}
+
+/* Smallest phones: icons keep their labels for screen readers only. */
+@media (max-width: 360px) {
+  [data-xs-hide='1'] {
+    display: none !important;
+  }
+}
+
+/* Phones: a filter's options open as a sheet at the bottom, where they can't run
+   off the side of the screen. */
+@media (max-width: 640px) {
+  .bar-panel {
+    position: fixed !important;
+    top: auto !important;
+    left: 12px !important;
+    right: 12px !important;
+    bottom: 12px !important;
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+}
+/* Reviewers have a sixth tab; the row scrolls sideways instead of cutting every
+   label short. */
+.dash-nav {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dash-nav::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 480px) {
+  .dash-tab {
+    font-size: 11px !important;
+  }
+  [data-xs-hide='2'] {
+    display: none !important;
+  }
 }

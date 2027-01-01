@@ -15,6 +15,7 @@ import {
   recallSignup,
   rememberSignup,
   reportMember,
+  saveCommunityOn,
   sendPasswordReset,
   touchActive,
   uploadMyPhoto,
@@ -124,6 +125,8 @@ export interface H {
   userEmail: string;
   userInitial: string;
   datingOn: boolean;
+  /** Separate from dating: either, both or neither can be on. */
+  communityOn: boolean;
 
   goHome: () => void;
   goGetStarted: () => void;
@@ -249,6 +252,7 @@ export interface H {
   tabAI: () => void;
   turnDatingOn: () => void;
   toggleDating: () => void;
+  toggleCommunity: () => void;
 
   /**
    * Every member this account may see in Discover, loaded from the database.
@@ -341,6 +345,7 @@ export default function HaplyApp() {
   const [dashTab, setDashTab] = useState<DashTab>('community');
   const [user, setUser] = useState<User | null>(null);
   const [datingOn, setDatingOn] = useState(true);
+  const [communityOn, setCommunityOn] = useState(true);
 
   const [authOpen, setAuthOpen] = useState(false);
   const [authType, setAuthType] = useState<AuthType>('login');
@@ -592,6 +597,71 @@ export default function HaplyApp() {
     setPage(p);
     if (extraTab) setDashTab(extraTab);
   };
+
+  /** Closes whatever is on top. False when nothing was open. */
+  const closeTop = (): boolean => {
+    if (reportTarget) setReportTarget(null);
+    else if (editingProfile) setEditingProfile(false);
+    else if (legalSection) setLegalSection(null);
+    else if (matchPopId !== null) setMatchPopId(null);
+    else if (chatId !== null) {
+      setChatId(null);
+      setChatTyping(false);
+    } else if (detailId !== null) setDetailId(null);
+    else if (authOpen) setAuthOpen(false);
+    else return false;
+    return true;
+  };
+  const closeTopRef = useRef(closeTop);
+  closeTopRef.current = closeTop;
+
+  /**
+   * The phone's back gesture. Everything here lives at one URL, so without this
+   * a swipe back from Messages left the site. Back closes an open window first,
+   * then returns to the previous screen.
+   */
+  const shown = useRef<{ page: Page; dashTab: DashTab } | null>(null);
+  const fromBack = useRef(false);
+  useEffect(() => {
+    const now = { page, dashTab };
+    const was = shown.current;
+    shown.current = now;
+    if (fromBack.current) {
+      fromBack.current = false;
+      return;
+    }
+    // Signing in replaces the public page rather than stacking on top of it.
+    const signedIn = page === 'dashboard' && was && ['home', 'get-started', 'switch'].includes(was.page);
+    const samePlace = was && was.page === page && (page !== 'dashboard' || was.dashTab === dashTab);
+    if (!was || signedIn || samePlace) window.history.replaceState({ haply: now }, '');
+    else window.history.pushState({ haply: now }, '');
+  }, [page, dashTab]);
+  useEffect(() => {
+    const back = (e: PopStateEvent) => {
+      const to = (e.state as { haply?: { page: Page; dashTab: DashTab } } | null)?.haply;
+      if (!to) return;
+      if (closeTopRef.current()) {
+        window.history.pushState({ haply: shown.current }, '');
+        return;
+      }
+      const me = !!userRef.current;
+      const target = me && ['home', 'get-started', 'switch'].includes(to.page) ? 'dashboard' : !me && to.page === 'dashboard' ? 'home' : to.page;
+      const cur = shown.current;
+      if (cur && cur.page === target && cur.dashTab === to.dashTab) return;
+      fromBack.current = true;
+      setPage(target);
+      setDashTab(to.dashTab);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeTopRef.current();
+    };
+    window.addEventListener('popstate', back);
+    window.addEventListener('keydown', esc);
+    return () => {
+      window.removeEventListener('popstate', back);
+      window.removeEventListener('keydown', esc);
+    };
+  }, []);
 
   const matchedProfiles = matchRows.map((m) => m.profile);
   // Demo matches live in local state; real ones come back from the database.
@@ -866,6 +936,7 @@ export default function HaplyApp() {
     setAuthPassword('');
     setUserProfile(profile);
     setDatingOn(wantsDating);
+    setCommunityOn(existing?.communityOn ?? true);
     setVerification(existing?.verification ?? { divorceVerified: false, divorceStatus: null, divorceVerifiedAt: null });
     setJourney({ metro, stage, coParenting: existing?.journey.coParenting ?? {} });
     setDashTab(!existing && wantsDating && answers.intent === 'dating' ? 'discover' : 'community');
@@ -885,6 +956,7 @@ export default function HaplyApp() {
     setUserProfile(emptyProfile());
     setLiked(DEMO_PROFILES_ENABLED ? ['1', '3'] : []);
     setHidden([]);
+    setCommunityOn(true);
     setMatchRows([]);
     setConvos({});
     setChatId(null);
@@ -948,6 +1020,10 @@ export default function HaplyApp() {
       setAuthError('Please agree to the Terms of Service and Privacy Policy to continue.');
       return;
     }
+    if (authType === 'signup' && authPassword.length < 8) {
+      setAuthError('Use at least 8 characters for your password.');
+      return;
+    }
     emailFlowActive.current = true;
     try {
       if (authType === 'signup') {
@@ -993,6 +1069,7 @@ export default function HaplyApp() {
     userEmail: user ? user.email : '',
     userInitial: user ? user.name.charAt(0).toUpperCase() : 'G',
     datingOn,
+    communityOn,
 
     goHome: () => nav('home'),
     goGetStarted: () => nav('get-started'),
@@ -1008,7 +1085,7 @@ export default function HaplyApp() {
       if (user) nav('dashboard', 'community');
       else showToast(`Join free to enter the ${city} group`);
     },
-    rsvp: (name) => showToast(`${name} unlock as your city group grows — we'll let you know 🎟`),
+    rsvp: (name) => showToast(`${name} aren't scheduled yet. We'll announce them in the community`),
     groupToast: () => showToast('Group chat opens in the full app — coming soon!'),
     settingsToast: () => showToast('Profile settings are not part of this prototype yet.'),
 
@@ -1252,11 +1329,11 @@ export default function HaplyApp() {
     setDashTab,
     tabDiscover: () => {
       if (datingOn) setDashTab('discover');
-      else showToast("You're in community-only mode — turn on dating from your profile");
+      else showToast("Dating is off — turn it on from your profile");
     },
     tabAI: () => {
       if (datingOn) setDashTab('ai-match');
-      else showToast("You're in community-only mode — turn on dating from your profile");
+      else showToast("Dating is off — turn it on from your profile");
     },
     turnDatingOn: () => {
       setDatingOn(true);
@@ -1266,12 +1343,20 @@ export default function HaplyApp() {
     toggleDating: () => {
       const next = !datingOn;
       setDatingOn(next);
-      if (!next) setDashTab('community');
       if (next && !verification.divorceVerified) {
         showToast('Dating is on. Verify your divorce so other members can see you');
         return;
       }
-      showToast(next ? "Dating is on — you're visible in Discover" : "Community-only mode — you're hidden from daters");
+      showToast(next ? "Dating is on — you're visible in Discover" : "Dating is off — you're hidden from Discover");
+    },
+    toggleCommunity: () => {
+      if (!user?.id) return;
+      const next = !communityOn;
+      setCommunityOn(next);
+      void saveCommunityOn(user.id, next).then((ok) => {
+        if (!ok) setCommunityOn(!next);
+        showToast(!ok ? "That didn't save. Please try again." : next ? 'Community is on' : 'Community is off');
+      });
     },
 
     liked,
@@ -1352,7 +1437,7 @@ export default function HaplyApp() {
       }
       const cat = commCat === 'All Topics' ? 'Divorce Support' : commCat;
       const title = text.length > 60 ? text.slice(0, 57) + '…' : text;
-      const body = text.length > 60 ? text : 'Posted to the Haply community.';
+      const body = text.length > 60 ? text : '';
       setPostDraft('');
       if (user?.id) {
         void createPost(user.id, user.name, cat, title, body).then((row) => {
@@ -1395,6 +1480,7 @@ export default function HaplyApp() {
           setComments((cs) => ({ ...cs, [postId]: [...(cs[postId] || []), c] }));
           setPosts((ps) => ps.map((p) => (p.id === postId ? { ...p, comments: p.comments + 1 } : p)));
         } else {
+          setCommentDrafts((d) => ({ ...d, [postId]: d[postId] || text }));
           showToast("Couldn't post your reply right now — please try again.");
         }
       });

@@ -11,11 +11,17 @@ const quiet: React.CSSProperties = { width: '100%', background: 'transparent', c
 const errStyle: React.CSSProperties = { fontSize: 14, color: '#dc2626', margin: 0 };
 
 function Sheet({ title, onClose, children, z = 160 }: { title: string; onClose?: () => void; children: React.ReactNode; z?: number }) {
+  useEffect(() => {
+    if (!onClose) return;
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [onClose]);
   return (
     <div role="dialog" aria-modal="true" aria-label={title} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.6)', zIndex: z, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', padding: 26, position: 'relative' }}>
         {onClose && (
-          <button onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: 14, right: 14, background: 'none', border: 'none', cursor: 'pointer', color: '#78716C', padding: 6, display: 'flex' }}>
+          <button onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: 14, right: 14, background: 'none', border: 'none', cursor: 'pointer', color: '#6B645E', padding: 6, display: 'flex' }}>
             <Ic name="close" size={22} />
           </button>
         )}
@@ -111,7 +117,7 @@ export function EditProfile({ h }: { h: H }) {
           <button type="button" disabled={photoBusy} onClick={() => file.current?.click()} style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
             {photoBusy ? 'Uploading…' : h.myPhoto ? 'Change photo' : 'Add a photo'}
           </button>
-          <p style={{ fontSize: 12.5, color: '#78716C', margin: '6px 0 0', lineHeight: 1.45 }}>
+          <p style={{ fontSize: 12.5, color: '#6B645E', margin: '6px 0 0', lineHeight: 1.45 }}>
             {h.myPhoto?.moderation === 'pending'
               ? 'Waiting for review. Only you can see it until it is approved.'
               : h.myPhoto?.moderation === 'rejected'
@@ -122,8 +128,8 @@ export function EditProfile({ h }: { h: H }) {
       </div>
       <div>
         <label style={label} htmlFor="ep-name">Name</label>
-        <input id="ep-name" style={input} value={name} onChange={(e) => setName(e.target.value)} />
-        <p style={{ fontSize: 12.5, color: '#78716C', margin: '6px 0 0' }}>Other members only see your first name.</p>
+        <input id="ep-name" maxLength={80} style={input} value={name} onChange={(e) => setName(e.target.value)} />
+        <p style={{ fontSize: 12.5, color: '#6B645E', margin: '6px 0 0' }}>Other members only see your first name.</p>
       </div>
       <div>
         <span style={label}>I am a</span>
@@ -145,11 +151,11 @@ export function EditProfile({ h }: { h: H }) {
       </div>
       <div>
         <label style={label} htmlFor="ep-city">City</label>
-        <input id="ep-city" style={input} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Chicago, IL" />
+        <input id="ep-city" maxLength={100} style={input} value={city} onChange={(e) => setCity(e.target.value)} placeholder="Chicago, IL" />
       </div>
       <div>
         <label style={label} htmlFor="ep-kids">Children (optional)</label>
-        <input id="ep-kids" style={input} value={kids} onChange={(e) => setKids(e.target.value)} placeholder="Two teenagers, or No kids" />
+        <input id="ep-kids" maxLength={200} style={input} value={kids} onChange={(e) => setKids(e.target.value)} placeholder="Two teenagers, or No kids" />
       </div>
       <div>
         <label style={label} htmlFor="ep-int">Interests, separated by commas</label>
@@ -177,8 +183,8 @@ export function TermsGate({ h }: { h: H }) {
         <span>I am 21 or older, I am divorced or legally separated, and I agree to the Terms of Service and Privacy Policy.</span>
       </label>
       <div style={{ display: 'flex', gap: 16 }}>
-        <button onClick={() => h.openLegal('terms')} style={{ background: 'none', border: 'none', padding: 0, color: '#e11d48', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>Read the Terms</button>
-        <button onClick={() => h.openLegal('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: '#e11d48', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>Read the Privacy Policy</button>
+        <button onClick={() => h.openLegal('terms')} style={{ background: 'none', border: 'none', padding: 0, color: '#be123c', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>Read the Terms</button>
+        <button onClick={() => h.openLegal('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: '#be123c', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>Read the Privacy Policy</button>
       </div>
       {err && <p role="alert" style={errStyle}>{err}</p>}
       <button
@@ -250,7 +256,7 @@ export function ReportDialog({ h, target }: { h: H; target: ReportTarget }) {
         <input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} style={{ width: 20, height: 20 }} />
         Also block {target.name}
       </label>
-      <p style={{ fontSize: 13, color: '#78716C', margin: 0, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 13, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
         {target.name} won't be told who reported them.{target.matchId ? ' The reviewer will see the most recent messages in this conversation.' : ''} If you are in danger, call 911.
       </p>
       {err && <p role="alert" style={errStyle}>{err}</p>}
@@ -281,7 +287,7 @@ export function SafetyMenu({ h, target }: { h: H; target: ReportTarget }) {
   };
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }} onClick={(e) => e.stopPropagation()}>
-      <button onClick={() => setOpen((o) => !o)} aria-label={`Safety options for ${target.name}`} aria-expanded={open} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#78716C', padding: 6, display: 'flex' }}>
+      <button onClick={() => setOpen((o) => !o)} aria-label={`Safety options for ${target.name}`} aria-expanded={open} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B645E', padding: 6, display: 'flex' }}>
         <Ic name="more_vert" size={21} />
       </button>
       {open && (

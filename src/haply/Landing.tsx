@@ -6,7 +6,7 @@ import { SUPPORT_EMAIL } from './legalContent';
 import { Ic, Logo, serif, usePrefersReducedMotion } from './ui';
 
 const container: React.CSSProperties = { maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px,4vw,32px)' };
-const eyebrow: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#e11d48', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 12 };
+const eyebrow: React.CSSProperties = { fontSize: 13, fontWeight: 700, color: '#be123c', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 12 };
 const h2: React.CSSProperties = { fontFamily: serif, fontSize: 'clamp(30px,4.5vw,42px)', fontWeight: 600, margin: '0 0 14px', lineHeight: 1.15 };
 
 export function Landing({ h }: { h: H }) {
@@ -20,8 +20,8 @@ export function Landing({ h }: { h: H }) {
         </span>
         <span style={{ opacity: 0.4 }}>•</span>
         <span>21+ only</span>
-        <span style={{ opacity: 0.4 }}>•</span>
-        <span>Moderated for respect</span>
+        <span data-xs-hide="2" style={{ opacity: 0.4 }}>•</span>
+        <span data-xs-hide="2">Moderated for respect</span>
       </div>
 
       {/* sticky nav */}
@@ -31,7 +31,7 @@ export function Landing({ h }: { h: H }) {
             <Logo size={30} color="#e11d48" />
             <div>
               <h1 style={{ fontFamily: serif, fontSize: 22, fontWeight: 700, margin: 0, lineHeight: 1.1 }}>Haply</h1>
-              <p style={{ fontSize: 11, color: '#78716C', margin: 0, letterSpacing: '.02em' }}>Community for divorced people</p>
+              <p data-xs-hide="2" style={{ fontSize: 11, color: '#6B645E', margin: 0, letterSpacing: '.02em' }}>Community for divorced people</p>
             </div>
           </div>
           <nav style={{ display: 'flex', alignItems: 'center', gap: 28 }} data-rs-hide="1">
@@ -49,10 +49,10 @@ export function Landing({ h }: { h: H }) {
             ))}
           </nav>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <button onClick={h.openLogin} className="hvb-sand" style={{ background: 'none', border: 'none', borderRadius: 8, padding: '8px 16px', fontSize: 15, fontWeight: 500, color: '#211D1A', cursor: 'pointer' }}>
+            <button onClick={h.openLogin} className="hvb-sand" style={{ background: 'none', border: 'none', borderRadius: 8, padding: '8px clamp(6px,2vw,16px)', whiteSpace: 'nowrap', fontSize: 15, fontWeight: 500, color: '#211D1A', cursor: 'pointer' }}>
               Log in
             </button>
-            <button onClick={h.goGetStarted} className="hvb-rosedeep" style={{ background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 22px', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={h.goGetStarted} className="hvb-rosedeep" style={{ background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: '10px clamp(16px,4vw,22px)', whiteSpace: 'nowrap', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
               Join free
             </button>
           </div>
@@ -65,7 +65,7 @@ export function Landing({ h }: { h: H }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', padding: '7px 14px', borderRadius: 999, alignSelf: 'flex-start', fontSize: 13, fontWeight: 600 }}>
               <Ic name="verified" fill size={15} />
-              Divorce verified · 21+ · community open nationwide
+              Divorce verification · 21+ · open nationwide
             </div>
             <h1 style={{ fontFamily: serif, fontSize: 'clamp(38px,7vw,62px)', fontWeight: 600, lineHeight: 1.05, margin: 0, letterSpacing: '-0.01em' }}>
               Divorced.
@@ -83,7 +83,7 @@ export function Landing({ h }: { h: H }) {
               A place where people <strong style={{ color: '#211D1A' }}>get it</strong> — the co-parenting week from hell, the empty Saturday, starting over at 47.
               Free, wherever you live. Members can also prove they're actually divorced, so when you're ready to date, you know who you're talking to.
             </p>
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
               <button onClick={h.goGetStarted} className="hvb-rosedeep" style={{ background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: '15px 32px', fontSize: 17, fontWeight: 600, cursor: 'pointer', boxShadow: '0 8px 24px rgba(225,29,72,0.25)' }}>
                 Join the community — free
               </button>
@@ -91,7 +91,7 @@ export function Landing({ h }: { h: H }) {
                 Dating in {metroListSentence()}
               </button>
             </div>
-            <p style={{ fontSize: 13, color: '#78716C', margin: 0, lineHeight: 1.6 }}>
+            <p style={{ fontSize: 13, color: '#6B645E', margin: 0, lineHeight: 1.6 }}>
               Free — no credit card, ever. Verification is optional and free too; your document is never shown to other members, is only ever opened by a person if you ask us to review a decision, and is deleted after 90 days.
             </p>
           </div>
@@ -147,7 +147,7 @@ export function Landing({ h }: { h: H }) {
                 </div>
                 <h3 style={{ fontSize: 17, fontWeight: 600, margin: 0, lineHeight: 1.35 }}>{title}</h3>
                 <p style={{ fontSize: 14, color: '#57534E', margin: 0, lineHeight: 1.6 }}>{body}</p>
-                <div style={{ display: 'flex', gap: 6, fontSize: 13, color: '#e11d48', fontWeight: 600, marginTop: 'auto', alignItems: 'center' }}>
+                <div style={{ display: 'flex', gap: 6, fontSize: 13, color: '#be123c', fontWeight: 600, marginTop: 'auto', alignItems: 'center' }}>
                   Join the conversation
                   <Ic name="arrow_forward" size={15} />
                 </div>
@@ -155,7 +155,7 @@ export function Landing({ h }: { h: H }) {
             ))}
           </div>
           <div style={{ textAlign: 'center', marginTop: 36 }}>
-            <button onClick={h.goCommunity} className="hvb-rose50" style={{ background: 'transparent', color: '#e11d48', border: '1.5px solid #FECDD3', borderRadius: 999, padding: '12px 28px', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={h.goCommunity} className="hvb-rose50" style={{ background: 'transparent', color: '#be123c', border: '1.5px solid #FECDD3', borderRadius: 999, padding: '12px 28px', fontSize: 15, fontWeight: 600, cursor: 'pointer' }}>
               Browse the community →
             </button>
           </div>
@@ -169,7 +169,7 @@ export function Landing({ h }: { h: H }) {
             {(
               [
                 ['#F0FDF4', '#16a34a', 'verified', 'STEP 1', 'Sign up free in seconds', "Join with your email or Google. Confirm you're 21+ and divorced or separated, and you're in."],
-                ['#FFF1F2', '#e11d48', 'diversity_1', 'STEP 2', "Join your city's group", "Post topics, comment, and meet people nearby who've been through it. Community is free — no pressure to date, ever."],
+                ['#FFF1F2', '#e11d48', 'diversity_1', 'STEP 2', "Join the conversation", "Post, reply, and get to know people who've been through it. Community is free — no pressure to date, ever."],
                 ['#FEF3C7', '#b45309', 'favorite', 'STEP 3', "Date when you're ready", 'Flip on dating whenever it feels right. Everyone you meet signed up the same way you did — no explaining, no judgment.']
               ] as const
             ).map(([bg, color, icon, step, title, body]) => (
@@ -177,7 +177,7 @@ export function Landing({ h }: { h: H }) {
                 <div style={{ width: 52, height: 52, borderRadius: 14, background: bg, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <Ic name={icon} fill size={26} color={color} />
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#A8A29E' }}>{step}</div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: '#6B645E' }}>{step}</div>
                 <h3 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: 0 }}>{title}</h3>
                 <p style={{ fontSize: 15, color: '#57534E', lineHeight: 1.6, margin: 0 }}>{body}</p>
               </div>
@@ -250,14 +250,14 @@ export function Landing({ h }: { h: H }) {
       {/* city groups */}
       <section id="groups-anchor" style={{ padding: '88px 0', background: '#FAF7F4' }}>
         <div style={container}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 40, gap: 24 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', marginBottom: 40, gap: 24 }}>
             <div style={{ maxWidth: 560 }}>
               <div style={eyebrow}>City groups</div>
               <h2 style={h2}>Your people, nearby</h2>
-              <p style={{ fontSize: 18, color: '#57534E', lineHeight: 1.6, margin: 0 }}>Local groups built around real-world meetups — dinners, hikes, book clubs. Because the best thing after divorce is a full calendar.</p>
+              <p style={{ fontSize: 18, color: '#57534E', lineHeight: 1.6, margin: 0 }}>We're building local groups around dinners, hikes and book clubs. They open city by city as members join, so tell us where you are.</p>
             </div>
             <button onClick={h.goGetStarted} className="hvb-ink2" style={{ background: '#211D1A', color: '#fff', border: 'none', borderRadius: 999, padding: '13px 26px', fontSize: 15, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
-              Find your city
+              Add your city
             </button>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 20, marginBottom: 24 }}>
@@ -268,7 +268,7 @@ export function Landing({ h }: { h: H }) {
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 17, fontWeight: 700 }}>{g.city}</div>
-                  <div style={{ fontSize: 13, color: '#78716C' }}>{g.vibe}</div>
+                  <div style={{ fontSize: 13, color: '#6B645E' }}>{g.vibe}</div>
                 </div>
                 <Ic name="arrow_forward" size={20} color="#A8A29E" />
               </div>
@@ -279,7 +279,7 @@ export function Landing({ h }: { h: H }) {
               <div key={ev.name} style={{ display: 'flex', alignItems: 'center', gap: 10, background: '#F0E9E2', borderRadius: 999, padding: '9px 18px 9px 12px' }}>
                 <Ic name={ev.icon} fill size={18} color="#b45309" />
                 <span style={{ fontSize: 14, fontWeight: 600 }}>{ev.name}</span>
-                <span style={{ fontSize: 13, color: '#78716C' }}>{ev.sub}</span>
+                <span style={{ fontSize: 13, color: '#6B645E' }}>{ev.sub}</span>
               </div>
             ))}
           </div>
@@ -314,7 +314,7 @@ export function Landing({ h }: { h: H }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginBottom: 32 }}>
               {(
                 [
-                  ['toggle_on', 'Community-only mode', 'Be here to heal and connect — invisible to daters until you choose otherwise.'],
+                  ['toggle_on', 'Dating is a switch', 'Be here to heal and connect — invisible to daters until you choose otherwise.'],
                   ['forum', 'A matchmaker you can talk to', 'Tell our AI matchmaker what matters — kids, values, pace — and it introduces people who fit. No endless swiping.'],
                   ['verified', 'Trust, front and center', 'Moderated spaces, and members who can verify their divorce against an actual document — not just tick a box.']
                 ] as const
@@ -346,7 +346,7 @@ export function Landing({ h }: { h: H }) {
             {(
               [
                 ['Who can join Haply?', 'Divorced or legally separated people aged 21 and over. Membership is free — sign up with your email or Google.'],
-                ['Is Haply free?', 'Yes. Joining, posting, city groups, and meeting people are free. Optional premium features may come later, but community membership stays free.'],
+                ['Is Haply free?', 'Yes. Joining, posting and meeting people are free. Optional premium features may come later, but community membership stays free.'],
                 ['How does Haply keep members safe?', 'You can report or block any member, every post is automatically screened for unsafe or disrespectful language, and members can verify their divorce against a court document so you know who you are talking to. We are a small new team — we do not yet have round-the-clock human moderators, and we would rather tell you that than imply otherwise.'],
                 ['What about my privacy?', 'Trust and privacy come first. Your data is never sold, community posts are public but show only your first name, and daters only see you if you turn dating on.']
               ] as const
@@ -425,7 +425,7 @@ export function Landing({ h }: { h: H }) {
             />
           </div>
           <div style={{ borderTop: '1px solid #3A342F', paddingTop: 24, display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', color: '#A8A29E', fontSize: 13 }}>
-            <span>© 2026 Haply. Made with love for second chances.</span>
+            <span>© {new Date().getFullYear()} Haply. Made with love for second chances.</span>
             <span>21+ only · Free to join · Moderated for respect</span>
           </div>
         </div>
@@ -502,14 +502,14 @@ function HeroShowcase() {
       <div data-rs-cardr="1" style={{ position: 'absolute', top: 24, right: -20, background: '#fff', borderRadius: 14, boxShadow: '0 12px 32px rgba(33,29,26,0.16)', padding: '14px 18px', display: 'flex', alignItems: 'center', gap: 10, border: '1px solid #F0E9E2' }}>
         <Ic name="location_on" fill size={20} color="#16a34a" />
         <div>
-          <div style={{ fontSize: 14, fontWeight: 700 }}>Your city group</div>
-          <div style={{ fontSize: 12, color: '#78716C' }}>divorced locals, real meetups</div>
+          <div style={{ fontSize: 14, fontWeight: 700 }}>City groups</div>
+          <div style={{ fontSize: 12, color: '#6B645E' }}>opening as members join</div>
         </div>
       </div>
       <div data-rs-cardl="1" style={{ position: 'absolute', bottom: -28, left: -28, background: '#fff', borderRadius: 14, boxShadow: '0 12px 32px rgba(33,29,26,0.16)', padding: '16px 18px', maxWidth: 290, border: '1px solid #F0E9E2' }}>
         <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4, minHeight: 40 }}>{slide.caption}</div>
-        <div style={{ fontSize: 12, color: '#78716C', marginBottom: 8 }}>{slide.sub}</div>
-        <div style={{ display: 'flex', gap: 14, fontSize: 12, color: '#78716C' }}>
+        <div style={{ fontSize: 12, color: '#6B645E', marginBottom: 8 }}>{slide.sub}</div>
+        <div style={{ display: 'flex', gap: 14, fontSize: 12, color: '#6B645E' }}>
           <span style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <Ic name="favorite" fill size={14} color="#e11d48" />
             cheer each other on

@@ -78,7 +78,7 @@ function jsonLd(data: unknown): string {
 // Shared shell
 
 const CSS = `
-:root{--ink:#211D1A;--body:#44403C;--muted:#78716C;--sand:#FAF7F4;--line:#EDE6DF;--rose:#e11d48}
+:root{--ink:#211D1A;--body:#44403C;--muted:#6B645E;--sand:#FAF7F4;--line:#EDE6DF;--rose:#e11d48}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sand);color:var(--body);font:16px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
@@ -365,13 +365,14 @@ ${ARTICLES.map((a) => `<a class="card" href="/guides/${a.slug}"><b>${esc(a.title
  * belongs here once something static answers it.
  */
 function urls(): { loc: string; lastmod: string; priority: string }[] {
-  const today = '2026-08-03';
+  const today = '2026-12-31';
   return [
     { loc: `${SITE_ORIGIN}/`, lastmod: today, priority: '1.0' },
     { loc: `${SITE_ORIGIN}/guides/`, lastmod: today, priority: '0.8' },
     ...ARTICLES.map((a) => ({ loc: `${SITE_ORIGIN}/guides/${a.slug}`, lastmod: a.updated, priority: '0.8' })),
-    { loc: `${SITE_ORIGIN}/privacy`, lastmod: '2026-07-01', priority: '0.3' },
-    { loc: `${SITE_ORIGIN}/terms`, lastmod: '2026-07-01', priority: '0.3' }
+    { loc: `${SITE_ORIGIN}/switch`, lastmod: today, priority: '0.6' },
+    { loc: `${SITE_ORIGIN}/privacy`, lastmod: '2026-12-31', priority: '0.3' },
+    { loc: `${SITE_ORIGIN}/terms`, lastmod: '2026-12-31', priority: '0.3' }
   ];
 }
 

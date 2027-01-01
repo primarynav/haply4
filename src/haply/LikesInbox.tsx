@@ -69,7 +69,7 @@ export function LikesInbox({ h }: { h: H }) {
                 {p.name}
                 {p.age ? `, ${p.age}` : ''}
               </div>
-              {p.city && <div style={{ fontSize: 13, color: '#78716C' }}>{p.city}</div>}
+              {p.city && <div style={{ fontSize: 13, color: '#6B645E' }}>{p.city}</div>}
               <div style={{ fontSize: 12.5, color: '#be123c', fontWeight: 600, marginTop: 3 }}>Like back to match</div>
             </div>
           </button>

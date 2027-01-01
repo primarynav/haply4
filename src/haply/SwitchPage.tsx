@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import type { H } from './HaplyApp';
-import { metroCountSentence, metroExamples } from './launchMarkets';
+import { metroListSentence } from './launchMarkets';
 import { noteSource } from './referral';
 import { Ic, Logo, serif } from './ui';
 
@@ -76,7 +76,7 @@ export function SwitchPage({ h }: { h: H }) {
                 <CHECK on={r.haply} />
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 600, color: '#211D1A' }}>{r.label}</div>
-                  <div style={{ fontSize: 13.5, color: '#78716C', marginTop: 2, lineHeight: 1.5 }}>{r.note}</div>
+                  <div style={{ fontSize: 13.5, color: '#6B645E', marginTop: 2, lineHeight: 1.5 }}>{r.note}</div>
                 </div>
               </div>
             ))}
@@ -92,7 +92,7 @@ export function SwitchPage({ h }: { h: H }) {
             Where we honestly are
           </h2>
           <p style={{ fontSize: 14.5, color: '#44403C', lineHeight: 1.65, margin: 0 }}>
-            We're new, and dating is open in {metroCountSentence()}, including {metroExamples()}. We'd rather be genuinely useful where we've opened than thin
+            We're new, and dating is open in {metroListSentence()} so far. We'd rather be genuinely useful where we've opened than thin
             everywhere, because a dating site with nobody near you is the thing you've just experienced. The community is open wherever you are. If dating
             hasn't reached you, leave your email and we'll tell you when it does. Joining is free, and there's nothing to cancel.
           </p>
@@ -112,7 +112,7 @@ export function SwitchPage({ h }: { h: H }) {
           </button>
         </div>
 
-        <p style={{ fontSize: 12.5, color: '#A8A29E', lineHeight: 1.6, margin: '28px 0 0' }}>
+        <p style={{ fontSize: 12.5, color: '#6B645E', lineHeight: 1.6, margin: '28px 0 0' }}>
           Haply is not affiliated with, endorsed by, or connected to EliteSingles, SilverSingles, Spark Networks or any of their brands. Company names are used
           only to describe publicly reported events.
         </p>
