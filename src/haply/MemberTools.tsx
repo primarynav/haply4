@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { H } from './HaplyApp';
 import { generatedAvatarDataUri } from './avatars';
-import { REPORT_REASONS, updatePassword, type ReportReason, type ReportTarget } from './backend';
+import { getEmailAlerts, REPORT_REASONS, setEmailAlerts, unsubscribeAlerts, updatePassword, type ReportReason, type ReportTarget } from './backend';
 import { Ic, serif } from './ui';
 
 const input: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: '#FAF7F4', border: '1.5px solid #EDE6DF', borderRadius: 12, padding: '12px 14px', fontSize: 16, outline: 'none', fontFamily: 'inherit' };
@@ -294,6 +294,93 @@ export function SafetyMenu({ h, target }: { h: H; target: ReportTarget }) {
         </span>
       )}
     </span>
+  );
+}
+
+/** The profile's switch for match and message emails. */
+export function EmailAlerts() {
+  const [on, setOn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  useEffect(() => {
+    let live = true;
+    void getEmailAlerts().then((v) => live && setOn(v));
+    return () => {
+      live = false;
+    };
+  }, []);
+  if (on === null) return null;
+  return (
+    <div style={{ borderTop: '1px solid #EDE6DF', paddingTop: 18 }}>
+      <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}>
+        <input
+          type="checkbox"
+          checked={on}
+          disabled={busy}
+          onChange={async (e) => {
+            const next = e.target.checked;
+            setErr('');
+            setBusy(true);
+            setOn(next);
+            const ok = await setEmailAlerts(next);
+            setBusy(false);
+            if (!ok) {
+              setOn(!next);
+              setErr("That didn't save. Please try again.");
+            }
+          }}
+          style={{ width: 20, height: 20, marginTop: 1, flexShrink: 0 }}
+        />
+        <span>
+          <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>Email me about matches and messages</span>
+          <span style={{ display: 'block', fontSize: 13, color: '#57534E', marginTop: 3, lineHeight: 1.5 }}>The emails never include names or what anyone wrote.</span>
+        </span>
+      </label>
+      {err && <p role="alert" style={{ ...errStyle, marginTop: 8 }}>{err}</p>}
+    </div>
+  );
+}
+
+/**
+ * Opened by the "Turn off these emails" link. It asks first because mail
+ * scanners open links, and opening one shouldn't change anything.
+ */
+export function EmailOff() {
+  const [token, setToken] = useState(() => new URLSearchParams(window.location.search).get('email_off'));
+  const [state, setState] = useState<'ask' | 'busy' | 'off' | 'unknown' | 'error'>('ask');
+  useEffect(() => {
+    if (!token) return;
+    const u = new URL(window.location.href);
+    u.searchParams.delete('email_off');
+    window.history.replaceState(window.history.state, '', u);
+  }, [token]);
+  if (!token) return null;
+  const close = () => setToken(null);
+  const text: React.CSSProperties = { margin: 0, fontSize: 15, lineHeight: 1.6 };
+  if (state === 'off')
+    return (
+      <Sheet title="Emails are off" onClose={close} z={180}>
+        <p style={text}>You won't get match or message emails any more. You can turn them back on in your profile.</p>
+        <button onClick={close} style={primary()}>Done</button>
+      </Sheet>
+    );
+  return (
+    <Sheet title="Turn off match and message emails?" onClose={close} z={180}>
+      <p style={text}>You'll still get emails you ask for, such as a password reset.</p>
+      {state === 'unknown' && <p role="alert" style={errStyle}>This link no longer works. Log in and use the switch in your profile.</p>}
+      {state === 'error' && <p role="alert" style={errStyle}>That didn't save. Please try again.</p>}
+      <button
+        disabled={state === 'busy'}
+        onClick={async () => {
+          setState('busy');
+          setState(/^[0-9a-f-]{36}$/i.test(token) ? await unsubscribeAlerts(token) : 'unknown');
+        }}
+        style={primary(state === 'busy')}
+      >
+        Turn off emails
+      </button>
+      <button onClick={close} style={quiet}>Keep them on</button>
+    </Sheet>
   );
 }
 
