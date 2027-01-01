@@ -72,8 +72,8 @@ export function LikesInbox({ h }: { h: H }) {
                 {p.name}
                 {p.age ? `, ${p.age}` : ''}
               </div>
-              {p.city && <div style={{ fontSize: 13, color: '#6B645E' }}>{p.city}</div>}
-              <div style={{ fontSize: 12.5, color: '#be123c', fontWeight: 600, marginTop: 3 }}>Like back to match</div>
+              {p.city && <div style={{ fontSize: 14, color: '#6B645E' }}>{p.city}</div>}
+              <div style={{ fontSize: 14, color: '#be123c', fontWeight: 600, marginTop: 3 }}>Like back to match</div>
             </div>
           </button>
         ))}
@@ -129,7 +129,7 @@ function Upgrade({ h }: { h: H }) {
 
   if (!clientId || !planId) {
     return (
-      <p style={{ background: '#FAF7F4', borderRadius: 12, padding: '12px 14px', fontSize: 13.5, color: '#57534E', margin: 0, lineHeight: 1.55 }}>
+      <p style={{ background: '#FAF7F4', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: '#57534E', margin: 0, lineHeight: 1.55 }}>
         Haply Plus isn't open for sign-ups yet. Nothing is charged and nothing is stored — we'll say so here when it is.
       </p>
     );
@@ -137,7 +137,7 @@ function Upgrade({ h }: { h: H }) {
 
   if (done) {
     return (
-      <p style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 12, padding: '12px 14px', fontSize: 13.5, color: '#166534', margin: 0, lineHeight: 1.55 }}>
+      <p style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: '#166534', margin: 0, lineHeight: 1.55 }}>
         Thanks — PayPal has your subscription. It can take a moment to confirm; refresh and these names will be here.
       </p>
     );

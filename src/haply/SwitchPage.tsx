@@ -36,7 +36,7 @@ export function SwitchPage({ h }: { h: H }) {
   }, []);
 
   return (
-    <div style={{ minHeight: '100vh', background: '#FAF7F4' }}>
+    <div style={{ minHeight: 'var(--app-h)', background: '#FAF7F4' }}>
       <div style={{ borderBottom: '1px solid #EDE6DF' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto', padding: '16px clamp(16px,4vw,32px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <button onClick={h.goHome} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
@@ -50,7 +50,7 @@ export function SwitchPage({ h }: { h: H }) {
       </div>
 
       <div style={{ maxWidth: 780, margin: '0 auto', padding: '56px clamp(16px,4vw,32px) 72px' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#FFF1F2', border: '1px solid #FECDD3', color: '#be123c', padding: '7px 14px', borderRadius: 999, fontSize: 13, fontWeight: 600, marginBottom: 20 }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#FFF1F2', border: '1px solid #FECDD3', color: '#be123c', padding: '7px 14px', borderRadius: 999, fontSize: 14, fontWeight: 600, marginBottom: 20 }}>
           <Ic name="swap_horiz" size={16} />
           For members of sites that are closing
         </div>
@@ -76,7 +76,7 @@ export function SwitchPage({ h }: { h: H }) {
                 <CHECK on={r.haply} />
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 600, color: '#211D1A' }}>{r.label}</div>
-                  <div style={{ fontSize: 13.5, color: '#6B645E', marginTop: 2, lineHeight: 1.5 }}>{r.note}</div>
+                  <div style={{ fontSize: 14, color: '#6B645E', marginTop: 2, lineHeight: 1.5 }}>{r.note}</div>
                 </div>
               </div>
             ))}
@@ -112,7 +112,7 @@ export function SwitchPage({ h }: { h: H }) {
           </button>
         </div>
 
-        <p style={{ fontSize: 12.5, color: '#6B645E', lineHeight: 1.6, margin: '28px 0 0' }}>
+        <p style={{ fontSize: 14, color: '#6B645E', lineHeight: 1.6, margin: '28px 0 0' }}>
           Haply is not affiliated with, endorsed by, or connected to EliteSingles, SilverSingles, Spark Networks or any of their brands. Company names are used
           only to describe publicly reported events.
         </p>

@@ -84,18 +84,20 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sand);color:var(--body);font:16px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
 a{color:#be123c}
 a:hover{color:#9f1239}
+@font-face{font-family:'Source Serif 4';src:url(/fonts/source-serif-4.woff2) format('woff2');font-weight:200 900;font-display:swap}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .wrap{max-width:720px;margin:0 auto;padding:0 clamp(18px,5vw,28px)}
 .top{background:#fff;border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
 .brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink)}
 .brand b{font-family:'Source Serif 4',Georgia,serif;font-size:21px;font-weight:700;letter-spacing:-.01em}
-.brand span{font-size:11px;color:var(--muted);display:block;line-height:1.1}
+.brand span{font-size:14px;color:var(--muted);display:block;line-height:1.1}
 .cta{background:var(--rose);color:#fff;border-radius:999px;padding:9px 18px;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
 .cta:hover{background:#be123c;color:#fff}
 main{padding:clamp(30px,6vw,56px) 0 8px}
 h1{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(29px,5.4vw,42px);line-height:1.14;font-weight:600;color:var(--ink);margin:0 0 14px;letter-spacing:-.01em}
 .dek{font-size:19px;line-height:1.6;color:#57534E;margin:0 0 8px}
-.byline{font-size:13px;color:var(--muted);margin:0 0 34px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.byline{font-size:14px;color:var(--muted);margin:0 0 34px;padding-bottom:22px;border-bottom:1px solid var(--line)}
 h2{font-family:'Source Serif 4',Georgia,serif;font-size:clamp(22px,3.4vw,28px);line-height:1.25;font-weight:600;color:var(--ink);margin:44px 0 12px}
 h3{font-size:17px;font-weight:700;color:var(--ink);margin:28px 0 6px}
 p{margin:0 0 17px}
@@ -119,7 +121,7 @@ li{margin-bottom:9px}
 .card:hover{border-color:#D6CCC2}
 .legal h2{font-size:19px;font-family:inherit;font-weight:700;margin:30px 0 7px}
 .legal p{font-size:15.5px}
-footer{background:var(--ink);color:#A8A29E;margin-top:56px;padding:32px 0;font-size:13.5px}
+footer{background:var(--ink);color:#A8A29E;margin-top:56px;padding:32px 0;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;justify-content:space-between;align-items:center}
 footer a{color:#D6CCC2;text-decoration:none}
 footer a:hover{color:#fb7185}
@@ -161,9 +163,7 @@ function shell(o: ShellOptions): string {
 <meta name="twitter:title" content="${esc(o.heading)}">
 <meta name="twitter:description" content="${esc(o.description)}">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+<meta name="color-scheme" content="only light">
 <style>${CSS}</style>${graph}
 </head>
 <body>
@@ -294,7 +294,7 @@ function articlePage(a: Article): EmittedFile[] {
 
   const readable = new Date(`${a.updated}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
-  const body = `<p style="font-size:13.5px;margin:0 0 14px"><a href="/guides/">Guides</a></p>
+  const body = `<p style="font-size:14px;margin:0 0 14px"><a href="/guides/">Guides</a></p>
 <h1>${esc(a.title)}</h1>
 <p class="dek">${esc(a.dek)}</p>
 <p class="byline">Haply &middot; updated ${esc(readable)}</p>

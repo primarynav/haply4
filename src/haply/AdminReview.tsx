@@ -74,12 +74,12 @@ export function AdminReview() {
     <div style={{ maxWidth: 780, margin: '0 auto' }}>
       <ReportsAndPhotos />
       <h2 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: '0 0 4px' }}>Verification review</h2>
-      <p style={{ color: '#6B645E', fontSize: 13.5, lineHeight: 1.6, margin: '0 0 18px' }}>
+      <p style={{ color: '#6B645E', fontSize: 14, lineHeight: 1.6, margin: '0 0 18px' }}>
         Submissions a member escalated, or that the automated check couldn't settle. Opening a document is recorded against your account.
       </p>
 
       {msg && (
-        <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', color: '#9A3412', borderRadius: 12, padding: '10px 14px', fontSize: 13.5, marginBottom: 14 }}>{msg}</div>
+        <div style={{ background: '#FFF7ED', border: '1px solid #FED7AA', color: '#9A3412', borderRadius: 12, padding: '10px 14px', fontSize: 14, marginBottom: 14 }}>{msg}</div>
       )}
 
       {items === null ? (
@@ -99,10 +99,10 @@ export function AdminReview() {
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
               <div>
                 <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{it.memberName}</h3>
-                <p style={{ fontSize: 13, color: '#6B645E', margin: '3px 0 0' }}>
+                <p style={{ fontSize: 14, color: '#6B645E', margin: '3px 0 0' }}>
                   Claims: {it.statusClaimed === 'divorced' ? 'divorced' : 'legally separated'} · automated result: {it.status.replace(/_/g, ' ')}
                 </p>
-                <p style={{ fontSize: 13, color: '#6B645E', margin: '3px 0 0' }}>
+                <p style={{ fontSize: 14, color: '#6B645E', margin: '3px 0 0' }}>
                   {it.reason} · submitted {new Date(it.submittedAt).toLocaleDateString()}
                 </p>
               </div>
@@ -120,7 +120,7 @@ export function AdminReview() {
             {openId === it.verificationId && (
               <div style={{ marginTop: 14, borderTop: '1px solid #F5F1ED', paddingTop: 14 }}>
                 {it.documentPurged ? (
-                  <p style={{ fontSize: 13.5, color: '#9A3412', margin: '0 0 12px' }}>
+                  <p style={{ fontSize: 14, color: '#9A3412', margin: '0 0 12px' }}>
                     The document has been deleted under the 90-day retention rule. Decide on what the member has told you, or ask them to resubmit.
                   </p>
                 ) : (
@@ -182,7 +182,7 @@ function ReportsAndPhotos() {
       {reports?.map((r) => (
         <div key={r.report_id} style={card}>
           <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{r.reported_name}: {REPORT_REASONS.find(([v]) => v === r.reason)?.[1] ?? r.reason}</h3>
-          <p style={{ fontSize: 13, color: '#6B645E', margin: '4px 0 10px' }}>Reported by {r.reporter_name} · {r.kind} · {new Date(r.created_at).toLocaleString()}</p>
+          <p style={{ fontSize: 14, color: '#6B645E', margin: '4px 0 10px' }}>Reported by {r.reporter_name} · {r.kind} · {new Date(r.created_at).toLocaleString()}</p>
           {r.details && <p style={{ fontSize: 14.5, margin: '0 0 10px', lineHeight: 1.55 }}>{r.details}</p>}
           {r.context && <p style={{ background: '#FAF7F4', borderRadius: 10, padding: '10px 12px', fontSize: 14, margin: '0 0 12px', whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>{r.context}</p>}
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>

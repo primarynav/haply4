@@ -77,8 +77,8 @@ function contentSecurityPolicy(): Plugin {
   const policy = [
     `default-src 'self'${app}`,
     `script-src 'self'${app} ${paypal}`,
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com",
+    `style-src 'self'${app} 'unsafe-inline'`,
+    `font-src 'self'${app}`,
     `img-src 'self'${app} data: blob: ${api.origin} https://www.paypalobjects.com`,
     `connect-src 'self'${app} ${api.origin} ${api.protocol === 'https:' ? 'wss' : 'ws'}://${api.host} ${paypal}`,
     `frame-src ${paypal}`,
@@ -93,11 +93,28 @@ function contentSecurityPolicy(): Plugin {
   };
 }
 
+/** The bundled icon font holds only the icons in use, and a missing one shows as a word. */
+function iconsAreBundled(): Plugin {
+  return {
+    name: 'haply-icons',
+    apply: 'build',
+    buildStart() {
+      const have = new Set(fs.readFileSync('public/fonts/icons.txt', 'utf8').split('\n'));
+      const missing = new Set<string>();
+      for (const f of fs.readdirSync('src/haply').filter((n) => n.endsWith('.tsx') || ['data.ts', 'journey.ts'].includes(n))) {
+        const src = fs.readFileSync(path.join('src/haply', f), 'utf8');
+        for (const m of src.matchAll(/(?:<Ic name=|\bicon: |\bicon=)["']([a-z0-9_]+)["']/g)) if (!have.has(m[1])) missing.add(m[1]);
+      }
+      if (missing.size) this.error(`Icons not in public/fonts: ${[...missing].join(', ')}. Run scripts/build-icon-font.py.`);
+    }
+  };
+}
+
 const OUT_DIR = 'build';
 
 export default defineConfig({
   base: '/',
-  plugins: [react(), contentSecurityPolicy(), staticSite(OUT_DIR)],
+  plugins: [react(), iconsAreBundled(), contentSecurityPolicy(), staticSite(OUT_DIR)],
   resolve: {
     extensions: ['.js', '.jsx', '.ts', '.tsx', '.json'],
     alias: {
@@ -105,7 +122,8 @@ export default defineConfig({
     }
   },
   build: {
-    target: 'esnext',
+    // Oldest phones and browsers the site and apps promise to run on.
+    target: ['es2020', 'safari15', 'ios15', 'chrome87', 'firefox90', 'edge88'],
     outDir: OUT_DIR
   },
   server: {

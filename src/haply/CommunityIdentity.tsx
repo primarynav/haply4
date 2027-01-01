@@ -143,7 +143,7 @@ export function IdentityLink({ h, target, style, children }: { h: H; target: Pro
                 {identity.name}
                 {identity.age ? `, ${identity.age}` : ''}
               </div>
-              <div style={{ fontSize: 12, color: '#6B645E', display: 'flex', alignItems: 'center', gap: 4 }}>
+              <div style={{ fontSize: 14, color: '#6B645E', display: 'flex', alignItems: 'center', gap: 4 }}>
                 {identity.status === 'ready' && identity.divorceVerified && <Ic name="verified" fill size={12} color="#16a34a" />}
                 {identity.status === 'ready' ? (identity.divorceVerified ? 'Verified' : 'Not verified') : 'Haply member'}
                 {identity.city ? ` · ${identity.city}` : ''}
@@ -151,39 +151,39 @@ export function IdentityLink({ h, target, style, children }: { h: H; target: Pro
             </div>
           </div>
           {identity.status === 'gated' && (
-            <p style={{ color: '#6B645E', fontSize: 13, margin: '14px 0 0', lineHeight: 1.5 }}>
+            <p style={{ color: '#6B645E', fontSize: 14, margin: '14px 0 0', lineHeight: 1.5 }}>
               <button
                 onClick={(e) => {
                   e.stopPropagation();
                   h.goGetStarted();
                 }}
                 className="hvc-rose"
-                style={{ background: 'none', border: 'none', color: '#be123c', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 13 }}
+                style={{ background: 'none', border: 'none', color: '#be123c', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 14 }}
               >
                 Join free
               </button>{' '}
               to see {identity.name}'s community profile.
             </p>
           )}
-          {identity.status === 'loading' && <p style={{ color: '#6B645E', fontSize: 13, margin: '14px 0 0' }}>Loading…</p>}
-          {identity.status === 'empty' && <p style={{ color: '#6B645E', fontSize: 13, margin: '14px 0 0' }}>Hasn't shared a bio yet.</p>}
+          {identity.status === 'loading' && <p style={{ color: '#6B645E', fontSize: 14, margin: '14px 0 0' }}>Loading…</p>}
+          {identity.status === 'empty' && <p style={{ color: '#6B645E', fontSize: 14, margin: '14px 0 0' }}>Hasn't shared a bio yet.</p>}
           {identity.status === 'ready' && (
             <>
               {identity.intro && (
-                <p style={{ color: '#44403C', fontSize: 13, lineHeight: 1.5, margin: '12px 0 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                <p style={{ color: '#44403C', fontSize: 14, lineHeight: 1.5, margin: '12px 0 0', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
                   {identity.intro}
                 </p>
               )}
               {identity.interests.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '12px 0 0' }}>
                   {identity.interests.slice(0, 3).map((i) => (
-                    <span key={i} style={{ background: '#F0E9E2', color: '#44403C', fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 999 }}>
+                    <span key={i} style={{ background: '#F0E9E2', color: '#44403C', fontSize: 14, fontWeight: 600, padding: '4px 10px', borderRadius: 999 }}>
                       {i}
                     </span>
                   ))}
                 </div>
               )}
-              <p style={{ color: '#be123c', fontSize: 12, fontWeight: 600, margin: '14px 0 0' }}>View full profile →</p>
+              <p style={{ color: '#be123c', fontSize: 14, fontWeight: 600, margin: '14px 0 0' }}>View full profile →</p>
             </>
           )}
         </div>

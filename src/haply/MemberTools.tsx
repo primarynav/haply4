@@ -18,8 +18,8 @@ function Sheet({ title, onClose, children, z = 160 }: { title: string; onClose?:
     return () => window.removeEventListener('keydown', key);
   }, [onClose]);
   return (
-    <div role="dialog" aria-modal="true" aria-label={title} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.6)', zIndex: z, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 480, maxHeight: '90vh', overflowY: 'auto', padding: 26, position: 'relative' }}>
+    <div className="overlay" role="dialog" aria-modal="true" aria-label={title} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.6)', zIndex: z, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 480, maxHeight: 'var(--sheet-h)', overflowY: 'auto', padding: 26, position: 'relative' }}>
         {onClose && (
           <button onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: 14, right: 14, background: 'none', border: 'none', cursor: 'pointer', color: '#6B645E', padding: 6, display: 'flex' }}>
             <Ic name="close" size={22} />
@@ -117,7 +117,7 @@ export function EditProfile({ h }: { h: H }) {
           <button type="button" disabled={photoBusy} onClick={() => file.current?.click()} style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
             {photoBusy ? 'Uploading…' : h.myPhoto ? 'Change photo' : 'Add a photo'}
           </button>
-          <p style={{ fontSize: 12.5, color: '#6B645E', margin: '6px 0 0', lineHeight: 1.45 }}>
+          <p style={{ fontSize: 14, color: '#6B645E', margin: '6px 0 0', lineHeight: 1.45 }}>
             {h.myPhoto?.moderation === 'pending'
               ? 'Waiting for review. Only you can see it until it is approved.'
               : h.myPhoto?.moderation === 'rejected'
@@ -129,7 +129,7 @@ export function EditProfile({ h }: { h: H }) {
       <div>
         <label style={label} htmlFor="ep-name">Name</label>
         <input id="ep-name" maxLength={80} style={input} value={name} onChange={(e) => setName(e.target.value)} />
-        <p style={{ fontSize: 12.5, color: '#6B645E', margin: '6px 0 0' }}>Other members only see your first name.</p>
+        <p style={{ fontSize: 14, color: '#6B645E', margin: '6px 0 0' }}>Other members only see your first name.</p>
       </div>
       <div>
         <span style={label}>I am a</span>
@@ -256,7 +256,7 @@ export function ReportDialog({ h, target }: { h: H; target: ReportTarget }) {
         <input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} style={{ width: 20, height: 20 }} />
         Also block {target.name}
       </label>
-      <p style={{ fontSize: 13, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 14, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
         {target.name} won't be told who reported them.{target.matchId ? ' The reviewer will see the most recent messages in this conversation.' : ''} If you are in danger, call 911.
       </p>
       {err && <p role="alert" style={errStyle}>{err}</p>}
@@ -339,7 +339,7 @@ export function EmailAlerts() {
         />
         <span>
           <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>Email me about matches and messages</span>
-          <span style={{ display: 'block', fontSize: 13, color: '#57534E', marginTop: 3, lineHeight: 1.5 }}>The emails never include names or what anyone wrote.</span>
+          <span style={{ display: 'block', fontSize: 14, color: '#57534E', marginTop: 3, lineHeight: 1.5 }}>The emails never include names or what anyone wrote.</span>
         </span>
       </label>
       {err && <p role="alert" style={{ ...errStyle, marginTop: 8 }}>{err}</p>}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import type { H } from './HaplyApp';
 import { SafetyMenu } from './MemberTools';
 import { LEGAL_LAST_UPDATED, PRIVACY_POLICY, TERMS_OF_SERVICE } from './legalContent';
@@ -11,8 +12,8 @@ export function AuthModal({ h }: { h: H }) {
   const tabOn: React.CSSProperties = { background: '#fff', color: '#211D1A', boxShadow: '0 1px 3px rgba(33,29,26,0.12)' };
   const tabOff: React.CSSProperties = { background: 'transparent', color: '#6B645E', boxShadow: 'none' };
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.55)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 420, padding: 32, position: 'relative', animation: 'popin .25s ease', maxHeight: '90vh', overflowY: 'auto' }}>
+    <div className="overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.55)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 420, padding: 32, position: 'relative', animation: 'popin .25s ease', maxHeight: 'var(--sheet-h)', overflowY: 'auto' }}>
         <button onClick={h.closeAuth} aria-label="Close" className="hvc-ink" style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', cursor: 'pointer', color: '#6B645E', padding: 4, display: 'flex' }}>
           <Ic name="close" size={22} />
         </button>
@@ -32,18 +33,21 @@ export function AuthModal({ h }: { h: H }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {isSignup && (
             <div>
-              <label style={labelStyle}>Full name</label>
-              <input type="text" placeholder="Your name" value={h.authName} onChange={(e) => h.setAuthName(e.target.value)} className="fcb-rose" style={inputStyle} />
+              <label style={labelStyle} htmlFor="auth-name">Full name</label>
+              <input id="auth-name" type="text" autoComplete="name" placeholder="Your name" value={h.authName} onChange={(e) => h.setAuthName(e.target.value)} className="fcb-rose" style={inputStyle} />
             </div>
           )}
           <div>
-            <label style={labelStyle}>Email</label>
-            <input type="email" placeholder="you@example.com" value={h.authEmail} onChange={(e) => h.setAuthEmail(e.target.value)} className="fcb-rose" style={inputStyle} />
+            <label style={labelStyle} htmlFor="auth-email">Email</label>
+            <input id="auth-email" type="email" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="you@example.com" value={h.authEmail} onChange={(e) => h.setAuthEmail(e.target.value)} className="fcb-rose" style={inputStyle} />
           </div>
           <div>
-            <label style={labelStyle}>Password</label>
+            <label style={labelStyle} htmlFor="auth-password">Password</label>
             <input
+              id="auth-password"
               type="password"
+              autoComplete={isSignup ? 'new-password' : 'current-password'}
+              enterKeyHint="go"
               placeholder="••••••••"
               value={h.authPassword}
               onChange={(e) => h.setAuthPassword(e.target.value)}
@@ -60,7 +64,7 @@ export function AuthModal({ h }: { h: H }) {
               style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0 }}
             >
               <Ic name={h.authTermsChecked ? 'check_circle' : 'radio_button_unchecked'} fill={h.authTermsChecked} size={19} color={h.authTermsChecked ? '#16a34a' : '#A8A29E'} style={{ marginTop: 1, flexShrink: 0 }} />
-              <span style={{ fontSize: 13, color: '#57534E', lineHeight: 1.5 }}>
+              <span style={{ fontSize: 14, color: '#57534E', lineHeight: 1.5 }}>
                 I agree to the{' '}
                 <span
                   onClick={(e) => {
@@ -88,7 +92,7 @@ export function AuthModal({ h }: { h: H }) {
             </button>
           )}
           {!isSignup && (
-            <button onClick={h.forgotPassword} style={{ alignSelf: 'flex-end', background: 'none', border: 'none', color: '#be123c', fontSize: 13.5, fontWeight: 600, cursor: 'pointer', padding: 0 }}>
+            <button onClick={h.forgotPassword} style={{ alignSelf: 'flex-end', background: 'none', border: 'none', color: '#be123c', fontSize: 14, fontWeight: 600, cursor: 'pointer', padding: 0 }}>
               Forgot password?
             </button>
           )}
@@ -96,7 +100,7 @@ export function AuthModal({ h }: { h: H }) {
           <button onClick={h.authSubmit} className="hvb-rosedeep" style={{ width: '100%', background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: 13, fontSize: 16, fontWeight: 600, cursor: 'pointer', marginTop: 4 }}>
             {isSignup ? 'Create account' : 'Log in'}
           </button>
-          {(h.providers.google || h.providers.facebook || h.providers.apple) && <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: '#6B645E', fontSize: 13 }}>
+          {(h.providers.google || h.providers.facebook || h.providers.apple) && <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: '#6B645E', fontSize: 14 }}>
             <span style={{ flex: 1, height: 1, background: '#EDE6DF' }} />
             or continue with
             <span style={{ flex: 1, height: 1, background: '#EDE6DF' }} />
@@ -141,21 +145,21 @@ export function LegalModal({ h }: { h: H }) {
   const sections = section === 'terms' ? TERMS_OF_SERVICE : PRIVACY_POLICY;
   const title = section === 'terms' ? 'Terms of Service' : 'Privacy Policy';
   return (
-    <div onClick={h.closeLegal} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.65)', zIndex: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 560, maxHeight: '85vh', overflowY: 'auto', padding: 32, position: 'relative', animation: 'popin .25s ease' }}>
+    <div className="overlay" onClick={h.closeLegal} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.65)', zIndex: 150, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 560, maxHeight: 'var(--sheet-h)', overflowY: 'auto', padding: 32, position: 'relative', animation: 'popin .25s ease' }}>
         <button onClick={h.closeLegal} aria-label="Close" className="hvc-ink" style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', cursor: 'pointer', color: '#6B645E', padding: 4, display: 'flex' }}>
           <Ic name="close" size={22} />
         </button>
         <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-          <button onClick={() => h.openLegal('terms')} style={{ border: 'none', borderRadius: 999, padding: '6px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer', background: section === 'terms' ? '#211D1A' : '#F0E9E2', color: section === 'terms' ? '#fff' : '#44403C' }}>
+          <button onClick={() => h.openLegal('terms')} style={{ border: 'none', borderRadius: 999, padding: '6px 14px', fontSize: 14, fontWeight: 600, cursor: 'pointer', background: section === 'terms' ? '#211D1A' : '#F0E9E2', color: section === 'terms' ? '#fff' : '#44403C' }}>
             Terms
           </button>
-          <button onClick={() => h.openLegal('privacy')} style={{ border: 'none', borderRadius: 999, padding: '6px 14px', fontSize: 13, fontWeight: 600, cursor: 'pointer', background: section === 'privacy' ? '#211D1A' : '#F0E9E2', color: section === 'privacy' ? '#fff' : '#44403C' }}>
+          <button onClick={() => h.openLegal('privacy')} style={{ border: 'none', borderRadius: 999, padding: '6px 14px', fontSize: 14, fontWeight: 600, cursor: 'pointer', background: section === 'privacy' ? '#211D1A' : '#F0E9E2', color: section === 'privacy' ? '#fff' : '#44403C' }}>
             Privacy
           </button>
         </div>
         <h2 style={{ fontFamily: serif, fontSize: 24, fontWeight: 600, margin: '0 0 4px' }}>{title}</h2>
-        <p style={{ fontSize: 12, color: '#6B645E', margin: '0 0 20px' }}>
+        <p style={{ fontSize: 14, color: '#6B645E', margin: '0 0 20px' }}>
           Haply · divorce and legal-separation community · last updated {LEGAL_LAST_UPDATED}
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
@@ -173,18 +177,33 @@ export function LegalModal({ h }: { h: H }) {
 
 export function ChatDialog({ h }: { h: H }) {
   const p = h.chatId != null ? h.prof(h.chatId) : undefined;
+  const msgs = (p && h.convos[p.id]) || [];
+  const list = useRef<HTMLDivElement | null>(null);
+  // Newest message in view: on opening, as messages arrive, and when the
+  // keyboard takes half the screen.
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return;
+    const toEnd = () => {
+      el.scrollTop = el.scrollHeight;
+    };
+    toEnd();
+    if (!('ResizeObserver' in window)) return;
+    const ro = new ResizeObserver(toEnd);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [p?.id, msgs.length]);
   if (!p) return null;
-  const msgs = h.convos[p.id] || [];
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.55)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 480, height: 600, maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden', animation: 'popin .25s ease' }}>
+    <div className="overlay chat-overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.55)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div className="chat-panel" style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 480, height: 600, maxHeight: 'var(--sheet-h)', display: 'flex', flexDirection: 'column', overflow: 'hidden', animation: 'popin .25s ease' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 20px', borderBottom: '1px solid #EDE6DF' }}>
-          <img src={p.image} alt={p.name} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover' }} />
-          <div style={{ flex: 1 }}>
+          <img src={p.image} alt={p.name} style={{ width: 44, height: 44, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
             <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
               {p.name}{p.age ? `, ${p.age}` : ''}
             </h3>
-            <p style={{ fontSize: 12, color: '#6B645E', margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+            <p style={{ fontSize: 14, color: '#6B645E', margin: '2px 0 0', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 6px' }}>
               <TrustChip verified={p.divorceVerified} demo={p.demo} size={11} />
               {p.location}
             </p>
@@ -194,7 +213,7 @@ export function ChatDialog({ h }: { h: H }) {
             <Ic name="close" size={22} />
           </button>
         </div>
-        <div id="chatScroll" style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 12, background: '#FAF7F4' }}>
+        <div id="chatScroll" ref={list} style={{ flex: 1, overflowY: 'auto', padding: 20, display: 'flex', flexDirection: 'column', gap: 12, background: '#FAF7F4' }}>
           {msgs.length === 0 && (
             <div style={{ textAlign: 'center', margin: 'auto 0' }}>
               <Ic name="favorite" fill size={40} color="#FDA4AF" />
@@ -205,8 +224,8 @@ export function ChatDialog({ h }: { h: H }) {
             const me = cm.from === 'me';
             return (
               <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: me ? 'flex-end' : 'flex-start' }}>
-                <div style={{ maxWidth: '75%', padding: '10px 14px', fontSize: 14, lineHeight: 1.5, background: me ? '#e11d48' : '#fff', color: me ? '#fff' : '#211D1A', borderRadius: me ? '16px 16px 4px 16px' : '16px 16px 16px 4px', border: me ? 'none' : '1px solid #EDE6DF' }}>{cm.text}</div>
-                <span style={{ fontSize: 11, color: '#6B645E', margin: '4px 6px 0' }}>{cm.time}</span>
+                <div style={{ maxWidth: '75%', padding: '10px 14px', fontSize: 16, lineHeight: 1.45, overflowWrap: 'anywhere', background: me ? '#e11d48' : '#fff', color: me ? '#fff' : '#211D1A', borderRadius: me ? '16px 16px 4px 16px' : '16px 16px 16px 4px', border: me ? 'none' : '1px solid #EDE6DF' }}>{cm.text}</div>
+                <span style={{ fontSize: 14, color: '#6B645E', margin: '4px 6px 0' }}>{cm.time}</span>
               </div>
             );
           })}
@@ -224,15 +243,17 @@ export function ChatDialog({ h }: { h: H }) {
           <input
             type="text"
             placeholder="Type a message..."
+            aria-label="Message"
+            enterKeyHint="send"
             value={h.chatDraft}
             onChange={(e) => h.setChatDraft(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') h.sendChat();
             }}
             className="fcb-rose"
-            style={{ flex: 1, background: '#FAF7F4', border: '1.5px solid transparent', borderRadius: 999, padding: '10px 18px', fontSize: 14, outline: 'none' }}
+            style={{ flex: 1, minWidth: 0, background: '#FAF7F4', border: '1.5px solid transparent', borderRadius: 999, padding: '10px 18px', fontSize: 16, outline: 'none' }}
           />
-          <button onClick={h.sendChat} aria-label="Send" className="hvb-rosedeep" style={{ width: 42, height: 42, background: '#e11d48', color: '#fff', border: 'none', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <button onClick={h.sendChat} aria-label="Send" className="hvb-rosedeep" style={{ width: 44, height: 44, flexShrink: 0, background: '#e11d48', color: '#fff', border: 'none', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Ic name="send" size={18} />
           </button>
         </div>
@@ -256,8 +277,8 @@ export function DetailModal({ h }: { h: H }) {
     ] as const
   ).filter((r) => r[2]);
   return (
-    <div onClick={h.closeDetail} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.6)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 760, maxHeight: '90vh', overflow: 'hidden', display: 'grid', gridTemplateColumns: '300px 1fr', animation: 'popin .25s ease' }} data-rs="1">
+    <div className="overlay" onClick={h.closeDetail} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.6)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 760, maxHeight: 'var(--sheet-h)', overflow: 'hidden', display: 'grid', gridTemplateColumns: '300px 1fr', animation: 'popin .25s ease' }} data-rs="1">
         {/* Same rule as the grid: a member who hasn't verified their own divorce
             doesn't get a clear look at anyone else's photo. */}
         <img data-rs-img="1" src={p.image} alt={h.photosBlurred ? `${p.name} — photo hidden until you verify` : p.name} style={{ width: '100%', height: '100%', objectFit: 'cover', minHeight: 420, ...(h.photosBlurred ? { filter: 'blur(18px)', transform: 'scale(1.06)' } : {}) }} />
@@ -274,12 +295,12 @@ export function DetailModal({ h }: { h: H }) {
           </p>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '12px 0 0' }}>
             <TrustChip verified={p.divorceVerified} demo={p.demo} size={13} />
-            {p.divorceYear > 0 && <span style={{ color: '#6B645E', fontSize: 13 }}>Divorced {p.divorceYear} (self-reported)</span>}
+            {p.divorceYear > 0 && <span style={{ color: '#6B645E', fontSize: 14 }}>Divorced {p.divorceYear} (self-reported)</span>}
           </div>
           {/* Stated where the badge is actually relied on, not only in the Terms:
               a member deciding whether to meet someone should see the limits of
               what "Verified" was ever checking. */}
-          <p style={{ fontSize: 12, color: '#6B645E', margin: '8px 0 0', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, color: '#6B645E', margin: '8px 0 0', lineHeight: 1.5 }}>
             {p.divorceVerified
               ? 'Verified means a document was reviewed — not an identity or background check. Haply does not screen members for criminal history.'
               : 'Haply does not screen members for criminal history. Meet in public and tell someone where you’re going.'}
@@ -287,7 +308,7 @@ export function DetailModal({ h }: { h: H }) {
           <p style={{ color: '#44403C', fontSize: 15, lineHeight: 1.65, margin: '16px 0 0' }}>{p.bio}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '14px 0 0' }}>
             {p.interests.map((di) => (
-              <span key={di} style={{ background: '#FFF1F2', color: '#be123c', fontSize: 13, fontWeight: 600, padding: '5px 12px', borderRadius: 999 }}>
+              <span key={di} style={{ background: '#FFF1F2', color: '#be123c', fontSize: 14, fontWeight: 600, padding: '5px 12px', borderRadius: 999 }}>
                 {di}
               </span>
             ))}
@@ -297,7 +318,7 @@ export function DetailModal({ h }: { h: H }) {
               <div key={label} style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
                 <Ic name={icon} size={18} color="#A8A29E" style={{ marginTop: 1 }} />
                 <div>
-                  <div style={{ fontSize: 12, color: '#6B645E', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
+                  <div style={{ fontSize: 14, color: '#6B645E', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.04em' }}>{label}</div>
                   <div style={{ fontSize: 14, color: '#211D1A' }}>{value}</div>
                 </div>
               </div>
@@ -328,7 +349,7 @@ export function MatchPop({ h }: { h: H }) {
   const p = h.matchPopId != null ? h.prof(h.matchPopId) : undefined;
   if (!p) return null;
   return (
-    <div style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.7)', zIndex: 110, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+    <div className="overlay" style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.7)', zIndex: 110, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ background: '#FAF7F4', borderRadius: 24, width: '100%', maxWidth: 400, padding: '40px 32px', textAlign: 'center', animation: 'popin .3s ease' }}>
         <div style={{ fontSize: 44, lineHeight: 1 }}>🎉</div>
         <h2 style={{ fontFamily: serif, fontSize: 32, fontWeight: 600, color: '#be123c', margin: '12px 0 4px' }}>It's a match!</h2>

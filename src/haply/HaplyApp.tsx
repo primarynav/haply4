@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import './styles.css';
 import { appReferral, isNative, shareLink } from './native';
 import { Welcome } from './Welcome';
-import { CHAT_REPLIES, DEMO_PROFILES, DEMO_PROFILES_ENABLED, INVITE_LINK, LIKES_BACK, POSTS, PROFILES, violatesLanguagePolicy, type Post, type Profile } from './data';
+import { CHAT_REPLIES, DEMO_PROFILES_ENABLED, INVITE_LINK, LIKES_BACK, POSTS, PROFILES, loadDemoProfiles, violatesLanguagePolicy, type Post, type Profile } from './data';
 import { absorbMessage, buildIntros, countMatches, describeFilters, emptyProfile, matchmakerReply, profileReady, type Intro, type UserProfile } from './matchmaker';
 import {
   acceptTerms,
@@ -549,20 +549,24 @@ export default function HaplyApp() {
   const photosBlurred = !verification.divorceVerified;
   useEffect(() => {
     // Signed out there is nobody to ask as, so don't.
-    if (!canBrowse) {
-      setPool(showDemoProfiles ? DEMO_PROFILES : []);
-      setPoolState('idle');
-      return;
-    }
     let live = true;
+    const samples = showDemoProfiles ? loadDemoProfiles().catch(() => PROFILES) : Promise.resolve([]);
+    if (!canBrowse) {
+      setPool(PROFILES);
+      setPoolState('idle');
+      void samples.then((s) => live && s.length && setPool(s));
+      return () => {
+        live = false;
+      };
+    }
     setPoolState('loading');
-    void fetchDiscoverPool().then((members) => {
+    void Promise.all([fetchDiscoverPool(), samples]).then(([members, examples]) => {
       if (!live) return;
       if (!members) {
         setPoolState('error');
         return;
       }
-      setPool([...members, ...(showDemoProfiles ? DEMO_PROFILES : [])]);
+      setPool([...members, ...examples]);
       setPoolState('ready');
     });
     // Who this member has already answered, and who they matched with. The feed
@@ -1551,7 +1555,7 @@ export default function HaplyApp() {
           is. Only ever rendered when the backend is not the production one. */}
       {IS_STAGING_BACKEND && (
         <div
-          style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, background: '#211D1A', color: '#FDE68A', fontSize: 12.5, fontWeight: 600, textAlign: 'center', padding: '6px 12px', letterSpacing: '0.02em' }}
+          style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, background: '#211D1A', color: '#FDE68A', fontSize: 14, fontWeight: 600, textAlign: 'center', padding: '6px 12px', letterSpacing: '0.02em' }}
         >
           Staging — separate test database. Nothing here is real.
         </div>

@@ -12,7 +12,7 @@ export function CommunityProfilePage({ h }: { h: H }) {
   const authoredPosts = h.posts.filter((p) => (target.kind === 'demo' ? p.name === target.displayName : p.userId === target.uid));
 
   return (
-    <div style={{ minHeight: '100vh', background: '#FAF7F4' }}>
+    <div style={{ minHeight: 'var(--app-h)', background: '#FAF7F4' }}>
       <div style={{ borderBottom: '1px solid #EDE6DF', background: '#fff' }}>
         <div style={{ maxWidth: 720, margin: '0 auto', padding: '18px 20px', display: 'flex', alignItems: 'center', gap: 20 }}>
           <button onClick={h.backFromProfile} className="hvc-rose" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: '#57534E', fontSize: 15, cursor: 'pointer', padding: 0 }}>
@@ -57,7 +57,7 @@ export function CommunityProfilePage({ h }: { h: H }) {
               {identity.interests.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '16px 0 0' }}>
                   {identity.interests.map((i) => (
-                    <span key={i} style={{ background: '#F0E9E2', color: '#44403C', fontSize: 13, fontWeight: 600, padding: '5px 12px', borderRadius: 999 }}>
+                    <span key={i} style={{ background: '#F0E9E2', color: '#44403C', fontSize: 14, fontWeight: 600, padding: '5px 12px', borderRadius: 999 }}>
                       {i}
                     </span>
                   ))}
@@ -69,7 +69,7 @@ export function CommunityProfilePage({ h }: { h: H }) {
 
         {authoredPosts.length > 0 && (
           <div>
-            <h3 style={{ fontSize: 13, fontWeight: 700, color: '#6B645E', textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 12px' }}>Posts by {identity.name}</h3>
+            <h3 style={{ fontSize: 14, fontWeight: 700, color: '#6B645E', textTransform: 'uppercase', letterSpacing: '0.04em', margin: '0 0 12px' }}>Posts by {identity.name}</h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               {authoredPosts.map((p) => (
                 <PostCard key={p.id} post={p} h={h} />

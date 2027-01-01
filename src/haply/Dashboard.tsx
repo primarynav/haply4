@@ -45,20 +45,20 @@ export function Dashboard({ h }: { h: H }) {
   const home: DashTab = h.communityOn ? 'community' : h.datingAvailable && h.datingOn ? 'discover' : 'profile';
   const tab: DashTab = h.dashTab === 'profile' || tabs.some((t) => t.tab === h.dashTab) ? h.dashTab : home;
   return (
-    <div style={{ minHeight: '100vh', background: '#FAF7F4' }}>
+    <div style={{ minHeight: 'var(--app-h)', background: '#FAF7F4' }}>
       <header style={{ background: '#FAF7F4', borderBottom: '1px solid #EDE6DF', position: 'sticky', top: 0, zIndex: 50 }}>
-        <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 clamp(16px,4vw,32px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', height: 64 }}>
+        <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 clamp(16px,4vw,32px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0 12px', minHeight: 64 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Logo size={28} color="#e11d48" />
             <h1 style={{ fontFamily: serif, fontSize: 20, fontWeight: 700, margin: 0 }}>Haply</h1>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 4vw, 18px)' }}>
+          <div className="dash-actions" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 4vw, 18px)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#44403C', fontSize: 15 }} data-rs-hide="1">
               Hi, {h.userName}{' '}
               {/* Only when this account actually passed verification — the header
                   previously hardcoded "Verified" for every signed-in member. */}
               {h.verification.divorceVerified && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 999 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', fontSize: 14, fontWeight: 700, padding: '3px 10px', borderRadius: 999 }}>
                   <Ic name="verified" fill size={13} />
                   Verified
                 </span>
@@ -140,7 +140,7 @@ function TabBtn({ on, icon, label, badge, onClick }: { on: boolean; icon: string
       <span style={{ position: 'relative', display: 'flex' }}>
         <Ic name={icon} fill={on} size={17} />
         {!!badge && (
-          <span style={{ position: 'absolute', top: -7, left: 9, minWidth: 15, height: 15, boxSizing: 'border-box', padding: '0 4px', borderRadius: 999, background: on ? '#fff' : '#be123c', color: on ? '#be123c' : '#fff', fontSize: 10, lineHeight: '15px', fontWeight: 700, textAlign: 'center' }}>
+          <span style={{ position: 'absolute', top: -7, left: 9, minWidth: 18, height: 18, boxSizing: 'border-box', padding: '0 4px', borderRadius: 999, background: on ? '#fff' : '#be123c', color: on ? '#be123c' : '#fff', fontSize: 12, lineHeight: '18px', fontWeight: 700, textAlign: 'center' }}>
             {badge > 9 ? '9+' : badge}
           </span>
         )}
@@ -180,7 +180,7 @@ function CommunityTab({ h }: { h: H }) {
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 14, fontWeight: 600, lineHeight: 1.3 }}>{de.name}</div>
-                  <div style={{ fontSize: 12, color: '#6B645E' }}>{de.sub}</div>
+                  <div style={{ fontSize: 14, color: '#6B645E' }}>{de.sub}</div>
                 </div>
                 <Ic name="arrow_forward" size={18} color="#A8A29E" />
               </button>
@@ -189,8 +189,8 @@ function CommunityTab({ h }: { h: H }) {
         </div>
         <div style={{ background: 'linear-gradient(135deg,#e11d48,#be123c)', borderRadius: 16, padding: 20, color: '#fff' }}>
           <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 6px' }}>Know someone starting over?</h3>
-          <p style={{ fontSize: 13, margin: '0 0 14px', opacity: 0.9, lineHeight: 1.5 }}>Share Haply with a friend who would find it useful.</p>
-          <button onClick={h.invite} className="hvb-rose50" style={{ width: '100%', background: '#fff', color: '#be123c', border: 'none', borderRadius: 999, padding: 9, fontSize: 13, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+          <p style={{ fontSize: 14, margin: '0 0 14px', opacity: 0.9, lineHeight: 1.5 }}>Share Haply with a friend who would find it useful.</p>
+          <button onClick={h.invite} className="hvb-rose50" style={{ width: '100%', background: '#fff', color: '#be123c', border: 'none', borderRadius: 999, padding: 9, fontSize: 14, fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
             <Ic name="content_copy" size={16} />
             Copy invite link
           </button>
@@ -198,8 +198,8 @@ function CommunityTab({ h }: { h: H }) {
         {!h.datingOn && (
           <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 16, padding: 20 }}>
             <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 6px' }}>Ready to date?</h3>
-            <p style={{ fontSize: 13, color: '#57534E', margin: '0 0 14px', lineHeight: 1.5 }}>Dating is off. Turn it on whenever it feels right.</p>
-            <button onClick={h.turnDatingOn} className="hvb-rose100" style={{ width: '100%', background: '#FFF1F2', color: '#be123c', border: '1px solid #FECDD3', borderRadius: 999, padding: 9, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+            <p style={{ fontSize: 14, color: '#57534E', margin: '0 0 14px', lineHeight: 1.5 }}>Dating is off. Turn it on whenever it feels right.</p>
+            <button onClick={h.turnDatingOn} className="hvb-rose100" style={{ width: '100%', background: '#FFF1F2', color: '#be123c', border: '1px solid #FECDD3', borderRadius: 999, padding: 9, fontSize: 14, fontWeight: 700, cursor: 'pointer' }}>
               Turn on dating
             </button>
           </div>
@@ -215,13 +215,13 @@ const CHIP = (on: boolean): React.CSSProperties => ({
   color: on ? '#fff' : '#44403C',
   borderRadius: 999,
   padding: '6px 13px',
-  fontSize: 13,
+  fontSize: 14,
   fontWeight: 600,
   cursor: 'pointer',
-  whiteSpace: 'nowrap'
+  maxWidth: '100%'
 });
 
-const FIELD_LABEL: React.CSSProperties = { fontSize: 12, fontWeight: 700, color: '#6B645E', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 7 };
+const FIELD_LABEL: React.CSSProperties = { fontSize: 14, fontWeight: 700, color: '#6B645E', textTransform: 'uppercase', letterSpacing: 0.4, marginBottom: 7 };
 
 const BAR_BTN: React.CSSProperties = {
   display: 'inline-flex',
@@ -231,7 +231,7 @@ const BAR_BTN: React.CSSProperties = {
   border: '1px solid #D6CCC2',
   borderRadius: 999,
   padding: '8px 14px',
-  fontSize: 13.5,
+  fontSize: 14,
   fontWeight: 600,
   color: '#211D1A',
   cursor: 'pointer',
@@ -326,9 +326,9 @@ function FilterBar({
         <div style={FIELD_LABEL}>
           Age range · {draft.minAge}–{draft.maxAge}
         </div>
-        <label style={{ fontSize: 12, color: '#6B645E' }}>Minimum</label>
+        <label style={{ fontSize: 14, color: '#6B645E' }}>Minimum</label>
         <input type="range" aria-label="Youngest age" min={AGE_FLOOR} max={AGE_CEIL} value={draft.minAge} onChange={(e) => set({ minAge: Math.min(Number(e.target.value), draft.maxAge) })} style={{ width: '100%', accentColor: '#e11d48' }} />
-        <label style={{ fontSize: 12, color: '#6B645E' }}>Maximum</label>
+        <label style={{ fontSize: 14, color: '#6B645E' }}>Maximum</label>
         <input type="range" aria-label="Oldest age" min={AGE_FLOOR} max={AGE_CEIL} value={draft.maxAge} onChange={(e) => set({ maxAge: Math.max(Number(e.target.value), draft.minAge) })} style={{ width: '100%', accentColor: '#e11d48' }} />
       </BarMenu>
 
@@ -360,10 +360,10 @@ function FilterBar({
           {locating ? 'Locating…' : 'Current location'}
         </button>
         {locError && !locating && (
-          <div style={{ fontSize: 12, color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 9, padding: '8px 10px', margin: '0 0 10px', lineHeight: 1.45 }}>{locError}</div>
+          <div style={{ fontSize: 14, color: '#92400E', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 9, padding: '8px 10px', margin: '0 0 10px', lineHeight: 1.45 }}>{locError}</div>
         )}
         {detected && !locating && !locError && (
-          <div style={{ fontSize: 11.5, color: '#6B645E', margin: '-2px 0 10px 8px', lineHeight: 1.45 }}>
+          <div style={{ fontSize: 14, color: '#6B645E', margin: '-2px 0 10px 8px', lineHeight: 1.45 }}>
             {detected.source === 'gps' ? 'From your device' : 'Estimated from your connection'} · nearest members are in {detected.label}
             {detected.offBy >= 1 ? `, ${Math.round(detected.offBy)} mi away` : ''}
           </div>
@@ -377,7 +377,7 @@ function FilterBar({
             const city = cities.find(([name]) => name === e.target.value);
             set(city ? { originLabel: city[0], originLat: city[1].lat, originLng: city[1].lng, radius: draft.radius || 100 } : { originLabel: undefined, originLat: undefined, originLng: undefined, radius: 0 });
           }}
-          style={{ width: '100%', border: '1px solid #D6CCC2', borderRadius: 10, padding: '8px 10px', fontSize: 13.5, background: '#fff' }}
+          style={{ width: '100%', border: '1px solid #D6CCC2', borderRadius: 10, padding: '8px 10px', fontSize: 14, background: '#fff' }}
         >
           <option value="">Anywhere in the US</option>
           {cities.map(([name]) => (
@@ -389,7 +389,7 @@ function FilterBar({
         {draft.originLabel && (
           <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 10 }}>
             {RADIUS_STEPS.map((r) => (
-              <button key={r} onClick={() => set({ radius: r })} style={{ ...CHIP(draft.radius === r), padding: '5px 11px', fontSize: 12.5 }}>
+              <button key={r} onClick={() => set({ radius: r })} style={{ ...CHIP(draft.radius === r), padding: '5px 11px', fontSize: 14 }}>
                 {r === 0 ? 'Any' : `${r} mi`}
               </button>
             ))}
@@ -458,7 +458,7 @@ function FilterBar({
             </button>
           ))}
         </div>
-        <p style={{ fontSize: 12, color: '#6B645E', margin: '12px 0 0', lineHeight: 1.45, maxWidth: 320 }}>
+        <p style={{ fontSize: 14, color: '#6B645E', margin: '12px 0 0', lineHeight: 1.45, maxWidth: 320 }}>
           People who haven't answered these yet still show up — we won't hide someone just for leaving a field blank.
         </p>
       </BarMenu>
@@ -470,7 +470,7 @@ function FilterBar({
             <button
               key={i}
               onClick={() => set({ interests: draft.interests.includes(i) ? draft.interests.filter((x) => x !== i) : [...draft.interests, i] })}
-              style={{ ...CHIP(draft.interests.includes(i)), fontSize: 12.5, padding: '5px 11px' }}
+              style={{ ...CHIP(draft.interests.includes(i)), fontSize: 14, padding: '5px 11px' }}
             >
               {i}
             </button>
@@ -487,7 +487,7 @@ function FilterBar({
       </button>
 
       {activeFilterCount(draft) > 0 && (
-        <button onClick={() => setDraft(emptyFilters())} style={{ background: 'none', border: 'none', color: '#be123c', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        <button onClick={() => setDraft(emptyFilters())} style={{ background: 'none', border: 'none', color: '#be123c', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
           Clear all
         </button>
       )}
@@ -505,13 +505,13 @@ function GridCard({ h, p, miles }: { h: H; p: Profile; miles?: number }) {
       <div style={{ position: 'relative', cursor: 'pointer' }} onClick={() => h.openDetail(p.id)}>
         <img src={p.image} alt={h.photosBlurred ? `${p.name} — photo hidden until you verify` : p.name} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block', background: '#F0E9E2', ...blurStyle(h.photosBlurred) }} />
         {matched && (
-          <span style={{ position: 'absolute', top: 8, left: 8, background: '#e11d48', color: '#fff', fontSize: 11, fontWeight: 700, padding: '4px 9px', borderRadius: 6, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+          <span style={{ position: 'absolute', top: 8, left: 8, background: '#e11d48', color: '#fff', fontSize: 14, fontWeight: 700, padding: '4px 9px', borderRadius: 6, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
             <Ic name="favorite" fill size={11} />
             Mutual match
           </span>
         )}
         {!matched && miles !== undefined && (
-          <span style={{ position: 'absolute', top: 8, left: 8, background: 'rgba(33,29,26,0.8)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '4px 9px', borderRadius: 6 }}>
+          <span style={{ position: 'absolute', top: 8, left: 8, background: 'rgba(33,29,26,0.8)', color: '#fff', fontSize: 14, fontWeight: 700, padding: '4px 9px', borderRadius: 6 }}>
             {miles < 1 ? 'Same city' : `${Math.round(miles)} mi`}
           </span>
         )}
@@ -547,7 +547,7 @@ function GridCard({ h, p, miles }: { h: H; p: Profile; miles?: number }) {
               a real member here is verified by definition — the chip says which. */}
           <TrustChip verified={p.divorceVerified} demo={p.demo} size={11} />
         </div>
-        <div style={{ fontSize: 13, color: '#57534E', marginTop: 5, display: 'flex', flexWrap: 'wrap', gap: 7 }}>
+        <div style={{ fontSize: 14, color: '#57534E', marginTop: 5, display: 'flex', flexWrap: 'wrap', gap: 7 }}>
           {kids && <span>{kids}</span>}
           {/* Nothing collects smoking or drinking for real members, so show
               these only when there is an actual answer rather than a row of
@@ -565,9 +565,9 @@ function GridCard({ h, p, miles }: { h: H; p: Profile; miles?: number }) {
             </>
           )}
         </div>
-        <div style={{ fontSize: 13, color: '#6B645E', marginTop: 3 }}>{p.location}</div>
-        {p.education && <div style={{ fontSize: 12, color: '#6B645E', marginTop: 3 }}>{p.education}</div>}
-        <div style={{ fontSize: 12, color: '#57534E', marginTop: 8, borderTop: '1px solid #F5F1ED', paddingTop: 8 }}>{p.interests.slice(0, 3).join(' · ')}</div>
+        <div style={{ fontSize: 14, color: '#6B645E', marginTop: 3 }}>{p.location}</div>
+        {p.education && <div style={{ fontSize: 14, color: '#6B645E', marginTop: 3 }}>{p.education}</div>}
+        <div style={{ fontSize: 14, color: '#57534E', marginTop: 8, borderTop: '1px solid #F5F1ED', paddingTop: 8 }}>{p.interests.slice(0, 3).join(' · ')}</div>
       </div>
     </div>
   );
@@ -589,9 +589,9 @@ function AiSearchSheet({ h, onClose, onFilters }: { h: H; onClose: () => void; o
       <aside
         style={{
           position: 'fixed',
-          top: 0,
+          top: 'var(--app-top)',
           right: 0,
-          bottom: 0,
+          height: 'var(--app-h)',
           width: 'min(430px, 100vw)',
           background: '#FAF7F4',
           borderLeft: '1px solid #EDE6DF',
@@ -605,7 +605,7 @@ function AiSearchSheet({ h, onClose, onFilters }: { h: H; onClose: () => void; o
           <Ic name="auto_awesome" size={19} />
           <div style={{ flex: 1 }}>
             <div style={{ fontSize: 15, fontWeight: 700 }}>AI Search</div>
-            <div style={{ fontSize: 12, color: '#D6CCC2' }}>Describe who you want — I&apos;ll filter the results</div>
+            <div style={{ fontSize: 14, color: '#D6CCC2' }}>Describe who you want — I&apos;ll filter the results</div>
           </div>
           <button onClick={onClose} aria-label="Close AI Search" style={{ background: 'rgba(255,255,255,0.14)', border: 'none', borderRadius: '50%', width: 30, height: 30, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <Ic name="close" size={17} color="#fff" />
@@ -720,7 +720,7 @@ function DiscoverTab({ h }: { h: H }) {
           {results.length.toLocaleString()} {results.length === 1 ? 'member' : 'members'}
           {applied.originLabel && applied.radius > 0 && results.every((x) => x.miles !== undefined) ? ` within ${applied.radius} mi of ${applied.originLabel.split(',')[0]}` : ''}
         </h2>
-        {dirty && <span style={{ fontSize: 13, color: '#be123c', fontWeight: 600 }}>Filters changed — press Search to apply</span>}
+        {dirty && <span style={{ fontSize: 14, color: '#be123c', fontWeight: 600 }}>Filters changed — press Search to apply</span>}
       </div>
 
       {h.photosBlurred && h.pool.length > 0 && (
@@ -860,7 +860,7 @@ function IntroCard({ h, intro }: { h: H; intro: Intro }) {
             left: 8,
             background: 'rgba(33,29,26,0.82)',
             color: '#fff',
-            fontSize: 11,
+            fontSize: 14,
             fontWeight: 700,
             padding: '3px 8px',
             borderRadius: 999
@@ -877,11 +877,11 @@ function IntroCard({ h, intro }: { h: H; intro: Intro }) {
               a real member here is verified by definition — the chip says which. */}
           <TrustChip verified={p.divorceVerified} demo={p.demo} size={11} />
         </div>
-        <div style={{ fontSize: 12.5, color: '#57534E', margin: '4px 0 0', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+        <div style={{ fontSize: 14, color: '#57534E', margin: '4px 0 0', display: 'flex', flexWrap: 'wrap', gap: 6 }}>
           <span>{[kidsLabel(p), p.interests.slice(0, 2).join(', ')].filter(Boolean).join(' · ')}</span>
         </div>
-        <div style={{ fontSize: 12.5, color: '#6B645E', marginTop: 3 }}>{p.location}</div>
-        <div style={{ fontSize: 11.5, color: '#6B645E', marginTop: 6, lineHeight: 1.4, minHeight: 30 }}>{intro.reason}</div>
+        <div style={{ fontSize: 14, color: '#6B645E', marginTop: 3 }}>{p.location}</div>
+        <div style={{ fontSize: 14, color: '#6B645E', marginTop: 6, lineHeight: 1.4, minHeight: 30 }}>{intro.reason}</div>
         <button
           onClick={() => h.openDetail(p.id)}
           className="hvb-cream"
@@ -892,7 +892,7 @@ function IntroCard({ h, intro }: { h: H; intro: Intro }) {
             border: '1px solid #D6CCC2',
             borderRadius: 999,
             padding: '7px 0',
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: 600,
             color: matched ? '#be123c' : '#44403C',
             cursor: 'pointer'
@@ -963,7 +963,7 @@ function MatchmakerConversation({ h, scrollId = 'aiScroll' }: { h: H; scrollId?:
                   </div>
                 )}
                 <div style={{ maxWidth: me ? '82%' : '100%', flex: me ? '0 1 auto' : 1, minWidth: 0 }}>
-                  {!me && <div style={{ fontSize: 11.5, color: '#6B645E', fontWeight: 600, marginBottom: 4 }}>Your matchmaker</div>}
+                  {!me && <div style={{ fontSize: 14, color: '#6B645E', fontWeight: 600, marginBottom: 4 }}>Your matchmaker</div>}
                   <div
                     style={{
                       display: 'inline-block',
@@ -979,7 +979,7 @@ function MatchmakerConversation({ h, scrollId = 'aiScroll' }: { h: H; scrollId?:
                   </div>
 
                   {!me && m.filters && m.filters.length > 0 && (
-                    <div style={{ fontSize: 12.5, color: '#57534E', margin: '9px 0 0', lineHeight: 1.5 }}>
+                    <div style={{ fontSize: 14, color: '#57534E', margin: '9px 0 0', lineHeight: 1.5 }}>
                       {typeof m.total === 'number' && (
                         <strong style={{ fontWeight: 700 }}>
                           {m.total} {m.total === 1 ? 'member' : 'members'}
@@ -987,7 +987,7 @@ function MatchmakerConversation({ h, scrollId = 'aiScroll' }: { h: H; scrollId?:
                       )}{' '}
                       matched on{' '}
                       {m.filters.map((f, k) => (
-                        <span key={k} style={{ display: 'inline-block', background: '#F5F5F4', border: '1px solid #EDE6DF', borderRadius: 999, padding: '2px 9px', margin: '3px 4px 0 0', fontSize: 12 }}>
+                        <span key={k} style={{ display: 'inline-block', background: '#F5F5F4', border: '1px solid #EDE6DF', borderRadius: 999, padding: '2px 9px', margin: '3px 4px 0 0', fontSize: 14 }}>
                           {f}
                         </span>
                       ))}
@@ -996,12 +996,12 @@ function MatchmakerConversation({ h, scrollId = 'aiScroll' }: { h: H; scrollId?:
 
                   {!me && m.intros && m.intros.length > 0 && <IntroRow h={h} intros={m.intros} />}
                   {!me && m.intros && m.intros.length === 0 && (
-                    <div style={{ margin: '10px 0 0', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 12, padding: '11px 14px', fontSize: 13, color: '#92400E', lineHeight: 1.5 }}>
+                    <div style={{ margin: '10px 0 0', background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 12, padding: '11px 14px', fontSize: 14, color: '#92400E', lineHeight: 1.5 }}>
                       No one currently matches every filter. Try widening the age range or the city — tell me and I&apos;ll update it.
                     </div>
                   )}
 
-                  {m.at && <div style={{ fontSize: 11, color: '#6B645E', marginTop: 6, textAlign: me ? 'right' : 'left' }}>{m.at}</div>}
+                  {m.at && <div style={{ fontSize: 14, color: '#6B645E', marginTop: 6, textAlign: me ? 'right' : 'left' }}>{m.at}</div>}
                 </div>
               </div>
             </div>
@@ -1044,8 +1044,8 @@ function MatchmakerConversation({ h, scrollId = 'aiScroll' }: { h: H; scrollId?:
 
 function MatchmakerTab({ h }: { h: H }) {
   return (
-    <div style={{ maxWidth: 720, margin: '0 auto', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 190px)', minHeight: 520 }}>
-      <p style={{ fontSize: 11.5, color: '#6B645E', lineHeight: 1.5, margin: '0 0 8px', textAlign: 'center' }}>
+    <div style={{ maxWidth: 720, margin: '0 auto', display: 'flex', flexDirection: 'column', height: 'calc(var(--app-h) - 190px)', minHeight: 520 }}>
+      <p style={{ fontSize: 14, color: '#6B645E', lineHeight: 1.5, margin: '0 0 8px', textAlign: 'center' }}>
         Your matchmaker is AI-assisted. Preferences you state — who you want to meet, ages, city — are applied as filters by Haply, not left to the model.
       </p>
       <MatchmakerConversation h={h} />
@@ -1067,18 +1067,18 @@ function MatchesTab({ h }: { h: H }) {
         <h2 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: 0 }}>Your matches ({matchList.length})</h2>
       </div>
       <div style={{ padding: 24 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(270px,1fr))', gap: 20 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(270px,100%),1fr))', gap: 20 }}>
           {matchList.length === 0 && <p style={{ margin: 0, color: '#6B645E', fontSize: 14.5, lineHeight: 1.6 }}>No matches yet. You match when you and another verified member like each other.</p>}
           {matchList.map((mt) => (
-            <div key={mt.id} onClick={() => h.openChat(mt.id)} className="hv-matchcard" style={{ border: '1px solid #EDE6DF', borderRadius: 14, padding: 16, cursor: 'pointer', transition: 'all .2s' }}>
+            <div key={mt.id} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && h.openChat(mt.id)} onClick={() => h.openChat(mt.id)} className="hv-matchcard" style={{ border: '1px solid #EDE6DF', borderRadius: 14, padding: 16, cursor: 'pointer', transition: 'all .2s' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-                <img src={mt.image} alt={mt.name} style={{ width: 60, height: 60, borderRadius: '50%', objectFit: 'cover' }} />
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <img src={mt.image} alt={mt.name} style={{ width: 60, height: 60, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
                     {mt.name}{mt.age ? `, ${mt.age}` : ''} <TrustChip verified={mt.divorceVerified} demo={mt.demo} size={11} />
                   </h3>
-                  <p style={{ fontSize: 13, color: '#6B645E', margin: '2px 0 8px' }}>{mt.location}</p>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#FFF1F2', color: '#be123c', fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 999 }}>
+                  <p style={{ fontSize: 14, color: '#6B645E', margin: '2px 0 8px' }}>{mt.location}</p>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#FFF1F2', color: '#be123c', fontSize: 14, fontWeight: 600, padding: '3px 10px', borderRadius: 999 }}>
                     <Ic name="favorite" fill size={12} />
                     Mutual match
                   </span>
@@ -1112,15 +1112,15 @@ function MessagesTab({ h }: { h: H }) {
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
         {msgList.length === 0 && <p style={{ margin: 0, color: '#6B645E', fontSize: 14.5, lineHeight: 1.6 }}>No conversations yet. When you and someone else like each other, you can message here.</p>}
         {msgList.map((mg) => (
-          <div key={mg.id} onClick={() => h.openChat(mg.id)} className="hvb-cream" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 16px', border: '1px solid #EDE6DF', borderRadius: 14, cursor: 'pointer', transition: 'background .15s' }}>
-            <img src={mg.image} alt={mg.name} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover' }} />
+          <div key={mg.id} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && h.openChat(mg.id)} onClick={() => h.openChat(mg.id)} className="hvb-cream" style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '14px 16px', border: '1px solid #EDE6DF', borderRadius: 14, cursor: 'pointer', transition: 'background .15s' }}>
+            <img src={mg.image} alt={mg.name} style={{ width: 48, height: 48, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2px 6px' }}>
                 {mg.name} <TrustChip verified={mg.divorceVerified} demo={mg.demo} size={11} />
               </h3>
               <p style={{ fontSize: 14, color: '#57534E', margin: '2px 0 0', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', fontWeight: mg.unread ? 700 : 400 }}>{mg.last}</p>
             </div>
-            <div style={{ fontSize: 12, color: '#6B645E', whiteSpace: 'nowrap', textAlign: 'right' }}>{mg.time}{mg.unread > 0 && <span style={{ display: 'block', marginTop: 4, color: '#be123c', fontWeight: 700 }}>{mg.unread} new</span>}</div>
+            <div style={{ fontSize: 14, color: '#6B645E', whiteSpace: 'nowrap', textAlign: 'right' }}>{mg.time}{mg.unread > 0 && <span style={{ display: 'block', marginTop: 4, color: '#be123c', fontWeight: 700 }}>{mg.unread} new</span>}</div>
           </div>
         ))}
       </div>
@@ -1146,10 +1146,10 @@ function StageCard({ h }: { h: H }) {
           <Ic name={current?.icon ?? 'schedule'} fill size={22} color="#e11d48" />
           <div>
             <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>{current?.label ?? 'Where you are'}</h3>
-            <p style={{ color: '#6B645E', fontSize: 13, margin: '2px 0 0' }}>{current?.blurb ?? 'Tell us where you are and we’ll shape the app around it.'}</p>
+            <p style={{ color: '#6B645E', fontSize: 14, margin: '2px 0 0' }}>{current?.blurb ?? 'Tell us where you are and we’ll shape the app around it.'}</p>
           </div>
         </div>
-        <button onClick={() => setOpen((o) => !o)} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#44403C', cursor: 'pointer' }}>
+        <button onClick={() => setOpen((o) => !o)} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '8px 16px', fontSize: 14, fontWeight: 600, color: '#44403C', cursor: 'pointer' }}>
           {open ? 'Cancel' : 'Change'}
         </button>
       </div>
@@ -1169,12 +1169,12 @@ function StageCard({ h }: { h: H }) {
                 <Ic name={s.icon} fill size={19} style={{ marginTop: 1, flexShrink: 0 }} />
                 <span>
                   <strong>{s.label}</strong>
-                  <span style={{ display: 'block', fontSize: 12.5, color: '#6B645E', fontWeight: 400, marginTop: 2, lineHeight: 1.45 }}>{s.blurb}</span>
+                  <span style={{ display: 'block', fontSize: 14, color: '#6B645E', fontWeight: 400, marginTop: 2, lineHeight: 1.45 }}>{s.blurb}</span>
                 </span>
               </button>
             );
           })}
-          <p style={{ fontSize: 12.5, color: '#6B645E', margin: '4px 0 0', lineHeight: 1.5 }}>
+          <p style={{ fontSize: 14, color: '#6B645E', margin: '4px 0 0', lineHeight: 1.5 }}>
             Moving back to an earlier stage switches dating off and hides your profile from Discover. Nothing is deleted.
           </p>
         </div>
@@ -1191,7 +1191,7 @@ function CoParentingCard({ h }: { h: H }) {
   return (
     <div style={SUBCARD}>
       <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 4px' }}>Co-parenting</h3>
-      <p style={{ color: '#6B645E', fontSize: 13, margin: '0 0 16px', lineHeight: 1.5 }}>
+      <p style={{ color: '#6B645E', fontSize: 14, margin: '0 0 16px', lineHeight: 1.5 }}>
         The questions that actually decide whether two lives fit together. All optional — but answering means people who are looking for exactly your situation
         can find you.
       </p>
@@ -1246,7 +1246,7 @@ function Switch({ label, note, on, onClick, divided }: { label: string; note: st
     >
       <span>
         <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{label}</span>
-        <span style={{ display: 'block', fontSize: 13, color: '#57534E', marginTop: 2, lineHeight: 1.45 }}>{note}</span>
+        <span style={{ display: 'block', fontSize: 14, color: '#57534E', marginTop: 2, lineHeight: 1.45 }}>{note}</span>
       </span>
       <span aria-hidden="true" style={{ flexShrink: 0, width: 50, height: 30, borderRadius: 999, background: on ? '#15803D' : '#A8A29E', position: 'relative', transition: 'background .18s ease' }}>
         <span style={{ position: 'absolute', top: 3, left: on ? 23 : 3, width: 24, height: 24, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,.25)', transition: 'left .18s ease' }} />
@@ -1284,12 +1284,12 @@ function ProfileTab({ h }: { h: H }) {
             <h3 style={{ fontSize: 24, fontWeight: 700, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
               {h.userName}{' '}
               {h.verification.divorceVerified ? (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 999 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', fontSize: 14, fontWeight: 700, padding: '3px 10px', borderRadius: 999 }}>
                   <Ic name="verified" fill size={13} />
                   {h.verification.divorceStatus === 'legally_separated' ? 'Verified separated' : 'Verified divorced'}
                 </span>
               ) : (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F5F5F4', border: '1px solid #E7E5E4', color: '#6B645E', fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 999 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F5F5F4', border: '1px solid #E7E5E4', color: '#6B645E', fontSize: 14, fontWeight: 700, padding: '3px 10px', borderRadius: 999 }}>
                   Not verified
                 </span>
               )}
@@ -1299,7 +1299,7 @@ function ProfileTab({ h }: { h: H }) {
               {metroBySlug(h.journey.metro) ? ` · ${metroBySlug(h.journey.metro)!.short} group` : ''}
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button onClick={h.openEditProfile} className="hvb-cream" style={{ whiteSpace: 'nowrap', background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#211D1A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
+              <button onClick={h.openEditProfile} className="hvb-cream" style={{ whiteSpace: 'nowrap', background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '8px 16px', fontSize: 14, fontWeight: 600, color: '#211D1A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
                 <Ic name="settings" size={15} />
                 Edit profile
               </button>
@@ -1326,15 +1326,15 @@ function ProfileTab({ h }: { h: H }) {
           <p style={{ color: '#44403C', margin: 0, fontSize: 15, lineHeight: 1.65, maxWidth: 640 }}>
             {h.userProfile.intro || 'Nothing here yet. Tap Edit profile to write a few lines, or let the matchmaker help.'}
           </p>
-          <p style={{ color: '#6B645E', margin: '8px 0 0', fontSize: 13 }}>Edit this yourself, or chat with the matchmaker to update it.</p>
+          <p style={{ color: '#6B645E', margin: '8px 0 0', fontSize: 14 }}>Edit this yourself, or chat with the matchmaker to update it.</p>
         </div>
         {(h.userProfile.age || h.userProfile.city || h.userProfile.kids) && (
           <div>
             <h4 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 8px' }}>My details</h4>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              {h.userProfile.age && <span style={{ background: '#F0E9E2', color: '#44403C', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>Age {h.userProfile.age}</span>}
-              {h.userProfile.city && <span style={{ background: '#F0E9E2', color: '#44403C', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>{h.userProfile.city}</span>}
-              {h.userProfile.kids && <span style={{ background: '#F0E9E2', color: '#44403C', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>{h.userProfile.kids === 'No kids' ? 'No kids' : `Kids: ${h.userProfile.kids}`}</span>}
+              {h.userProfile.age && <span style={{ background: '#F0E9E2', color: '#44403C', fontSize: 14, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>Age {h.userProfile.age}</span>}
+              {h.userProfile.city && <span style={{ background: '#F0E9E2', color: '#44403C', fontSize: 14, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>{h.userProfile.city}</span>}
+              {h.userProfile.kids && <span style={{ background: '#F0E9E2', color: '#44403C', fontSize: 14, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>{h.userProfile.kids === 'No kids' ? 'No kids' : `Kids: ${h.userProfile.kids}`}</span>}
             </div>
           </div>
         )}
@@ -1342,7 +1342,7 @@ function ProfileTab({ h }: { h: H }) {
           <h4 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 8px' }}>My interests</h4>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {(h.userProfile.interests.length ? h.userProfile.interests : ['Tell the matchmaker what you enjoy']).map((i) => (
-              <span key={i} style={{ background: '#F0E9E2', color: '#44403C', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>
+              <span key={i} style={{ background: '#F0E9E2', color: '#44403C', fontSize: 14, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>
                 {i}
               </span>
             ))}
@@ -1353,13 +1353,13 @@ function ProfileTab({ h }: { h: H }) {
             <h4 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 8px' }}>Looking for</h4>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {h.userProfile.seeking && (
-                <span style={{ background: '#be123c', color: '#fff', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>
+                <span style={{ background: '#be123c', color: '#fff', fontSize: 14, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>
                   {h.userProfile.seeking === 'anyone' ? 'Anyone' : h.userProfile.seeking === 'women' ? 'Women' : 'Men'}
                 </span>
               )}
-              {h.userProfile.prefLocal && <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>Someone local</span>}
-              {h.userProfile.prefSameAge && <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>Around the same age</span>}
-              {h.userProfile.prefKidsOk && <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 13, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>With or without kids</span>}
+              {h.userProfile.prefLocal && <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 14, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>Someone local</span>}
+              {h.userProfile.prefSameAge && <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 14, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>Around the same age</span>}
+              {h.userProfile.prefKidsOk && <span style={{ background: '#FFF1F2', color: '#be123c', fontSize: 14, fontWeight: 600, padding: '6px 14px', borderRadius: 999 }}>With or without kids</span>}
             </div>
           </div>
         )}
