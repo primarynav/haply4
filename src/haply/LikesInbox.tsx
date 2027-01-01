@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { fetchLikesInbox, fetchWhoLikedMe, type Admirer } from './backend';
 import type { H } from './HaplyApp';
 import { Ic, serif } from './ui';
+import { isNative } from './native';
 import { initialsAvatar } from './data';
 
 /**
@@ -44,9 +45,11 @@ export function LikesInbox({ h }: { h: H }) {
           </h2>
         </div>
         <p style={{ color: '#57534E', fontSize: 14.5, lineHeight: 1.6, margin: '0 0 16px' }}>
-          {count === 1 ? 'They have' : "They've"} already said yes. Haply Plus shows you who, so you can decide rather than wait to be found.
+          {count === 1 ? 'They have' : "They've"} already said yes.{' '}
+          {isNative ? 'Like them back in Discover and you match.' : 'Haply Plus shows you who, so you can decide rather than wait to be found.'}
         </p>
-        <Upgrade h={h} />
+        {/* The stores don't allow an outside payment button in an app. */}
+        {!isNative && <Upgrade h={h} />}
       </div>
     );
   }

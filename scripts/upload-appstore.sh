@@ -25,7 +25,7 @@ PLIST="$ROOT/ios/ExportOptions-appstore.plist"
 mkdir -p "$ROOT/ios/dist"
 
 echo "==> Building web + Capacitor sync"
-(cd "$ROOT" && npm run build && npx cap sync ios)
+(cd "$ROOT" && HAPLY_APP=1 npm run build && npx cap sync ios)
 
 echo "==> Archiving (Release)"
 xcodebuild -project "$ROOT/ios/App/App.xcodeproj" \

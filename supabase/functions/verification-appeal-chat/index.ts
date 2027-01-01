@@ -6,7 +6,9 @@ const MODEL = 'claude-sonnet-5';
 const ALLOWED_ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? 'https://happilyeverafteragain.com')
   .split(',')
   .map((o) => o.trim())
-  .filter(Boolean);
+  .filter(Boolean)
+  // The iPhone and Android apps' own addresses.
+  .concat('capacitor://localhost', 'https://localhost');
 
 const corsFor = (req: Request): Record<string, string> => {
   const origin = req.headers.get('Origin') ?? '';

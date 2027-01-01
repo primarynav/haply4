@@ -1,0 +1,83 @@
+name: Build the apps
+
+# Compiles both apps, opens each on a simulated phone and keeps a picture of the
+# first screen. Nothing here signs or submits anything to a store.
+on:
+  pull_request:
+    paths: ['android/**', 'ios/**', 'src/**', 'capacitor.config.ts', 'package-lock.json', 'vite.config.ts', '.github/workflows/apps.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build:app
+      - run: ./gradlew --no-daemon assembleDebug bundleRelease
+        working-directory: android
+      - name: Allow the emulator to use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Open it on a simulated phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb logcat -c
+            adb shell am start -W -n com.happilyeverafteragain.app/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > android-first-screen.png
+            adb logcat -d | grep -iE "FATAL|Capacitor|chromium" | tail -40
+            adb shell pidof com.happilyeverafteragain.app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android
+          path: |
+            android-first-screen.png
+            android/app/build/outputs/apk/debug/app-debug.apk
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:app
+      - name: Build for a simulated iPhone
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath dd \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d dd/Build/Products/Debug-iphonesimulator/App.app
+      - name: Open it on a simulated iPhone
+        run: |
+          ID=$(xcrun simctl list devices available | grep -m1 -E 'iPhone [0-9]+' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$ID" com.happilyeverafteragain.app
+          sleep 25
+          xcrun simctl io "$ID" screenshot ios-first-screen.png
+          xcrun simctl spawn "$ID" launchctl list | grep happilyeverafteragain
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios
+          path: ios-first-screen.png
