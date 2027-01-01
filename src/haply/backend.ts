@@ -965,7 +965,12 @@ export async function submitDivorceVerification(uid: string, fields: DivorceVeri
     const { data, error } = await supabase.functions.invoke('verify-divorce', {
       body: { ...fields, documentPath: path, consentVersion: VERIFICATION_CONSENT_VERSION }
     });
-    if (error) return { error: error.message };
+    if (error) {
+      // supabase-js reports every non-2xx with the same sentence; the reason is
+      // in the response body.
+      const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+      return { error: typeof body?.error === 'string' ? body.error : error.message };
+    }
     if (data?.error) return { error: data.error };
     if (!data?.result) return { error: 'no_result' };
     return { status: data.result.status, message: data.result.memberMessage || data.result.reasoning || '' };

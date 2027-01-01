@@ -225,8 +225,8 @@ export function DivorceVerification({ h }: { h: H }) {
       );
       if (res.error) {
         const message =
-          res.error === 'not_configured'
-            ? 'Verification is temporarily unavailable — please try again later.'
+          res.error === 'not_configured' || res.error === 'upstream' || res.error === 'db_error'
+            ? "Our document check isn't working right now. Nothing is wrong with your document, and no decision was made. Please try again later."
             : res.error === 'consent_outdated'
               ? 'Our verification terms have been updated — please reload the page and read them before submitting.'
               : res.error === 'rate_limited'

@@ -45,6 +45,18 @@ Deno.serve(async (req: Request) => {
   }
   if (authorised !== true) return new Response(JSON.stringify({ error: 'unauthorized' }), { status: 401 });
 
+  // Uploads no submission points at: a check that failed, or a tab closed
+  // midway. Nothing else would ever delete these.
+  const { data: strays, error: strayErr } = await admin.rpc('stray_verification_docs', { p_limit: BATCH });
+  if (strayErr) console.error('purge-verification-docs stray lookup failed:', strayErr.message);
+  const strayPaths = ((strays ?? []) as { path: string }[]).map((s) => s.path);
+  let strayCount = 0;
+  if (strayPaths.length) {
+    const { error: strayRemoveErr } = await admin.storage.from('verification-docs').remove(strayPaths);
+    if (strayRemoveErr) console.error('purge-verification-docs stray remove failed:', strayRemoveErr.message);
+    else strayCount = strayPaths.length;
+  }
+
   const cutoff = new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000).toISOString();
 
   const { data: rows, error } = await admin
@@ -58,7 +70,7 @@ Deno.serve(async (req: Request) => {
     console.error('purge-verification-docs query failed:', error.message);
     return new Response(JSON.stringify({ error: 'db_error', detail: error.message }), { status: 500 });
   }
-  if (!rows?.length) return new Response(JSON.stringify({ purged: 0 }), { status: 200 });
+  if (!rows?.length) return new Response(JSON.stringify({ purged: 0, strays: strayCount }), { status: 200 });
 
   const paths = rows.map((r) => r.document_path as string);
   const { error: removeErr } = await admin.storage.from('verification-docs').remove(paths);
@@ -83,5 +95,5 @@ Deno.serve(async (req: Request) => {
   }
 
   console.log(`purge-verification-docs removed ${paths.length} document(s) older than ${RETENTION_DAYS} days`);
-  return new Response(JSON.stringify({ purged: paths.length }), { status: 200 });
+  return new Response(JSON.stringify({ purged: paths.length, strays: strayCount }), { status: 200 });
 });

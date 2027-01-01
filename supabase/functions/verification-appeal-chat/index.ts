@@ -143,7 +143,9 @@ Already escalated: ${alreadyEscalated ? 'yes' : 'no'}`;
 
   const base = {
     model: MODEL,
-    max_tokens: 800,
+    // This model thinks before answering and that counts here; too low a cap
+    // cuts the answer off mid-JSON.
+    max_tokens: 8000,
     system: `${SYSTEM}\n\nContext for this conversation:\n${contextText}`,
     messages: history.map((m) => ({ role: m.role === 'me' ? ('user' as const) : ('assistant' as const), content: m.text }))
   };

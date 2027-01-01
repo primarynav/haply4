@@ -178,6 +178,13 @@ Deno.serve(async (req: Request) => {
 
   const admin = createClient(supabaseUrl, serviceKey);
 
+  // A submission that ends without a decision leaves no row, and the 90-day
+  // purge works from rows, so the decree would be kept for good. Remove it now.
+  const discard = async () => {
+    const { error } = await admin.storage.from('verification-docs').remove([safePath]);
+    if (error) console.error('verify-divorce could not discard an undecided document:', error.message);
+  };
+
   // Cap attempts per account per day. Bounds Anthropic spend on a public
   // endpoint, and denies the volume a path-guessing attack would need.
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
@@ -186,7 +193,10 @@ Deno.serve(async (req: Request) => {
     .select('id', { count: 'exact', head: true })
     .eq('profile_id', profileId)
     .gte('created_at', since);
-  if ((recentCount ?? 0) >= 10) return json({ error: 'rate_limited' }, 429);
+  if ((recentCount ?? 0) >= 10) {
+    await discard();
+    return json({ error: 'rate_limited' }, 429);
+  }
 
   // The verification-docs bucket has no SELECT policy for regular members (by
   // design — a member can upload but not read back arbitrary files); only the
@@ -195,7 +205,10 @@ Deno.serve(async (req: Request) => {
   if (fileErr || !fileData) return json({ error: 'document_not_found' }, 400);
 
   const bytes = new Uint8Array(await fileData.arrayBuffer());
-  if (bytes.length > 20_000_000) return json({ error: 'document_too_large' }, 400);
+  if (bytes.length > 20_000_000) {
+    await discard();
+    return json({ error: 'document_too_large' }, 400);
+  }
   const base64 = encodeBase64(bytes);
 
   const ext = safePath.split('.').pop()?.toLowerCase() ?? '';
@@ -218,7 +231,9 @@ The attached document is the member's uploaded evidence. Inspect it and decide.`
 
   const base = {
     model: MODEL,
-    max_tokens: 1500,
+    // This model thinks before answering and that counts here; too low a cap
+    // cuts the answer off mid-JSON.
+    max_tokens: 8000,
     system: SYSTEM,
     // deno-lint-ignore no-explicit-any
     messages: [{ role: 'user' as const, content: [documentBlock, { type: 'text' as const, text: submittedText }] as any }]
@@ -266,7 +281,11 @@ The attached document is the member's uploaded evidence. Inspect it and decide.`
     }
   }
 
-  if (!verdict) return json({ error: 'upstream', detail: lastError }, 200);
+  if (!verdict) {
+    await discard();
+    // The detail is in the logs; members don't need our provider's error text.
+    return json({ error: 'upstream' }, 200);
+  }
 
   // The schema constrains the model's output, but it's still model output —
   // narrow defensively rather than trusting the shape blindly.
@@ -328,7 +347,8 @@ The attached document is the member's uploaded evidence. Inspect it and decide.`
   });
   if (insertErr) {
     console.error('verify-divorce insert failed:', insertErr.message);
-    return json({ error: 'db_error', detail: insertErr.message }, 200);
+    await discard();
+    return json({ error: 'db_error' }, 200);
   }
 
   if (status === 'approved') {
