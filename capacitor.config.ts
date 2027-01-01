@@ -2,11 +2,13 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.happilyeverafteragain.app',
-  appName: 'Happily Ever After Again',
+  appName: 'Haply',
   webDir: 'build',
   server: {
-    iosScheme: 'https',
     androidScheme: 'https',
+  },
+  plugins: {
+    SplashScreen: { launchAutoHide: false, backgroundColor: '#BE185D' },
   },
   ios: {
     contentInset: 'automatic',

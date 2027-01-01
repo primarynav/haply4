@@ -10,7 +10,11 @@ import { createClient } from 'npm:@supabase/supabase-js';
  *
  * Only ever acts on the user the JWT belongs to; there is no id parameter.
  */
-const ALLOWED_ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? 'https://happilyeverafteragain.com').split(',').map((s) => s.trim());
+const ALLOWED_ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? 'https://happilyeverafteragain.com')
+  .split(',')
+  .map((s) => s.trim())
+  // The iPhone and Android apps' own addresses.
+  .concat('capacitor://localhost', 'https://localhost');
 const BUCKETS = ['verification-docs', 'selfies', 'photos'];
 
 Deno.serve(async (req: Request) => {

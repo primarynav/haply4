@@ -1,6 +1,8 @@
 import { EditProfile, EmailOff, NewPassword, ReportDialog, TermsGate } from './MemberTools';
 import { useEffect, useRef, useState } from 'react';
 import './styles.css';
+import { appReferral, isNative, shareLink } from './native';
+import { Welcome } from './Welcome';
 import { CHAT_REPLIES, DEMO_PROFILES, DEMO_PROFILES_ENABLED, INVITE_LINK, LIKES_BACK, POSTS, PROFILES, violatesLanguagePolicy, type Post, type Profile } from './data';
 import { absorbMessage, buildIntros, countMatches, describeFilters, emptyProfile, matchmakerReply, profileReady, type Intro, type UserProfile } from './matchmaker';
 import {
@@ -418,7 +420,7 @@ export default function HaplyApp() {
   // Read a partner's ?ref= code before anything can navigate it away — it has to
   // survive the whole journey to signup, including the OAuth round trip.
   useEffect(() => {
-    captureReferral();
+    captureReferral(appReferral());
     // /switch has to be a real, linkable URL — it's the target of outreach and
     // search listings, so it can't live behind an in-app click only.
     if (/^\/switch\/?$/i.test(window.location.pathname)) setPage('switch');
@@ -460,7 +462,7 @@ export default function HaplyApp() {
   const datingOpen = (stage: DivorceStage | null, metro: string | null) =>
     datingAvailableForStage(stage) && metro !== METRO_OUTSIDE;
 
-  const [providers, setProviders] = useState({ google: true, facebook: false, apple: false });
+  const [providers, setProviders] = useState({ google: !isNative, facebook: false, apple: false });
   useEffect(() => {
     void fetchProviders().then(setProviders);
   }, []);
@@ -1048,7 +1050,8 @@ export default function HaplyApp() {
     }
   };
 
-  const invite = () => {
+  const invite = async () => {
+    if (await shareLink('A community for people who are divorced or separated.', INVITE_LINK)) return;
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(INVITE_LINK).catch(() => {});
     showToast('Invite link copied — share it with someone starting over 💛');
   };
@@ -1521,7 +1524,7 @@ export default function HaplyApp() {
 
   return (
     <>
-      {page === 'home' && <Landing h={h} />}
+      {page === 'home' && (isNative ? <Welcome h={h} /> : <Landing h={h} />)}
       {page === 'switch' && <SwitchPage h={h} />}
       {page === 'get-started' && <GetStarted h={h} />}
       {page === 'community' && <CommunityPublic h={h} />}

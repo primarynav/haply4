@@ -1,3 +1,4 @@
+import { isNative, SITE_URL } from './native';
 import { SUPABASE_AUTH_SETTINGS_URL, supabase } from './supabaseClient';
 import { initialsAvatar, profileFromMember, type MemberRow, type Post, type Profile } from './data';
 import { metroBySlug } from './launchMarkets';
@@ -84,7 +85,7 @@ export function onAuth(cb: (u: DbUser | null) => void, onRecovery?: () => void):
 }
 
 export async function signUpEmail(name: string, email: string, password: string, signup: SignupAnswers): Promise<{ user?: DbUser; needsConfirm?: boolean; error?: string }> {
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name, signup }, emailRedirectTo: window.location.origin } });
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name, signup }, emailRedirectTo: SITE_URL } });
   if (error) return { error: error.message };
   if (!data.session) return { needsConfirm: true };
   return { user: toDbUser(data.user)! };
@@ -102,7 +103,7 @@ export async function signInProvider(provider: 'google' | 'facebook' | 'apple'):
 }
 
 export async function sendPasswordReset(email: string): Promise<string | null> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
   return error ? error.message : null;
 }
 export async function updatePassword(password: string): Promise<string | null> {
@@ -115,6 +116,8 @@ export async function updatePassword(password: string): Promise<string | null> {
  * sends the member to a raw error page, so only offer what the server reports.
  */
 export async function fetchProviders(): Promise<{ google: boolean; facebook: boolean; apple: boolean }> {
+  // Google refuses to sign people in from inside an app's web view.
+  if (isNative) return { google: false, facebook: false, apple: false };
   try {
     const res = await fetch(SUPABASE_AUTH_SETTINGS_URL);
     const ext = ((await res.json()) as { external?: Record<string, boolean> }).external ?? {};

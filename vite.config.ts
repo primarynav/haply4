@@ -72,13 +72,15 @@ function staticSite(outDir: string): Plugin {
 function contentSecurityPolicy(): Plugin {
   const api = new URL(process.env.VITE_SUPABASE_URL || 'https://ignlircqmifvmxnmwjks.supabase.co');
   const paypal = 'https://www.paypal.com https://www.paypalobjects.com';
+  // The apps serve these same files from their own local address.
+  const app = process.env.HAPLY_APP ? ' capacitor://localhost https://localhost' : '';
   const policy = [
-    "default-src 'self'",
-    `script-src 'self' ${paypal}`,
+    `default-src 'self'${app}`,
+    `script-src 'self'${app} ${paypal}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    `img-src 'self' data: blob: ${api.origin} https://www.paypalobjects.com`,
-    `connect-src 'self' ${api.origin} ${api.protocol === 'https:' ? 'wss' : 'ws'}://${api.host} ${paypal}`,
+    `img-src 'self'${app} data: blob: ${api.origin} https://www.paypalobjects.com`,
+    `connect-src 'self'${app} ${api.origin} ${api.protocol === 'https:' ? 'wss' : 'ws'}://${api.host} ${paypal}`,
     `frame-src ${paypal}`,
     "object-src 'none'",
     "base-uri 'self'",
