@@ -28,7 +28,7 @@ import { AGE_FLOOR, AGE_CEIL, RADIUS_STEPS, activeFilterCount, applyFilters, emp
 
 export function Dashboard({ h }: { h: H }) {
   const tabs: { tab: DashTab; icon: string; label: string; onClick: () => void }[] = [
-    { tab: 'community', icon: 'diversity_1', label: 'Community', onClick: () => h.setDashTab('community') },
+    ...(h.communityOn ? ([{ tab: 'community', icon: 'diversity_1', label: 'Community', onClick: () => h.setDashTab('community') }] as const) : []),
     ...(h.datingAvailable
       ? ([
           { tab: 'discover', icon: 'explore', label: 'Discover', onClick: h.tabDiscover },
@@ -40,6 +40,10 @@ export function Dashboard({ h }: { h: H }) {
     // Only for accounts the database recognises as reviewers.
     ...(h.isAdmin ? ([{ tab: 'review', icon: 'gavel', label: 'Review', onClick: () => h.setDashTab('review') }] as const) : [])
   ];
+  // A view that is switched off or not available yet can still be the current
+  // one: signing in lands on Community, for instance. Show somewhere they can be.
+  const home: DashTab = h.communityOn ? 'community' : h.datingAvailable && h.datingOn ? 'discover' : 'profile';
+  const tab: DashTab = h.dashTab === 'profile' || tabs.some((t) => t.tab === h.dashTab) ? h.dashTab : home;
   return (
     <div style={{ minHeight: '100vh', background: '#FAF7F4' }}>
       <header style={{ background: '#FAF7F4', borderBottom: '1px solid #EDE6DF', position: 'sticky', top: 0, zIndex: 50 }}>
@@ -48,7 +52,7 @@ export function Dashboard({ h }: { h: H }) {
             <Logo size={28} color="#e11d48" />
             <h1 style={{ fontFamily: serif, fontSize: 20, fontWeight: 700, margin: 0 }}>Haply</h1>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 4vw, 18px)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#44403C', fontSize: 15 }} data-rs-hide="1">
               Hi, {h.userName}{' '}
               {/* Only when this account actually passed verification — the header
@@ -60,9 +64,9 @@ export function Dashboard({ h }: { h: H }) {
                 </span>
               )}
             </span>
-            <button onClick={h.invite} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#44403C', fontSize: 14, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
+            <button onClick={h.invite} aria-label="Invite" className="hvc-rose" style={{ background: 'none', border: 'none', color: '#44403C', fontSize: 14, cursor: 'pointer', padding: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
               <Ic name="person_add" size={17} />
-              Invite
+              <span data-xs-hide="1">Invite</span>
             </button>
             <button onClick={() => h.setDashTab('profile')} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#44403C', fontSize: 14, cursor: 'pointer', padding: 0 }}>
               Profile
@@ -83,29 +87,28 @@ export function Dashboard({ h }: { h: H }) {
           className="dash-nav"
           role="tablist"
           aria-label="Main"
-          style={{ background: '#F0E9E2', borderRadius: 999, padding: 5, gap: 4, marginBottom: 24, width: '100%', gridTemplateColumns: `repeat(${tabs.length}, 1fr)` }}
+          style={{ background: '#F0E9E2', borderRadius: 999, padding: 5, gap: 4, marginBottom: 24, width: '100%', gridTemplateColumns: `repeat(${tabs.length}, minmax(0, 1fr))` }}
         >
           {tabs.map((t) => (
-            <TabBtn key={t.tab} h={h} tab={t.tab} icon={t.icon} label={t.label} onClick={t.onClick} />
+            <TabBtn key={t.tab} on={tab === t.tab} icon={t.icon} label={t.label} onClick={t.onClick} />
           ))}
         </nav>
 
         {/* Dating views stay unreachable unless the stage allows them, so
             changing stage while sitting on Discover can't leave it rendered. */}
-        {h.dashTab === 'community' && <CommunityTab h={h} />}
-        {h.dashTab === 'discover' && (h.datingAvailable ? <DiscoverTab h={h} /> : <CommunityTab h={h} />)}
-        {h.dashTab === 'ai-match' && (h.datingAvailable ? <MatchmakerTab h={h} /> : <CommunityTab h={h} />)}
-        {h.dashTab === 'matches' && (h.datingAvailable ? <MatchesTab h={h} /> : <CommunityTab h={h} />)}
-        {h.dashTab === 'messages' && (h.datingAvailable ? <MessagesTab h={h} /> : <CommunityTab h={h} />)}
-        {h.dashTab === 'review' && (h.isAdmin ? <AdminReview /> : <CommunityTab h={h} />)}
-        {h.dashTab === 'profile' && <ProfileTab h={h} />}
+        {tab === 'community' && <CommunityTab h={h} />}
+        {tab === 'discover' && <DiscoverTab h={h} />}
+        {tab === 'ai-match' && <MatchmakerTab h={h} />}
+        {tab === 'matches' && <MatchesTab h={h} />}
+        {tab === 'messages' && <MessagesTab h={h} />}
+        {tab === 'review' && <AdminReview />}
+        {tab === 'profile' && <ProfileTab h={h} />}
       </div>
     </div>
   );
 }
 
-function TabBtn({ h, tab, icon, label, onClick }: { h: H; tab: DashTab; icon: string; label: string; onClick: () => void }) {
-  const on = h.dashTab === tab;
+function TabBtn({ on, icon, label, onClick }: { on: boolean; icon: string; label: string; onClick: () => void }) {
   return (
     <button
       onClick={onClick}
@@ -187,7 +190,7 @@ function CommunityTab({ h }: { h: H }) {
         {!h.datingOn && (
           <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 16, padding: 20 }}>
             <h3 style={{ fontSize: 15, fontWeight: 700, margin: '0 0 6px' }}>Ready to date?</h3>
-            <p style={{ fontSize: 13, color: '#57534E', margin: '0 0 14px', lineHeight: 1.5 }}>You're in community-only mode. Flip dating on whenever it feels right.</p>
+            <p style={{ fontSize: 13, color: '#57534E', margin: '0 0 14px', lineHeight: 1.5 }}>Dating is off. Turn it on whenever it feels right.</p>
             <button onClick={h.turnDatingOn} className="hvb-rose100" style={{ width: '100%', background: '#FFF1F2', color: '#be123c', border: '1px solid #FECDD3', borderRadius: 999, padding: 9, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
               Turn on dating
             </button>
@@ -763,9 +766,11 @@ function DiscoverTab({ h }: { h: H }) {
             joins makes this page worth opening.
           </p>
           <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 18, flexWrap: 'wrap' }}>
-            <button onClick={() => h.setDashTab('community')} className="hvb-rosedeep" style={{ background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
-              Go to the community
-            </button>
+            {h.communityOn && (
+              <button onClick={() => h.setDashTab('community')} className="hvb-rosedeep" style={{ background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 20px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+                Go to the community
+              </button>
+            )}
             <button onClick={h.invite} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '10px 20px', fontSize: 14, fontWeight: 600, color: '#44403C', cursor: 'pointer' }}>
               Invite someone
             </button>
@@ -1222,6 +1227,43 @@ function CoParentingCard({ h }: { h: H }) {
   );
 }
 
+function Switch({ label, note, on, onClick, divided }: { label: string; note: string; on: boolean; onClick: () => void; divided?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      onClick={onClick}
+      style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, background: 'none', border: 'none', borderTop: divided ? '1px solid #EDE6DF' : 'none', padding: '14px 0', cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit', color: '#211D1A' }}
+    >
+      <span>
+        <span style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{label}</span>
+        <span style={{ display: 'block', fontSize: 13, color: '#57534E', marginTop: 2, lineHeight: 1.45 }}>{note}</span>
+      </span>
+      <span aria-hidden="true" style={{ flexShrink: 0, width: 50, height: 30, borderRadius: 999, background: on ? '#15803D' : '#A8A29E', position: 'relative', transition: 'background .18s ease' }}>
+        <span style={{ position: 'absolute', top: 3, left: on ? 23 : 3, width: 24, height: 24, borderRadius: '50%', background: '#fff', boxShadow: '0 1px 3px rgba(0,0,0,.25)', transition: 'left .18s ease' }} />
+      </span>
+    </button>
+  );
+}
+
+function VisibilitySwitches({ h }: { h: H }) {
+  return (
+    <div style={{ border: '1px solid #EDE6DF', borderRadius: 16, padding: '4px 20px' }}>
+      {/* Only offered once the stage says dating is on the table. */}
+      {h.datingAvailable && <Switch label="Dating" on={h.datingOn} onClick={h.toggleDating} note={h.datingOn ? 'Members can find you in Discover.' : "You're hidden from Discover."} />}
+      <Switch
+        label="Community"
+        divided={h.datingAvailable}
+        on={h.communityOn}
+        onClick={h.toggleCommunity}
+        note={h.communityOn ? 'The Community tab is on, and members can open your profile from your posts.' : "The Community tab is hidden, and members can't open your community profile. Posts you've already made stay up."}
+      />
+    </div>
+  );
+}
+
 function ProfileTab({ h }: { h: H }) {
   return (
     <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 18 }}>
@@ -1229,10 +1271,10 @@ function ProfileTab({ h }: { h: H }) {
         <h2 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: 0 }}>Your profile</h2>
       </div>
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 24 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(14px, 4vw, 24px)' }}>
           <img src={h.myPhoto?.url ?? generatedAvatarDataUri(h.user?.id || h.userName, h.userInitial)} alt="" style={{ width: 92, height: 92, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
-          <div>
-            <h3 style={{ fontSize: 24, fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: 8 }}>
+          <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+            <h3 style={{ fontSize: 24, fontWeight: 700, margin: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
               {h.userName}{' '}
               {h.verification.divorceVerified ? (
                 <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#F0FDF4', border: '1px solid #BBF7D0', color: '#166534', fontSize: 12, fontWeight: 700, padding: '3px 10px', borderRadius: 999 }}>
@@ -1250,20 +1292,14 @@ function ProfileTab({ h }: { h: H }) {
               {metroBySlug(h.journey.metro) ? ` · ${metroBySlug(h.journey.metro)!.short} group` : ''}
             </p>
             <div style={{ display: 'flex', gap: 10 }}>
-              <button onClick={h.openEditProfile} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#211D1A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
+              <button onClick={h.openEditProfile} className="hvb-cream" style={{ whiteSpace: 'nowrap', background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, color: '#211D1A', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7 }}>
                 <Ic name="settings" size={15} />
                 Edit profile
               </button>
-              {/* Only offered once the stage says dating is on the table. */}
-              {h.datingAvailable && (
-                <button onClick={h.toggleDating} style={{ border: 'none', borderRadius: 999, padding: '8px 16px', fontSize: 13, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 7, background: h.datingOn ? '#F0FDF4' : '#F0E9E2', color: h.datingOn ? '#166534' : '#44403C' }}>
-                  <Ic name={h.datingOn ? 'toggle_on' : 'toggle_off'} size={16} />
-                  {h.datingOn ? 'Dating: on' : 'Community-only'}
-                </button>
-              )}
             </div>
           </div>
         </div>
+        <VisibilitySwitches h={h} />
         <StageCard h={h} />
         {/* Dating vanishing with no explanation reads as a bug. Stage already
             has its own card explaining itself; location does not, so say it. */}

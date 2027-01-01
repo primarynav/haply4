@@ -15,6 +15,7 @@ import {
   recallSignup,
   rememberSignup,
   reportMember,
+  saveCommunityOn,
   sendPasswordReset,
   touchActive,
   uploadMyPhoto,
@@ -124,6 +125,8 @@ export interface H {
   userEmail: string;
   userInitial: string;
   datingOn: boolean;
+  /** Separate from dating: either, both or neither can be on. */
+  communityOn: boolean;
 
   goHome: () => void;
   goGetStarted: () => void;
@@ -249,6 +252,7 @@ export interface H {
   tabAI: () => void;
   turnDatingOn: () => void;
   toggleDating: () => void;
+  toggleCommunity: () => void;
 
   /**
    * Every member this account may see in Discover, loaded from the database.
@@ -341,6 +345,7 @@ export default function HaplyApp() {
   const [dashTab, setDashTab] = useState<DashTab>('community');
   const [user, setUser] = useState<User | null>(null);
   const [datingOn, setDatingOn] = useState(true);
+  const [communityOn, setCommunityOn] = useState(true);
 
   const [authOpen, setAuthOpen] = useState(false);
   const [authType, setAuthType] = useState<AuthType>('login');
@@ -866,6 +871,7 @@ export default function HaplyApp() {
     setAuthPassword('');
     setUserProfile(profile);
     setDatingOn(wantsDating);
+    setCommunityOn(existing?.communityOn ?? true);
     setVerification(existing?.verification ?? { divorceVerified: false, divorceStatus: null, divorceVerifiedAt: null });
     setJourney({ metro, stage, coParenting: existing?.journey.coParenting ?? {} });
     setDashTab(!existing && wantsDating && answers.intent === 'dating' ? 'discover' : 'community');
@@ -885,6 +891,7 @@ export default function HaplyApp() {
     setUserProfile(emptyProfile());
     setLiked(DEMO_PROFILES_ENABLED ? ['1', '3'] : []);
     setHidden([]);
+    setCommunityOn(true);
     setMatchRows([]);
     setConvos({});
     setChatId(null);
@@ -993,6 +1000,7 @@ export default function HaplyApp() {
     userEmail: user ? user.email : '',
     userInitial: user ? user.name.charAt(0).toUpperCase() : 'G',
     datingOn,
+    communityOn,
 
     goHome: () => nav('home'),
     goGetStarted: () => nav('get-started'),
@@ -1252,11 +1260,11 @@ export default function HaplyApp() {
     setDashTab,
     tabDiscover: () => {
       if (datingOn) setDashTab('discover');
-      else showToast("You're in community-only mode — turn on dating from your profile");
+      else showToast("Dating is off — turn it on from your profile");
     },
     tabAI: () => {
       if (datingOn) setDashTab('ai-match');
-      else showToast("You're in community-only mode — turn on dating from your profile");
+      else showToast("Dating is off — turn it on from your profile");
     },
     turnDatingOn: () => {
       setDatingOn(true);
@@ -1266,12 +1274,20 @@ export default function HaplyApp() {
     toggleDating: () => {
       const next = !datingOn;
       setDatingOn(next);
-      if (!next) setDashTab('community');
       if (next && !verification.divorceVerified) {
         showToast('Dating is on. Verify your divorce so other members can see you');
         return;
       }
-      showToast(next ? "Dating is on — you're visible in Discover" : "Community-only mode — you're hidden from daters");
+      showToast(next ? "Dating is on — you're visible in Discover" : "Dating is off — you're hidden from Discover");
+    },
+    toggleCommunity: () => {
+      if (!user?.id) return;
+      const next = !communityOn;
+      setCommunityOn(next);
+      void saveCommunityOn(user.id, next).then((ok) => {
+        if (!ok) setCommunityOn(!next);
+        showToast(!ok ? "That didn't save. Please try again." : next ? 'Community is on' : 'Community is off');
+      });
     },
 
     liked,

@@ -249,3 +249,10 @@ input[type='date'] {
 input[type='date']::-webkit-date-and-time-value {
   text-align: left;
 }
+
+/* Smallest phones: icons keep their labels for screen readers only. */
+@media (max-width: 360px) {
+  [data-xs-hide='1'] {
+    display: none !important;
+  }
+}
