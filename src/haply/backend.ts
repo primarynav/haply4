@@ -1,3 +1,4 @@
+import { botCheckToken, plainAuthError } from './botCheck';
 import { isNative, SITE_URL } from './native';
 import { SUPABASE_AUTH_SETTINGS_URL, supabase } from './supabaseClient';
 import { initialsAvatar, profileFromMember, type MemberRow, type Post, type Profile } from './data';
@@ -85,15 +86,17 @@ export function onAuth(cb: (u: DbUser | null) => void, onRecovery?: () => void):
 }
 
 export async function signUpEmail(name: string, email: string, password: string, signup: SignupAnswers): Promise<{ user?: DbUser; needsConfirm?: boolean; error?: string }> {
-  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name, signup }, emailRedirectTo: SITE_URL } });
-  if (error) return { error: error.message };
+  const captchaToken = await botCheckToken();
+  const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { name, signup }, emailRedirectTo: SITE_URL, captchaToken } });
+  if (error) return { error: plainAuthError(error.message) };
   if (!data.session) return { needsConfirm: true };
   return { user: toDbUser(data.user)! };
 }
 
 export async function signInEmail(email: string, password: string): Promise<{ user?: DbUser; error?: string }> {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { error: error.message === 'Invalid login credentials' ? 'Email or password is incorrect.' : error.message };
+  const captchaToken = await botCheckToken();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
+  if (error) return { error: error.message === 'Invalid login credentials' ? 'Email or password is incorrect.' : plainAuthError(error.message) };
   return { user: toDbUser(data.user)! };
 }
 
@@ -103,8 +106,9 @@ export async function signInProvider(provider: 'google' | 'facebook' | 'apple'):
 }
 
 export async function sendPasswordReset(email: string): Promise<string | null> {
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL });
-  return error ? error.message : null;
+  const captchaToken = await botCheckToken();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: SITE_URL, captchaToken });
+  return error ? plainAuthError(error.message) : null;
 }
 export async function updatePassword(password: string): Promise<string | null> {
   const { error } = await supabase.auth.updateUser({ password });

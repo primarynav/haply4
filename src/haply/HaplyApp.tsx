@@ -217,6 +217,8 @@ export interface H {
   setAuthTermsChecked: (v: boolean) => void;
   authError: string;
   authSubmit: () => void;
+  /** True while a log in, sign-up or reset is on its way. */
+  authBusy: boolean;
   socialAuth: (provider: 'Google' | 'Facebook' | 'Apple') => void;
   closeAuth: () => void;
   providers: { google: boolean; facebook: boolean; apple: boolean };
@@ -356,6 +358,7 @@ export default function HaplyApp() {
   const [authPassword, setAuthPassword] = useState('');
   const [authTermsChecked, setAuthTermsChecked] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [authBusy, setAuthBusy] = useState(false);
   const [legalSection, setLegalSection] = useState<'terms' | 'privacy' | null>(null);
 
   const [gsIntent, setGsIntent] = useState<Intent>('');
@@ -1021,6 +1024,7 @@ export default function HaplyApp() {
   });
 
   const authSubmit = async () => {
+    if (authBusy) return;
     if (!authEmail.trim() || !authPassword.trim() || (authType === 'signup' && !authName.trim())) {
       setAuthError('Please fill in all fields to continue.');
       return;
@@ -1034,6 +1038,8 @@ export default function HaplyApp() {
       return;
     }
     emailFlowActive.current = true;
+    setAuthError('');
+    setAuthBusy(true);
     try {
       if (authType === 'signup') {
         const answers = signupAnswers();
@@ -1054,6 +1060,7 @@ export default function HaplyApp() {
       }
     } finally {
       emailFlowActive.current = false;
+      setAuthBusy(false);
     }
   };
 
@@ -1235,6 +1242,7 @@ export default function HaplyApp() {
     setAuthTermsChecked,
     authError,
     authSubmit,
+    authBusy,
     socialAuth: (provider) => {
       if (authType === 'signup' && !authTermsChecked) {
         setAuthError('Please agree to the Terms of Service and Privacy Policy to continue.');
@@ -1249,13 +1257,16 @@ export default function HaplyApp() {
     closeAuth: () => setAuthOpen(false),
     providers,
     forgotPassword: () => {
+      if (authBusy) return;
       const email = authEmail.trim();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
         setAuthError('Enter your email above first, then tap "Forgot password?" again.');
         return;
       }
       setAuthError('');
+      setAuthBusy(true);
       void sendPasswordReset(email).then((problem) => {
+        setAuthBusy(false);
         if (problem) setAuthError(problem);
         else showToast('If that email has an account, a reset link is on its way');
       });

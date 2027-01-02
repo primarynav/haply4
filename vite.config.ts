@@ -71,17 +71,19 @@ function staticSite(outDir: string): Plugin {
  */
 function contentSecurityPolicy(): Plugin {
   const api = new URL(process.env.VITE_SUPABASE_URL || 'https://ignlircqmifvmxnmwjks.supabase.co');
+  // Turnstile, the "are you human" check in src/haply/botCheck.ts.
+  const turnstile = 'https://challenges.cloudflare.com';
   const paypal = 'https://www.paypal.com https://www.paypalobjects.com';
   // The apps serve these same files from their own local address.
   const app = process.env.HAPLY_APP ? ' capacitor://localhost https://localhost' : '';
   const policy = [
     `default-src 'self'${app}`,
-    `script-src 'self'${app} ${paypal}`,
+    `script-src 'self'${app} ${paypal} ${turnstile}`,
     `style-src 'self'${app} 'unsafe-inline'`,
     `font-src 'self'${app}`,
     `img-src 'self'${app} data: blob: ${api.origin} https://www.paypalobjects.com`,
     `connect-src 'self'${app} ${api.origin} ${api.protocol === 'https:' ? 'wss' : 'ws'}://${api.host} ${paypal}`,
-    `frame-src ${paypal}`,
+    `frame-src ${paypal} ${turnstile}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'"

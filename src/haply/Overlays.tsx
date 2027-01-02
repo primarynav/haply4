@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { BOT_CHECK_ID, loadBotCheck } from './botCheck';
 import type { H } from './HaplyApp';
 import { SafetyMenu } from './MemberTools';
 import { LEGAL_LAST_UPDATED, PRIVACY_POLICY, TERMS_OF_SERVICE } from './legalContent';
@@ -9,6 +10,7 @@ const labelStyle: React.CSSProperties = { fontSize: 14, fontWeight: 600, display
 
 export function AuthModal({ h }: { h: H }) {
   const isSignup = h.authType === 'signup';
+  useEffect(() => void loadBotCheck(), []);
   const tabOn: React.CSSProperties = { background: '#fff', color: 'var(--ink)', boxShadow: '0 1px 3px rgba(33,29,26,0.12)' };
   const tabOff: React.CSSProperties = { background: 'transparent', color: 'var(--text-quiet)', boxShadow: 'none' };
   return (
@@ -99,8 +101,10 @@ export function AuthModal({ h }: { h: H }) {
             </button>
           )}
           {h.authError && <p role="alert" style={{ fontSize: 14, color: 'var(--danger)', margin: 0 }}>{h.authError}</p>}
-          <button onClick={h.authSubmit} className="hvb-rosedeep" style={{ width: '100%', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 999, padding: 13, fontSize: 16, fontWeight: 600, cursor: 'pointer', marginTop: 4 }}>
-            {isSignup ? 'Create account' : 'Log in'}
+          {/* Almost always empty. Cloudflare puts a box here when it wants a closer look. */}
+          <div id={BOT_CHECK_ID} />
+          <button onClick={h.authSubmit} disabled={h.authBusy} className="hvb-rosedeep" style={{ opacity: h.authBusy ? 0.7 : 1, width: '100%', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 999, padding: 13, fontSize: 16, fontWeight: 600, cursor: 'pointer', marginTop: 4 }}>
+            {h.authBusy ? 'One moment…' : isSignup ? 'Create account' : 'Log in'}
           </button>
           {(h.providers.google || h.providers.facebook || h.providers.apple) && <div style={{ display: 'flex', alignItems: 'center', gap: 12, color: 'var(--text-quiet)', fontSize: 14 }}>
             <span style={{ flex: 1, height: 1, background: 'var(--line)' }} />
