@@ -3,7 +3,7 @@ import { avatarForPost, generatedAvatarDataUri } from './avatars';
 import { IdentityLink } from './CommunityIdentity';
 import { CATS, type Post } from './data';
 import type { H } from './HaplyApp';
-import { Ic, Logo, serif } from './ui';
+import { Ic, Logo, brand } from './ui';
 
 /** A post's combined engagement — upvotes plus replies — used to rank the "Top" sort. */
 function engagementScore(h: H, p: Post): number {
@@ -233,7 +233,7 @@ export function CommunityPublic({ h }: { h: H }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 8 }}>
             <Logo size={26} color="var(--brand)" />
             <div>
-              <h1 style={{ fontFamily: serif, fontSize: 18, fontWeight: 700, margin: 0 }}>Haply Community</h1>
+              <h1 style={{ fontFamily: brand, letterSpacing: '-0.02em', fontSize: 18, fontWeight: 600, margin: 0 }}>freshly community</h1>
               <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: 0 }}>Divorced. Not done.</p>
             </div>
           </div>

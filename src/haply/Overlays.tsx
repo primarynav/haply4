@@ -19,7 +19,7 @@ export function AuthModal({ h }: { h: H }) {
         </button>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <Logo size={38} color="var(--brand)" />
-          <h2 style={{ fontFamily: serif, fontSize: 26, fontWeight: 600, margin: '8px 0 4px' }}>{isSignup ? 'Join Haply' : 'Welcome back'}</h2>
+          <h2 style={{ fontFamily: serif, fontSize: 26, fontWeight: 600, margin: '8px 0 4px' }}>{isSignup ? 'Join Freshly' : 'Welcome back'}</h2>
           <p style={{ color: 'var(--text)', margin: 0, fontSize: 15 }}>{isSignup ? 'It’s free, and you don’t need a credit card' : 'Good to see you'}</p>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', background: 'var(--sand)', borderRadius: 999, padding: 4, gap: 4, marginBottom: 20 }}>
@@ -162,7 +162,7 @@ export function LegalModal({ h }: { h: H }) {
         </div>
         <h2 style={{ fontFamily: serif, fontSize: 24, fontWeight: 600, margin: '0 0 4px' }}>{title}</h2>
         <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: '0 0 20px' }}>
-          Haply · divorce and legal-separation community · last updated {LEGAL_LAST_UPDATED}
+          Freshly · divorce and legal-separation community · last updated {LEGAL_LAST_UPDATED}
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {sections.map((s) => (
@@ -304,8 +304,8 @@ export function DetailModal({ h }: { h: H }) {
               what "Verified" was ever checking. */}
           <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: '8px 0 0', lineHeight: 1.5 }}>
             {p.divorceVerified
-              ? 'Verified means a document was reviewed — not an identity or background check. Haply does not screen members for criminal history.'
-              : 'Haply does not screen members for criminal history. Meet in public and tell someone where you’re going.'}
+              ? 'Verified means a document was reviewed — not an identity or background check. Freshly does not screen members for criminal history.'
+              : 'Freshly does not screen members for criminal history. Meet in public and tell someone where you’re going.'}
           </p>
           <p style={{ color: 'var(--ink-soft)', fontSize: 15, lineHeight: 1.65, margin: '16px 0 0' }}>{p.bio}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '14px 0 0' }}>

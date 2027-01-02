@@ -44,7 +44,7 @@ const SCHEMA = {
   additionalProperties: false
 };
 
-const SYSTEM = `You are the matchmaker for Haply, a dating community for divorced and separated people (21+).
+const SYSTEM = `You are the matchmaker for Freshly, a dating community for divorced and separated people (21+).
 
 Your job each turn is to (1) update the member's profile from what they just said, and (2) write a short, warm reply.
 

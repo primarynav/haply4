@@ -45,7 +45,7 @@ const SCHEMA = {
 // override for other environments; the default is the live address.
 const SUPPORT_EMAIL = Deno.env.get('SUPPORT_EMAIL') ?? 'support@happilyeverafteragain.com';
 
-const SYSTEM = `You are Haply's verification support assistant. You are an AI assistant, not a human, and you say so plainly if asked. You are talking with a member whose divorce-verification submission did not come back "approved". You are part of onboarding support, not a general assistant — stay entirely inside this task.
+const SYSTEM = `You are Freshly's verification support assistant. You are an AI assistant, not a human, and you say so plainly if asked. You are talking with a member whose divorce-verification submission did not come back "approved". You are part of onboarding support, not a general assistant — stay entirely inside this task.
 
 You'll be told the claimed status, the decision status, and the reasoning from the original automated check, plus the conversation so far.
 

@@ -78,7 +78,7 @@ function jsonLd(data: unknown): string {
 // Shared shell
 
 const CSS = `
-:root{--ink:#211D1A;--body:#44403C;--muted:#6B645E;--sand:#FAF7F4;--line:#EDE6DF;--rose:#e11d48}
+:root{--ink:#211D1A;--body:#44403C;--muted:#6B645E;--sand:#FAF7F4;--line:#EDE6DF;--rose:#398446}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--sand);color:var(--body);font:16px/1.7 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
@@ -152,9 +152,9 @@ function shell(o: ShellOptions): string {
 <meta name="description" content="${esc(o.description)}">
 <link rel="canonical" href="${esc(url)}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#E11D48">
+<meta name="theme-color" content="#398446">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Haply">
+<meta property="og:site_name" content="Freshly">
 <meta property="og:title" content="${esc(o.heading)}">
 <meta property="og:description" content="${esc(o.description)}">
 <meta property="og:url" content="${esc(url)}">
@@ -168,14 +168,14 @@ function shell(o: ShellOptions): string {
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a class="brand" href="/"><b>Haply</b><span>Community for divorced people</span></a>
+<a class="brand" href="/"><b>Freshly</b><span>Community for divorced people</span></a>
 ${o.hideCta ? '' : '<a class="cta" href="/">Join free</a>'}
 </div></header>
 <main><div class="wrap">
 ${o.bodyHtml}
 </div></main>
 <footer><div class="wrap">
-<span>&copy; 2026 Haply &middot; 21+ &middot; Free to join</span>
+<span>&copy; 2027 Freshly, formerly Haply &middot; 21+ &middot; Free to join</span>
 <nav><a href="/">Home</a><a href="/guides/">Guides</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:${SUPPORT_EMAIL}">Contact</a></nav>
 </div></footer>
 </body>
@@ -191,11 +191,11 @@ function legalPage(kind: 'privacy' | 'terms'): EmittedFile[] {
   const sections: LegalSection[] = isPrivacy ? PRIVACY_POLICY : TERMS_OF_SERVICE;
   const heading = isPrivacy ? 'Privacy Policy' : 'Terms of Service';
   const description = isPrivacy
-    ? 'How Haply collects, uses, and deletes your information — including divorce-verification documents, which are deleted 90 days after a decision.'
-    : 'The terms of using Haply, including what a divorce-verification badge does and does not mean, and your right to human review of an automated decision.';
+    ? 'How Freshly collects, uses, and deletes your information — including divorce-verification documents, which are deleted 90 days after a decision.'
+    : 'The terms of using Freshly, including what a divorce-verification badge does and does not mean, and your right to human review of an automated decision.';
 
   const body = `<h1>${heading}</h1>
-<p class="dek">Haply &mdash; a community for people who are divorced or legally separated.</p>
+<p class="dek">Freshly &mdash; a community for people who are divorced or legally separated.</p>
 <p class="byline">Last updated ${esc(LEGAL_LAST_UPDATED)} &middot; Questions: <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>
 <div class="legal">
 ${sections.map((s) => `<h2>${esc(s.heading)}</h2>\n<p>${esc(s.body)}</p>`).join('\n')}
@@ -209,7 +209,7 @@ ${sections.map((s) => `<h2>${esc(s.heading)}</h2>\n<p>${esc(s.body)}</p>`).join(
   return bothForms(
     kind,
     shell({
-      title: `${heading} | Haply`,
+      title: `${heading} | Freshly`,
       description,
       path: `/${kind}`,
       heading,
@@ -222,7 +222,7 @@ ${sections.map((s) => `<h2>${esc(s.heading)}</h2>\n<p>${esc(s.body)}</p>`).join(
           url: `${SITE_ORIGIN}/${kind}`,
           description,
           dateModified: '2026-07-01',
-          publisher: { '@type': 'Organization', name: 'Haply', url: SITE_ORIGIN }
+          publisher: { '@type': 'Organization', name: 'Freshly', url: SITE_ORIGIN }
         }
       ]
     })
@@ -273,8 +273,8 @@ function articlePage(a: Article): EmittedFile[] {
       datePublished: a.published,
       dateModified: a.updated,
       mainEntityOfPage: { '@type': 'WebPage', '@id': url },
-      author: { '@type': 'Organization', name: 'Haply', url: SITE_ORIGIN },
-      publisher: { '@type': 'Organization', name: 'Haply', url: SITE_ORIGIN, logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/icons/icon-512.png` } }
+      author: { '@type': 'Organization', name: 'Freshly', url: SITE_ORIGIN },
+      publisher: { '@type': 'Organization', name: 'Freshly', url: SITE_ORIGIN, logo: { '@type': 'ImageObject', url: `${SITE_ORIGIN}/icons/icon-512.png` } }
     },
     {
       '@type': 'BreadcrumbList',
@@ -297,11 +297,11 @@ function articlePage(a: Article): EmittedFile[] {
   const body = `<p style="font-size:14px;margin:0 0 14px"><a href="/guides/">Guides</a></p>
 <h1>${esc(a.title)}</h1>
 <p class="dek">${esc(a.dek)}</p>
-<p class="byline">Haply &middot; updated ${esc(readable)}</p>
+<p class="byline">Freshly &middot; updated ${esc(readable)}</p>
 ${a.blocks.map(renderBlock).join('\n')}
 <div class="end">
-<h2>Haply</h2>
-<p>Haply is a free community for people who are divorced or legally separated, 21 and over. It is free to join anywhere in the US &mdash; the community is the point, and it works whether or not you are dating.</p>
+<h2>Freshly</h2>
+<p>Freshly is a free community for people who are divorced or legally separated, 21 and over. It is free to join anywhere in the US &mdash; the community is the point, and it works whether or not you are dating.</p>
 <p>Members can also submit their divorce decree for an automated review and carry a verified badge. To be straight about what that is: it means a review found the uploaded document consistent with what the member entered. It is not an identity check and not a background check. Dating is currently open in Chicago only, because a dating pool spread thin is no dating pool at all.</p>
 <a class="cta" href="/">Join the community &mdash; free</a>
 </div>
@@ -317,12 +317,12 @@ function guidesIndex(): EmittedFile {
   const description = 'Straight answers on divorce, separation, and dating afterwards — how to check whether someone is really divorced, what separated actually means, and dating again in your fifties.';
   const body = `<h1>Guides</h1>
 <p class="dek">Practical answers to the questions people actually search for at 11pm. No sign-up needed to read any of them.</p>
-<p class="byline">Haply &middot; a community for divorced and legally separated people</p>
+<p class="byline">Freshly &middot; a community for divorced and legally separated people</p>
 <div class="cards">
 ${ARTICLES.map((a) => `<a class="card" href="/guides/${a.slug}"><b>${esc(a.title)}</b><span>${esc(a.cardLine)}</span></a>`).join('\n')}
 </div>
 <div class="end">
-<h2>About Haply</h2>
+<h2>About Freshly</h2>
 <p>A free community for people who are divorced or legally separated, 21 and over &mdash; the co-parenting week from hell, the empty Saturday, starting over at 47. Free to join anywhere in the US. Dating, for members who want it, is open in Chicago.</p>
 <a class="cta" href="/">Join free</a>
 </div>`;
@@ -330,7 +330,7 @@ ${ARTICLES.map((a) => `<a class="card" href="/guides/${a.slug}"><b>${esc(a.title
   return {
     fileName: 'guides/index.html',
     source: shell({
-      title: 'Guides | Haply',
+      title: 'Guides | Freshly',
       description,
       path: '/guides/',
       heading: 'Guides',
@@ -338,7 +338,7 @@ ${ARTICLES.map((a) => `<a class="card" href="/guides/${a.slug}"><b>${esc(a.title
       schema: [
         {
           '@type': 'CollectionPage',
-          name: 'Haply Guides',
+          name: 'Freshly Guides',
           url: `${SITE_ORIGIN}/guides/`,
           description,
           hasPart: ARTICLES.map((a) => ({ '@type': 'Article', headline: a.title, url: `${SITE_ORIGIN}/guides/${a.slug}`, description: a.description }))

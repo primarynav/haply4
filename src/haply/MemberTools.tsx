@@ -69,7 +69,7 @@ export function EditProfile({ h }: { h: H }) {
   const save = async () => {
     const n = Number(age);
     if (!name.trim()) return setErr('Please enter your name.');
-    if (age && (!Number.isInteger(n) || n < 21 || n > 120)) return setErr('Haply is for people 21 and over — please check your age.');
+    if (age && (!Number.isInteger(n) || n < 21 || n > 120)) return setErr('Freshly is for people 21 and over — please check your age.');
     if (postal && !/^\d{5}$/.test(postal.trim())) return setErr('Please enter a 5-digit ZIP code.');
     setErr('');
     setBusy(true);

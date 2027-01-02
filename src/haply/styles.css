@@ -13,6 +13,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Figtree';
+  src: url('/fonts/figtree.woff2') format('woff2');
+  font-weight: 300 900;
+  font-display: swap;
+}
+
 /* startDeviceFit() in native.ts replaces these with what is really visible. */
 :root {
   --app-h: 100vh;
@@ -21,13 +28,13 @@
 
   /* Every colour in the app comes from here, so a rebrand is this one block.
      Contrast is measured on white and --cream; keep text at 4.5:1 or better. */
-  --brand: #e11d48; /* buttons, active items */
-  --brand-dark: #be123c; /* links, text on tints */
-  --brand-50: #fff1f2;
-  --brand-100: #ffe4e6;
-  --brand-200: #fecdd3;
-  --brand-300: #fda4af;
-  --brand-400: #fb7185;
+  --brand: #398446; /* buttons, active items */
+  --brand-dark: #2c6c38; /* links, text on tints */
+  --brand-50: #ebf7e4;
+  --brand-100: #ddf2d1;
+  --brand-200: #c5e6b8;
+  --brand-300: #9ad486;
+  --brand-400: #9ad486;
   --ink: #211d1a; /* main text */
   --ink-soft: #44403c;
   --text: #57534e; /* body copy */
@@ -224,7 +231,7 @@ textarea::placeholder {
 }
 @media (hover: hover) {
   .dash-tab:hover:not([data-on='1']) {
-    background: rgba(225, 27, 72, 0.08) !important;
+    background: rgba(57, 132, 70, 0.08) !important;
     color: var(--brand-dark) !important;
   }
 }

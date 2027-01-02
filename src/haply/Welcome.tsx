@@ -1,5 +1,5 @@
 import type { H } from './HaplyApp';
-import { Ic, Logo, serif } from './ui';
+import { Ic, Logo, serif, brand } from './ui';
 
 const points: [string, string, string][] = [
   ['verified_user', 'Really divorced or separated', 'We check a court document before anyone can date.'],
@@ -14,7 +14,7 @@ export function Welcome({ h }: { h: H }) {
     <main style={{ minHeight: '100dvh', boxSizing: 'border-box', background: 'var(--cream)', color: 'var(--ink)', display: 'flex', flexDirection: 'column', maxWidth: 480, margin: '0 auto', padding: '28px 24px 20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
         <Logo size={30} color="var(--brand)" />
-        <span style={{ fontFamily: serif, fontSize: 24, fontWeight: 600 }}>Haply</span>
+        <span style={{ fontFamily: brand, letterSpacing: '-0.02em', fontSize: 24, fontWeight: 600 }}>freshly</span>
       </div>
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: '28px 0' }}>
         <h1 style={{ fontFamily: serif, fontSize: 40, lineHeight: 1.1, fontWeight: 600, margin: '0 0 12px' }}>Divorced. Not done.</h1>

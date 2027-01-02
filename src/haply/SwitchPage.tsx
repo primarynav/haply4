@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import type { H } from './HaplyApp';
 import { metroListSentence } from './launchMarkets';
 import { noteSource } from './referral';
-import { Ic, Logo, serif } from './ui';
+import { Ic, Logo, serif, brand } from './ui';
 
 /**
  * Landing page for people whose dating site closed or is closing.
@@ -41,7 +41,7 @@ export function SwitchPage({ h }: { h: H }) {
         <div style={{ maxWidth: 1000, margin: '0 auto', padding: '16px clamp(16px,4vw,32px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <button onClick={h.goHome} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
             <Logo size={26} color="var(--brand)" />
-            <span style={{ fontFamily: serif, fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>Haply</span>
+            <span style={{ fontFamily: brand, letterSpacing: '-0.02em', fontSize: 18, fontWeight: 600, color: 'var(--ink)' }}>freshly</span>
           </button>
           <button onClick={h.openLogin} className="hvc-rose" style={{ background: 'none', border: 'none', color: 'var(--ink-soft)', fontSize: 14, cursor: 'pointer', padding: 0 }}>
             Log in
@@ -64,7 +64,7 @@ export function SwitchPage({ h }: { h: H }) {
           proceedings earlier this year. If you were paying one of them to meet someone serious, that's a genuinely annoying place to be left.
         </p>
         <p style={{ fontSize: 17, color: 'var(--ink-soft)', lineHeight: 1.7, margin: '0 0 32px' }}>
-          Haply is built for one group of people: those who are divorced or separated. Not a general dating app with a filter for it — the whole product
+          Freshly is built for one group of people: those who are divorced or separated. Not a general dating app with a filter for it — the whole product
           assumes it.
         </p>
 
@@ -113,7 +113,7 @@ export function SwitchPage({ h }: { h: H }) {
         </div>
 
         <p style={{ fontSize: 14, color: 'var(--text-quiet)', lineHeight: 1.6, margin: '28px 0 0' }}>
-          Haply is not affiliated with, endorsed by, or connected to EliteSingles, SilverSingles, Spark Networks or any of their brands. Company names are used
+          Freshly is not affiliated with, endorsed by, or connected to EliteSingles, SilverSingles, Spark Networks or any of their brands. Company names are used
           only to describe publicly reported events.
         </p>
       </main>

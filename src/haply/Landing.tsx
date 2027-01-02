@@ -3,7 +3,7 @@ import { EVENTS, GROUPS, HERO_SLIDES } from './data';
 import type { H } from './HaplyApp';
 import { metroListSentence } from './launchMarkets';
 import { SUPPORT_EMAIL } from './legalContent';
-import { Ic, Logo, serif, usePrefersReducedMotion, pressable } from './ui';
+import { Ic, Logo, serif, usePrefersReducedMotion, pressable, brand } from './ui';
 
 const container: React.CSSProperties = { maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px,4vw,32px)' };
 const eyebrow: React.CSSProperties = { fontSize: 14, fontWeight: 700, color: 'var(--brand-dark)', textTransform: 'uppercase', letterSpacing: '.08em', marginBottom: 12 };
@@ -13,7 +13,7 @@ export function Landing({ h }: { h: H }) {
   return (
     <div>
       {/* utility strip */}
-      <div role="region" aria-label="About Haply" style={{ background: 'var(--ink)', color: '#E7E0DA', padding: '9px 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, fontSize: 14 }}>
+      <div role="region" aria-label="About Freshly" style={{ background: 'var(--ink)', color: '#E7E0DA', padding: '9px 32px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 24, fontSize: 14 }}>
         <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <Ic name="verified" fill size={15} color="#4ade80" />
           Divorced or separated
@@ -30,7 +30,7 @@ export function Landing({ h }: { h: H }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Logo size={30} color="var(--brand)" />
             <div>
-              <p style={{ fontFamily: serif, fontSize: 22, fontWeight: 700, margin: 0, lineHeight: 1.1 }}>Haply</p>
+              <p style={{ fontFamily: brand, letterSpacing: '-0.02em', fontSize: 22, fontWeight: 600, margin: 0, lineHeight: 1.1 }}>freshly</p>
               <p data-xs-hide="2" style={{ fontSize: 14, color: 'var(--text-quiet)', margin: 0, letterSpacing: '.02em' }}>Divorced. Not done.</p>
             </div>
           </div>
@@ -85,7 +85,7 @@ export function Landing({ h }: { h: H }) {
               You're welcome <strong style={{ color: 'var(--ink)' }}>either way</strong>.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
-              <button onClick={h.goGetStarted} className="hvb-rosedeep" style={{ background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 999, padding: '15px 32px', fontSize: 17, fontWeight: 600, cursor: 'pointer', boxShadow: '0 8px 24px rgba(225,29,72,0.25)' }}>
+              <button onClick={h.goGetStarted} className="hvb-rosedeep" style={{ background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 999, padding: '15px 32px', fontSize: 17, fontWeight: 600, cursor: 'pointer', boxShadow: '0 8px 24px rgba(57,132,70,0.25)' }}>
                 Join free
               </button>
               <button onClick={() => h.scrollAnchor('dating-anchor')} className="hvb-sand" style={{ background: 'transparent', color: 'var(--ink)', border: '1.5px solid var(--line-strong)', borderRadius: 999, padding: '14px 28px', fontSize: 17, fontWeight: 500, cursor: 'pointer' }}>
@@ -310,7 +310,7 @@ export function Landing({ h }: { h: H }) {
             <div style={eyebrow}>When you're ready</div>
             <h2 style={{ ...h2, margin: '0 0 18px' }}>There's no deadline</h2>
             <p style={{ fontSize: 17, color: 'var(--text)', lineHeight: 1.7, margin: '0 0 28px' }}>
-              Some people are ready in a year. Some take ten. Some just want good company. Use Haply for the community as long as you like, and turn on dating if the day comes.
+              Some people are ready in a year. Some take ten. Some just want good company. Use Freshly for the community as long as you like, and turn on dating if the day comes.
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 18, marginBottom: 32 }}>
               {(
@@ -346,8 +346,8 @@ export function Landing({ h }: { h: H }) {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: 20 }}>
             {(
               [
-                ['Who can join Haply?', 'Anyone 21 or over who is divorced or legally separated. It doesn’t matter if you were married for two years or forty.'],
-                ['Is Haply free?', 'Yes. Right now it costs nothing to join, post or meet people. We may add paid features later. If we do, we’ll tell you before anything costs money.'],
+                ['Who can join Freshly?', 'Anyone 21 or over who is divorced or legally separated. It doesn’t matter if you were married for two years or forty.'],
+                ['Is Freshly free?', 'Yes. Right now it costs nothing to join, post or meet people. We may add paid features later. If we do, we’ll tell you before anything costs money.'],
                 ['How do you keep members safe?', 'You can report or block anyone. Software checks posts before they go up, and we check a court document before someone can date. We don’t run criminal background checks. We’re a small team and don’t have people watching around the clock, so please meet in public and tell a friend where you’ll be.'],
                 ['Who can see me?', 'Community posts are public and show your first name only. Your dating profile is for signed-in members, and only while dating is on. We never sell your data.']
               ] as const
@@ -386,7 +386,7 @@ export function Landing({ h }: { h: H }) {
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
                 <Logo size={26} color="var(--brand-300)" />
-                <span style={{ fontFamily: serif, fontSize: 20, fontWeight: 700 }}>Haply</span>
+                <span style={{ fontFamily: brand, letterSpacing: '-0.02em', fontSize: 20, fontWeight: 600 }}>freshly</span>
               </div>
               <p style={{ color: 'var(--on-dark)', margin: 0, fontSize: 14, lineHeight: 1.6, maxWidth: 300 }}>
                 Community and dating for people who are divorced or legally separated. Open to anyone 21 or over in the US. Dating is open in {metroListSentence()} so far.
@@ -428,7 +428,7 @@ export function Landing({ h }: { h: H }) {
             />
           </div>
           <div style={{ borderTop: '1px solid #3A342F', paddingTop: 24, display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center', color: 'var(--on-dark)', fontSize: 14 }}>
-            <span>© {new Date().getFullYear()} Haply</span>
+            <span>© {new Date().getFullYear()} Freshly, formerly Haply</span>
             <span>21 and over · Free to join</span>
           </div>
         </div>

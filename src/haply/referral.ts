@@ -8,7 +8,7 @@
  * financial advisors. They cost nothing per referral, but only if we can tell
  * which ones actually send anyone.
  *
- * So: a partner gets a link (haply.com/?ref=CODE), the code survives the whole
+ * So: a partner gets a link (the site address plus ?ref=CODE), the code survives the whole
  * signup journey including an OAuth round trip, and lands on the profile row.
  */
 

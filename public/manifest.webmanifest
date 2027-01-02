@@ -1,12 +1,12 @@
 {
-  "name": "Haply — A Community for Divorced People",
-  "short_name": "Haply",
+  "name": "Freshly — A Community for Divorced People",
+  "short_name": "Freshly",
   "description": "A free community for people who are divorced or legally separated, 21+. Support, city groups, and people who get it — free anywhere in the US.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#FAF7F4",
-  "theme_color": "#E11D48",
+  "theme_color": "#398446",
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
