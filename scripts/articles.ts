@@ -74,7 +74,7 @@ const NOT_LEGAL_ADVICE =
 const isHeReallyDivorced: Article = {
   slug: 'is-he-really-divorced',
   title: 'How to tell if someone is really divorced',
-  metaTitle: 'How to Tell if Someone Is Really Divorced | Haply',
+  metaTitle: 'How to Tell if Someone Is Really Divorced | Freshly',
   description:
     'What "divorced" can actually mean, how to look up a divorce record yourself in most US states, the questions that get a straight answer, and the real warning signs.',
   published: '2026-08-03',
@@ -170,7 +170,7 @@ const isHeReallyDivorced: Article = {
       'Most dating apps offer some kind of verification badge. Almost all of them verify one thing: that the person in the photos is the person holding the account, usually by comparing a live selfie to the profile pictures. That is a real and useful check, and it says nothing whatsoever about marital status.'
     ),
     p(
-      'A small number of services, including this one, let a member submit their divorce decree for review. Here is the honest scope of what that means on Haply, because we would rather you calibrate correctly than be impressed: an automated review looks at the document a member uploads and checks whether it appears to be a decree or certificate of dissolution and whether it is consistent with the details they typed in. That is the whole claim. It does not confirm their identity. It does not check the document against any court record. It does not mean they are currently unattached, and it is not a background check of any kind.'
+      'A small number of services, including this one, let a member submit their divorce decree for review. Here is the honest scope of what that means on Freshly, because we would rather you calibrate correctly than be impressed: an automated review looks at the document a member uploads and checks whether it appears to be a decree or certificate of dissolution and whether it is consistent with the details they typed in. That is the whole claim. It does not confirm their identity. It does not check the document against any court record. It does not mean they are currently unattached, and it is not a background check of any kind.'
     ),
     p(
       'So it is a real signal and a narrow one. It is much better than nothing, because someone who is still married generally cannot produce a decree in their own name — but it is one input to your own judgment, never a replacement for it.'
@@ -216,7 +216,7 @@ const isHeReallyDivorced: Article = {
 const datingAfterDivorceAt50: Article = {
   slug: 'dating-after-divorce-at-50',
   title: 'Dating after divorce at 50',
-  metaTitle: 'Dating After Divorce at 50: An Honest Guide | Haply',
+  metaTitle: 'Dating After Divorce at 50: An Honest Guide | Freshly',
   description:
     'Dating after divorce at 50 is not dating at 25 with worse knees. When you are actually ready, what to tell your kids, where people meet, and the risks nobody warns you about.',
   published: '2026-08-03',
@@ -342,7 +342,7 @@ const datingAfterDivorceAt50: Article = {
 const separatedButNotDivorced: Article = {
   slug: 'separated-but-not-divorced',
   title: 'Separated but not divorced: should you date them?',
-  metaTitle: 'Separated but Not Divorced: Should You Date Them? | Haply',
+  metaTitle: 'Separated but Not Divorced: Should You Date Them? | Freshly',
   description:
     'What "separated" actually means legally, the questions to ask before you get involved, and how to tell a genuine in-progress divorce from one that is never going to finish.',
   published: '2026-08-03',

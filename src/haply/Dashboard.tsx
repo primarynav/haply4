@@ -20,7 +20,7 @@ import { DivorceVerification } from './DivorceVerification';
 import { generatedAvatarDataUri } from './avatars';
 import { CUSTODY_OPTIONS, KIDS_AGE_BANDS, STAGES, WANTS_MORE_OPTIONS, stageMeta, type CoParenting } from './journey';
 import { metroBySlug, metroListSentence } from './launchMarkets';
-import { Ic, Logo, TrustChip, serif, pressable } from './ui';
+import { Ic, Logo, TrustChip, serif, pressable, brand } from './ui';
 import type { Intro, UserProfile } from './matchmaker';
 import { detectByIp, detectPrecise, detectQuietly, type DetectedLocation } from './geolocate';
 import { AGE_FLOOR, AGE_CEIL, RADIUS_STEPS, activeFilterCount, applyFilters, emptyFilters, filtersFromProfile, interestOptions, suggestRelax, type DiscoverFilters } from './discoverFilters';
@@ -50,7 +50,7 @@ export function Dashboard({ h }: { h: H }) {
         <div style={{ maxWidth: 1240, margin: '0 auto', padding: '0 clamp(16px,4vw,32px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0 12px', minHeight: 64 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Logo size={28} color="var(--brand)" />
-            <h1 style={{ fontFamily: serif, fontSize: 20, fontWeight: 700, margin: 0 }}>Haply</h1>
+            <h1 style={{ fontFamily: brand, letterSpacing: '-0.02em', fontSize: 20, fontWeight: 600, margin: 0 }}>freshly</h1>
           </div>
           <div className="dash-actions" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(12px, 4vw, 18px)' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--ink-soft)', fontSize: 15 }} data-rs-hide="1">
@@ -145,7 +145,7 @@ function TabBtn({ on, icon, label, badge, onClick }: { on: boolean; icon: string
         transition: 'background .18s ease, color .18s ease',
         background: on ? 'var(--brand)' : 'transparent',
         color: on ? '#fff' : 'var(--text-quiet)',
-        boxShadow: on ? '0 1px 4px rgba(225,27,72,0.32)' : 'none'
+        boxShadow: on ? '0 1px 4px rgba(57,132,70,0.32)' : 'none'
       }}
     >
       <span style={{ position: 'relative', display: 'flex' }}>

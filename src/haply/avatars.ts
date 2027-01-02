@@ -26,6 +26,9 @@ function genderHint(firstName: string): 'man' | 'woman' | null {
   return null;
 }
 
+/** The team's posts, including those written before the rename. */
+const TEAM = new Set(['Freshly Team', 'Haply Team']);
+
 let poolByGender: Record<'man' | 'woman', Profile[]> | null = null;
 function pool() {
   if (!poolByGender) {
@@ -37,11 +40,11 @@ function pool() {
 /**
  * A stock photo + bio from the existing member pool, used to give a fictional
  * community post (no real account behind it) a face and a "profile" to click
- * into. Real accounts (post.userId set) and the Haply Team brand account never
+ * into. Real accounts (post.userId set) and the Freshly Team brand account never
  * get one — they are handled separately.
  */
 export function demoMatchForPost(post: Post): Profile | null {
-  if (post.userId || post.name === 'Haply Team') return null;
+  if (post.userId || TEAM.has(post.name)) return null;
   const firstName = post.name.split(' ')[0];
   const hint = genderHint(firstName);
   const candidates = hint ? pool()[hint] : PROFILES;
@@ -82,8 +85,8 @@ export interface PostAvatar {
 export type ProfileTarget = { kind: 'demo'; profile: Profile; displayName: string } | { kind: 'member'; uid: string; name: string };
 
 export function avatarForPost(post: Post): PostAvatar {
-  if (post.name === 'Haply Team') {
-    return { src: generatedAvatarDataUri('haply-team', 'H'), target: null };
+  if (TEAM.has(post.name)) {
+    return { src: generatedAvatarDataUri('haply-team', 'F'), target: null };
   }
   if (post.userId) {
     return { src: generatedAvatarDataUri(post.userId, post.name.charAt(0)), target: { kind: 'member', uid: post.userId, name: post.name } };

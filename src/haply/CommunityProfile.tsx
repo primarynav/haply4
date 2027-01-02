@@ -1,7 +1,7 @@
 import type { H } from './HaplyApp';
 import { useResolvedIdentity } from './CommunityIdentity';
 import { PostCard } from './CommunityPublic';
-import { Ic, Logo, serif } from './ui';
+import { Ic, Logo, serif, brand } from './ui';
 
 /** Full community profile page — a demo post's matched persona, or a real member's public identity. */
 export function CommunityProfilePage({ h }: { h: H }) {
@@ -21,7 +21,7 @@ export function CommunityProfilePage({ h }: { h: H }) {
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Logo size={22} color="var(--brand)" />
-            <h1 style={{ fontFamily: serif, fontSize: 16, fontWeight: 700, margin: 0 }}>Haply Community</h1>
+            <h1 style={{ fontFamily: brand, letterSpacing: '-0.02em', fontSize: 16, fontWeight: 600, margin: 0 }}>freshly community</h1>
           </div>
         </div>
       </header>
@@ -36,7 +36,7 @@ export function CommunityProfilePage({ h }: { h: H }) {
               </h2>
               <p style={{ color: identity.status === 'ready' && identity.divorceVerified ? '#78716C' : 'var(--faint)', margin: '4px 0 0', fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}>
                 {identity.status === 'ready' && identity.divorceVerified && <Ic name="verified" fill size={14} color="var(--good)" />}
-                {identity.status === 'ready' ? (identity.divorceVerified ? 'Verified' : 'Not verified') : 'Haply member'}
+                {identity.status === 'ready' ? (identity.divorceVerified ? 'Verified' : 'Not verified') : 'Freshly member'}
                 {identity.city ? ` · ${identity.city}` : ''}
               </p>
             </div>

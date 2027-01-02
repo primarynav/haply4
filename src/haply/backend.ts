@@ -910,7 +910,7 @@ export async function unsubscribeAlerts(token: string): Promise<'off' | 'unknown
 }
 
 /** Current version of the divorce-verification-specific consent (AI processing + public badge display) shown before upload. */
-export const VERIFICATION_CONSENT_VERSION = '2026-07-v2';
+export const VERIFICATION_CONSENT_VERSION = '2027-01-v3';
 
 export interface VerificationSubmission {
   id: string;

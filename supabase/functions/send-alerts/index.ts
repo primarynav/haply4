@@ -11,7 +11,7 @@ import { createClient } from 'npm:@supabase/supabase-js';
  * screens get seen by children and former spouses.
  */
 const SITE = 'https://happilyeverafteragain.com';
-const FROM = 'Haply <hello@happilyeverafteragain.com>';
+const FROM = 'Freshly <hello@happilyeverafteragain.com>';
 const REPLY_TO = 'support@happilyeverafteragain.com';
 
 interface Alert {
@@ -24,9 +24,9 @@ interface Alert {
 
 function wording(a: Alert): { subject: string; line: string } {
   const { match_count: m, message_count: c } = a;
-  if (m && c) return { subject: 'You have new activity on Haply', line: 'You have a new match and a message waiting.' };
-  if (m) return m === 1 ? { subject: 'You have a new match on Haply', line: 'You and another member liked each other.' } : { subject: `You have ${m} new matches on Haply`, line: `You have ${m} new matches waiting to hear from you.` };
-  return c === 1 ? { subject: 'You have a new message on Haply', line: 'One of your matches sent you a message.' } : { subject: 'You have new messages on Haply', line: `You have new messages in ${c} conversations.` };
+  if (m && c) return { subject: 'You have a new match and a message on Freshly', line: 'You and another member both said yes, and there is a message waiting too. Have a look when it suits you.' };
+  if (m) return m === 1 ? { subject: 'You have a new match on Freshly', line: 'You and another member both said yes. Say hello when it suits you.' } : { subject: `You have ${m} new matches on Freshly`, line: `${m} members said yes to you, and you said yes to them. Say hello when it suits you.` };
+  return c === 1 ? { subject: 'You have a new message on Freshly', line: 'One of your matches wrote to you. Reply when it suits you.' } : { subject: 'You have new messages on Freshly', line: `You have new messages in ${c} conversations. Reply when it suits you.` };
 }
 
 function render(a: Alert): { subject: string; html: string; text: string } {
@@ -34,14 +34,14 @@ function render(a: Alert): { subject: string; html: string; text: string } {
   const off = `${SITE}/?email_off=${a.unsubscribe_token}`;
   const html = `<!doctype html><html lang="en"><body style="margin:0;background:#FAF7F4;padding:32px 16px;font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#211D1A">
 <table role="presentation" align="center" width="100%" style="max-width:480px;margin:0 auto;background:#fff;border-radius:16px"><tr><td style="padding:32px">
-<p style="margin:0 0 20px;font-family:Georgia,serif;font-size:22px;font-weight:bold;color:#be123c">Haply</p>
-<h1 style="margin:0 0 12px;font-family:Georgia,serif;font-size:24px;line-height:1.3">${subject.replace(' on Haply', '')}</h1>
+<p style="margin:0 0 20px;font-family:Figtree,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;font-size:24px;font-weight:600;color:#398446">freshly</p>
+<h1 style="margin:0 0 12px;font-family:Georgia,serif;font-size:24px;line-height:1.3">${subject.replace(' on Freshly', '')}</h1>
 <p style="margin:0 0 24px;font-size:16px;line-height:1.6">${line}</p>
-<a href="${SITE}/" style="display:inline-block;background:#e11d48;color:#fff;text-decoration:none;border-radius:999px;padding:13px 26px;font-size:16px;font-weight:bold">Open Haply</a>
+<a href="${SITE}/" style="display:inline-block;background:#398446;color:#fff;text-decoration:none;border-radius:999px;padding:13px 26px;font-size:16px;font-weight:bold">Open Freshly</a>
 </td></tr></table>
-<p style="max-width:480px;margin:20px auto 0;text-align:center;font-size:13px;line-height:1.6;color:#57534E">You're getting this because you have a Haply account.<br><a href="${off}" style="color:#57534E">Turn off these emails</a></p>
+<p style="max-width:480px;margin:20px auto 0;text-align:center;font-size:13px;line-height:1.6;color:#57534E">You're getting this because you have a Freshly account.<br><a href="${off}" style="color:#57534E">Turn off these emails</a></p>
 </body></html>`;
-  const text = `${line}\n\nOpen Haply: ${SITE}/\n\nYou're getting this because you have a Haply account.\nTurn off these emails: ${off}\n`;
+  const text = `${line}\n\nOpen Freshly: ${SITE}/\n\nYou're getting this because you have a Freshly account.\nTurn off these emails: ${off}\n`;
   return { subject, html, text };
 }
 

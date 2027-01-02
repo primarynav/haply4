@@ -145,7 +145,7 @@ export function IdentityLink({ h, target, style, children }: { h: H; target: Pro
               </div>
               <div style={{ fontSize: 14, color: 'var(--text-quiet)', display: 'flex', alignItems: 'center', gap: 4 }}>
                 {identity.status === 'ready' && identity.divorceVerified && <Ic name="verified" fill size={12} color="var(--good)" />}
-                {identity.status === 'ready' ? (identity.divorceVerified ? 'Verified' : 'Not verified') : 'Haply member'}
+                {identity.status === 'ready' ? (identity.divorceVerified ? 'Verified' : 'Not verified') : 'Freshly member'}
                 {identity.city ? ` · ${identity.city}` : ''}
               </div>
             </div>

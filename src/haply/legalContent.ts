@@ -46,8 +46,8 @@ export const LEGAL_LAST_UPDATED = 'December 2026';
 
 export const TERMS_OF_SERVICE: LegalSection[] = [
   {
-    heading: 'Who can use Haply',
-    body: 'Haply is for people 21 or older who are divorced or legally separated. You confirm this when you join. Some areas of Haply (dating, and any feature carrying a "Verified" badge) may require additional confirmation, including uploading a document as described in our divorce-verification consent, before they unlock.'
+    heading: 'Who can use Freshly',
+    body: 'Freshly is for people 21 or older who are divorced or legally separated. You confirm this when you join. Some areas of Freshly (dating, and any feature carrying a "Verified" badge) may require additional confirmation, including uploading a document as described in our divorce-verification consent, before they unlock.'
   },
   {
     heading: 'Your account',
@@ -55,15 +55,15 @@ export const TERMS_OF_SERVICE: LegalSection[] = [
   },
   {
     heading: 'Community conduct',
-    body: 'Haply is a community for people navigating divorce or separation. Harassment, hate speech, solicitation, impersonation, and sharing another member\'s contact information without consent are not allowed. We may remove content, suspend, or terminate accounts that violate this, with or without notice, at our discretion.'
+    body: 'Freshly is a community for people navigating divorce or separation. Harassment, hate speech, solicitation, impersonation, and sharing another member\'s contact information without consent are not allowed. We may remove content, suspend, or terminate accounts that violate this, with or without notice, at our discretion.'
   },
   {
     heading: 'What a "Verified" badge does and does not mean',
-    body: 'Haply offers an optional feature where you may submit details about your divorce or legal separation, along with a photo or scan of your decree or certificate of dissolution, for review. A "Verified" badge means one narrow thing: an automated review found that the document a member uploaded appeared to be a divorce decree or certificate of dissolution and was consistent with the details that member typed in. It does NOT mean we confirmed the member\'s identity, that the document is authentic or was checked against any court record, that the member is currently single or unmarried, or that the member is safe to meet. We do not confirm that the person holding the account is the person named on the document. Treat a badge as one small signal among many, never as a substitute for your own judgment.'
+    body: 'Freshly offers an optional feature where you may submit details about your divorce or legal separation, along with a photo or scan of your decree or certificate of dissolution, for review. A "Verified" badge means one narrow thing: an automated review found that the document a member uploaded appeared to be a divorce decree or certificate of dissolution and was consistent with the details that member typed in. It does NOT mean we confirmed the member\'s identity, that the document is authentic or was checked against any court record, that the member is currently single or unmarried, or that the member is safe to meet. We do not confirm that the person holding the account is the person named on the document. Treat a badge as one small signal among many, never as a substitute for your own judgment.'
   },
   {
     heading: 'We do not conduct criminal background screenings',
-    body: 'Haply does NOT conduct criminal background screenings, sex-offender registry checks, or identity checks on its members. Divorce verification is not a background check of any kind. It is not a consumer report or investigative consumer report, is not performed by a consumer reporting agency, and is not governed by the Fair Credit Reporting Act. Members who have committed crimes, including violent or sexual offenses, may be on this service, and a member displaying a "Verified" badge may be among them. Always meet in public, tell someone where you are going, and do not send money to anyone you have not met.'
+    body: 'Freshly does NOT conduct criminal background screenings, sex-offender registry checks, or identity checks on its members. Divorce verification is not a background check of any kind. It is not a consumer report or investigative consumer report, is not performed by a consumer reporting agency, and is not governed by the Fair Credit Reporting Act. Members who have committed crimes, including violent or sexual offenses, may be on this service, and a member displaying a "Verified" badge may be among them. Always meet in public, tell someone where you are going, and do not send money to anyone you have not met.'
   },
   {
     heading: 'Automated decisions and your right to human review',
@@ -71,15 +71,15 @@ export const TERMS_OF_SERVICE: LegalSection[] = [
   },
   {
     heading: 'No warranty',
-    body: 'Haply is provided "as is." We do not guarantee compatibility with any other member, the accuracy of any member\'s claims (verified or not), or that the service will be uninterrupted or error-free.'
+    body: 'Freshly is provided "as is." We do not guarantee compatibility with any other member, the accuracy of any member\'s claims (verified or not), or that the service will be uninterrupted or error-free.'
   },
   {
     heading: 'You are responsible for your own safety',
-    body: 'Haply does not screen members for criminal history and does not vet anyone for safety. You are solely responsible for your interactions with other members, online and in person. You assume all risk of communicating with, and meeting, anyone you encounter through Haply. Never send money, share financial account details, or share identifying documents with another member — no legitimate member will ask. Report concerning behavior to us, and report anything criminal to law enforcement.'
+    body: 'Freshly does not screen members for criminal history and does not vet anyone for safety. You are solely responsible for your interactions with other members, online and in person. You assume all risk of communicating with, and meeting, anyone you encounter through Freshly. Never send money, share financial account details, or share identifying documents with another member — no legitimate member will ask. Report concerning behavior to us, and report anything criminal to law enforcement.'
   },
   {
     heading: 'Limitation of liability',
-    body: "To the fullest extent permitted by law, Haply and its operators are not liable for indirect, incidental, special, or consequential damages arising from your use of the service, your interactions with other members whether online or in person, any member's conduct, or your reliance on a verification badge or any other member's statements. Our total liability for any claim is limited to the greater of the amount you paid us in the 12 months before the claim arose, or one hundred U.S. dollars. Some jurisdictions do not allow these limits, so parts of this section may not apply to you, and nothing here limits liability that cannot be limited by law."
+    body: "To the fullest extent permitted by law, Freshly and its operators are not liable for indirect, incidental, special, or consequential damages arising from your use of the service, your interactions with other members whether online or in person, any member's conduct, or your reliance on a verification badge or any other member's statements. Our total liability for any claim is limited to the greater of the amount you paid us in the 12 months before the claim arose, or one hundred U.S. dollars. Some jurisdictions do not allow these limits, so parts of this section may not apply to you, and nothing here limits liability that cannot be limited by law."
   },
   {
     heading: 'Changes',
@@ -94,7 +94,7 @@ export const PRIVACY_POLICY: LegalSection[] = [
   },
   {
     heading: 'How AI is used',
-    body: "Haply uses Anthropic's Claude API to: (1) help you draft your profile intro from a conversation, (2) review a divorce-verification submission by comparing the document you upload against what you entered, and (3) power a support conversation if a verification result needs follow-up. Submitted verification documents and conversation content are sent to Anthropic for this processing under its API terms; Anthropic does not use this data to train its models under those terms. We do not use your data to train our own models."
+    body: "Freshly uses Anthropic's Claude API to: (1) help you draft your profile intro from a conversation, (2) review a divorce-verification submission by comparing the document you upload against what you entered, and (3) power a support conversation if a verification result needs follow-up. Submitted verification documents and conversation content are sent to Anthropic for this processing under its API terms; Anthropic does not use this data to train its models under those terms. We do not use your data to train our own models."
   },
   {
     heading: 'Emails we send',

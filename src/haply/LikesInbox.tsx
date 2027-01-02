@@ -46,7 +46,7 @@ export function LikesInbox({ h }: { h: H }) {
         </div>
         <p style={{ color: 'var(--text)', fontSize: 15, lineHeight: 1.6, margin: '0 0 16px' }}>
           {count === 1 ? 'They have' : "They've"} already said yes.{' '}
-          {isNative ? 'Like them back in Discover and you match.' : 'Haply Plus shows you who, so you can decide rather than wait to be found.'}
+          {isNative ? 'Like them back in Discover and you match.' : 'Freshly Plus shows you who, so you can decide rather than wait to be found.'}
         </p>
         {/* The stores don't allow an outside payment button in an app. */}
         {!isNative && <Upgrade h={h} />}
@@ -130,7 +130,7 @@ function Upgrade({ h }: { h: H }) {
   if (!clientId || !planId) {
     return (
       <p style={{ background: 'var(--cream)', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: 'var(--text)', margin: 0, lineHeight: 1.55 }}>
-        Haply Plus isn't open for sign-ups yet. Nothing is charged and nothing is stored — we'll say so here when it is.
+        Freshly Plus isn't open for sign-ups yet. Nothing is charged and nothing is stored — we'll say so here when it is.
       </p>
     );
   }

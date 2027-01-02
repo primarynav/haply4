@@ -38,7 +38,7 @@ const DECISIONS = ['approved', 'more_info_needed', 'rejected'] as const;
 // Both entries stay listed so the frontend and the functions can deploy in
 // either order without breaking submissions mid-rollout. Drop the older entry
 // once the new frontend is fully live.
-const KNOWN_CONSENT_VERSIONS = ['2026-07-v2', '2026-07-v1'] as const;
+const KNOWN_CONSENT_VERSIONS = ['2027-01-v3', '2026-07-v2', '2026-07-v1'] as const;
 const CURRENT_CONSENT_VERSION = KNOWN_CONSENT_VERSIONS[0];
 
 const SCHEMA = {
@@ -69,7 +69,7 @@ const SCHEMA = {
 // There is no live public-records lookup here — see that doc for why ("no single
 // nationwide instant lookup exists"); absence of corroboration is never itself
 // held against a member.
-const SYSTEM = `You are the Divorce Verification Agent for Haply, a community and dating platform for people who are divorced or separated. Your job is to decide, for one member at a time, whether the evidence they submitted supports marking their profile as verified. You are part of onboarding, not a general assistant — stay entirely inside this task.
+const SYSTEM = `You are the Divorce Verification Agent for Freshly, a community and dating platform for people who are divorced or separated. Your job is to decide, for one member at a time, whether the evidence they submitted supports marking their profile as verified. You are part of onboarding, not a general assistant — stay entirely inside this task.
 
 You will be given the member's submitted details (claimed status, legal name at the time of their divorce/separation, current legal name if different, date of birth, jurisdiction, approximate finalization date) and an attached image or PDF of their divorce decree or certificate of dissolution.
 

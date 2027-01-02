@@ -31,7 +31,7 @@ function OutOfArea({ h }: { h: H }) {
                 <h1 style={{ fontFamily: serif, fontSize: 26, fontWeight: 600, margin: 0 }}>You're on the list</h1>
               </div>
               <p style={{ color: 'var(--text)', fontSize: 15, lineHeight: 1.6, margin: 0 }}>
-                We'll email you the moment Haply opens near you. We open a new city when enough people there are waiting — so you've just made yours more
+                We'll email you the moment Freshly opens near you. We open a new city when enough people there are waiting — so you've just made yours more
                 likely.
               </p>
             </>

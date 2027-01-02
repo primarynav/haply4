@@ -184,7 +184,7 @@ export function DivorceVerification({ h }: { h: H }) {
         </div>
         <button role="checkbox" aria-checked={consentAi} onClick={() => setConsentAi(!consentAi)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0, marginBottom: 10, width: '100%' }}>
           <Ic name={consentAi ? 'check_circle' : 'radio_button_unchecked'} fill={consentAi} size={19} color={consentAi ? 'var(--good)' : 'var(--faint)'} style={{ marginTop: 1, flexShrink: 0 }} />
-          <span style={{ fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.5 }}>I consent to Haply using AI to review the details and document I submit, and I understand no person reviews it first.</span>
+          <span style={{ fontSize: 14, color: 'var(--ink-soft)', lineHeight: 1.5 }}>I consent to Freshly using AI to review the details and document I submit, and I understand no person reviews it first.</span>
         </button>
         <button role="checkbox" aria-checked={consentBadge} onClick={() => setConsentBadge(!consentBadge)} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'none', border: 'none', cursor: 'pointer', textAlign: 'left', padding: 0, marginBottom: 10, width: '100%' }}>
           <Ic name={consentBadge ? 'check_circle' : 'radio_button_unchecked'} fill={consentBadge} size={19} color={consentBadge ? 'var(--good)' : 'var(--faint)'} style={{ marginTop: 1, flexShrink: 0 }} />

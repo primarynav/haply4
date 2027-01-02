@@ -26,16 +26,19 @@ export function Ic({ name, fill, size, color, style }: { name: string; fill?: bo
   );
 }
 
-/** Haply heart-with-smile logo mark. */
-export function Logo({ size, color }: { size: number; color: string }) {
+/** The Freshly mark: an f on green with a yellow dot. Its colours are fixed on purpose. */
+export function Logo({ size }: { size: number; color: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" style={{ color }}>
-      <path d="M12 6c-2-4-8-2-8 2s8 10 8 10 8-6 8-10-6-6-8-2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-      <path d="M6 20c0 0 3-1 6-1s6 1 6 1" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    <svg width={size * 1.15} height={size * 1.15} viewBox="0 0 100 100" fill="none" style={{ flex: 'none' }}>
+      <rect width="100" height="100" rx="22" fill="#398446" />
+      <path d="M43 76 V42 C43 29 51 23 63 25.5" stroke="#FFFFFF" strokeWidth="9" strokeLinecap="round" />
+      <path d="M29 48 H58" stroke="#FFFFFF" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="74" cy="48" r="6.5" fill="#FFD65C" />
     </svg>
   );
 }
 
+export const brand = "Figtree,system-ui,sans-serif";
 export const serif = "'Source Serif 4',Georgia,serif";
 
 /**

@@ -1045,7 +1045,7 @@ export default function HaplyApp() {
           setAuthType('login');
           showToast('Almost there. Check your email to confirm your account, then log in');
         } else if (r.user) {
-          await enterAsUser(r.user, { toast: `Welcome to Haply, ${r.user.name}! Your account is ready` });
+          await enterAsUser(r.user, { toast: `Welcome to Freshly, ${r.user.name}! Your account is ready` });
         }
       } else {
         const r = await signInEmail(authEmail.trim(), authPassword);

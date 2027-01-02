@@ -42,8 +42,8 @@ function staticSite(outDir: string): Plugin {
       // /switch is an app screen people search for. Falling through to 404.html
       // showed it, but with a "not found" status that search engines drop.
       const html = fs.readFileSync(index, 'utf8');
-      const title = 'Is Your Dating Site Closing? A New Home for Divorced Singles | Haply';
-      const about = 'If EliteSingles, SilverSingles or another dating site you used has closed, Haply is a free community for divorced and legally separated people, 21+.';
+      const title = 'Is Your Dating Site Closing? A New Home for Divorced Singles | Freshly';
+      const about = 'If EliteSingles, SilverSingles or another dating site you used has closed, Freshly is a free community for divorced and legally separated people, 21+.';
       const page = html
         .replace(/<title>.*?<\/title>/s, `<title>${title}</title>`)
         .replace(/(<meta name="description" content=")[^"]*/, `$1${about}`)
