@@ -4,11 +4,11 @@ import { generatedAvatarDataUri } from './avatars';
 import { getEmailAlerts, REPORT_REASONS, setEmailAlerts, unsubscribeAlerts, updatePassword, type ReportReason, type ReportTarget } from './backend';
 import { Ic, serif } from './ui';
 
-const input: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: '#FAF7F4', border: '1.5px solid #EDE6DF', borderRadius: 12, padding: '12px 14px', fontSize: 16, outline: 'none', fontFamily: 'inherit' };
+const input: React.CSSProperties = { width: '100%', boxSizing: 'border-box', background: 'var(--cream)', border: '1.5px solid var(--line)', borderRadius: 12, padding: '12px 14px', fontSize: 16, outline: 'none', fontFamily: 'inherit' };
 const label: React.CSSProperties = { fontSize: 14, fontWeight: 600, display: 'block', marginBottom: 6 };
-const primary = (off?: boolean): React.CSSProperties => ({ width: '100%', background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: 13, fontSize: 16, fontWeight: 600, cursor: off ? 'default' : 'pointer', opacity: off ? 0.6 : 1 });
-const quiet: React.CSSProperties = { width: '100%', background: 'transparent', color: '#57534E', border: 'none', padding: 10, fontSize: 14, fontWeight: 600, cursor: 'pointer' };
-const errStyle: React.CSSProperties = { fontSize: 14, color: '#dc2626', margin: 0 };
+const primary = (off?: boolean): React.CSSProperties => ({ width: '100%', background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 999, padding: 13, fontSize: 16, fontWeight: 600, cursor: off ? 'default' : 'pointer', opacity: off ? 0.6 : 1 });
+const quiet: React.CSSProperties = { width: '100%', background: 'transparent', color: 'var(--text)', border: 'none', padding: 10, fontSize: 14, fontWeight: 600, cursor: 'pointer' };
+const errStyle: React.CSSProperties = { fontSize: 14, color: 'var(--danger)', margin: 0 };
 
 function Sheet({ title, onClose, children, z = 160 }: { title: string; onClose?: () => void; children: React.ReactNode; z?: number }) {
   useEffect(() => {
@@ -21,7 +21,7 @@ function Sheet({ title, onClose, children, z = 160 }: { title: string; onClose?:
     <div className="overlay" role="dialog" aria-modal="true" aria-label={title} style={{ position: 'fixed', inset: 0, background: 'rgba(28,25,23,0.6)', zIndex: z, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
       <div style={{ background: '#fff', borderRadius: 20, width: '100%', maxWidth: 480, maxHeight: 'var(--sheet-h)', overflowY: 'auto', padding: 26, position: 'relative' }}>
         {onClose && (
-          <button onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: 14, right: 14, background: 'none', border: 'none', cursor: 'pointer', color: '#6B645E', padding: 6, display: 'flex' }}>
+          <button onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: 14, right: 14, background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-quiet)', padding: 6, display: 'flex' }}>
             <Ic name="close" size={22} />
           </button>
         )}
@@ -36,7 +36,7 @@ function Choice<T extends string>({ value, options, onPick }: { value?: T; optio
   return (
     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
       {options.map(([v, text]) => (
-        <button key={v} type="button" aria-pressed={value === v} onClick={() => onPick(v)} style={{ flex: '1 1 90px', padding: 12, borderRadius: 12, fontSize: 15, cursor: 'pointer', background: value === v ? '#FFF1F2' : '#fff', color: value === v ? '#be123c' : '#44403C', border: `2px solid ${value === v ? '#e11d48' : '#EDE6DF'}` }}>
+        <button key={v} type="button" aria-pressed={value === v} onClick={() => onPick(v)} style={{ flex: '1 1 90px', padding: 12, borderRadius: 12, fontSize: 15, cursor: 'pointer', background: value === v ? 'var(--brand-50)' : '#fff', color: value === v ? 'var(--brand-dark)' : 'var(--ink-soft)', border: `2px solid ${value === v ? 'var(--brand)' : 'var(--line)'}` }}>
           {text}
         </button>
       ))}
@@ -114,10 +114,10 @@ export function EditProfile({ h }: { h: H }) {
               if (problem) setErr(problem);
             }}
           />
-          <button type="button" disabled={photoBusy} onClick={() => file.current?.click()} style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+          <button type="button" disabled={photoBusy} onClick={() => file.current?.click()} style={{ background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 999, padding: '9px 16px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
             {photoBusy ? 'Uploading…' : h.myPhoto ? 'Change photo' : 'Add a photo'}
           </button>
-          <p style={{ fontSize: 14, color: '#6B645E', margin: '6px 0 0', lineHeight: 1.45 }}>
+          <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: '6px 0 0', lineHeight: 1.45 }}>
             {h.myPhoto?.moderation === 'pending'
               ? 'Waiting for review. Only you can see it until it is approved.'
               : h.myPhoto?.moderation === 'rejected'
@@ -129,7 +129,7 @@ export function EditProfile({ h }: { h: H }) {
       <div>
         <label style={label} htmlFor="ep-name">Name</label>
         <input id="ep-name" maxLength={80} style={input} value={name} onChange={(e) => setName(e.target.value)} />
-        <p style={{ fontSize: 14, color: '#6B645E', margin: '6px 0 0' }}>Other members only see your first name.</p>
+        <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: '6px 0 0' }}>Other members only see your first name.</p>
       </div>
       <div>
         <span style={label}>I am a</span>
@@ -183,8 +183,8 @@ export function TermsGate({ h }: { h: H }) {
         <span>I am 21 or older, I am divorced or legally separated, and I agree to the Terms of Service and Privacy Policy.</span>
       </label>
       <div style={{ display: 'flex', gap: 16 }}>
-        <button onClick={() => h.openLegal('terms')} style={{ background: 'none', border: 'none', padding: 0, color: '#be123c', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>Read the Terms</button>
-        <button onClick={() => h.openLegal('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: '#be123c', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>Read the Privacy Policy</button>
+        <button onClick={() => h.openLegal('terms')} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--brand-dark)', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>Read the Terms</button>
+        <button onClick={() => h.openLegal('privacy')} style={{ background: 'none', border: 'none', padding: 0, color: 'var(--brand-dark)', fontSize: 14, fontWeight: 600, textDecoration: 'underline', cursor: 'pointer' }}>Read the Privacy Policy</button>
       </div>
       {err && <p role="alert" style={errStyle}>{err}</p>}
       <button
@@ -256,7 +256,7 @@ export function ReportDialog({ h, target }: { h: H; target: ReportTarget }) {
         <input type="checkbox" checked={block} onChange={(e) => setBlock(e.target.checked)} style={{ width: 20, height: 20 }} />
         Also block {target.name}
       </label>
-      <p style={{ fontSize: 14, color: '#6B645E', margin: 0, lineHeight: 1.5 }}>
+      <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: 0, lineHeight: 1.5 }}>
         {target.name} won't be told who reported them.{target.matchId ? ' The reviewer will see the most recent messages in this conversation.' : ''} If you are in danger, call 911.
       </p>
       {err && <p role="alert" style={errStyle}>{err}</p>}
@@ -280,18 +280,18 @@ export function ReportDialog({ h, target }: { h: H; target: ReportTarget }) {
 /** Report, block and (in a chat) unmatch. */
 export function SafetyMenu({ h, target }: { h: H; target: ReportTarget }) {
   const [open, setOpen] = useState(false);
-  const item: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9, width: '100%', background: 'none', border: 'none', padding: '11px 14px', fontSize: 14.5, cursor: 'pointer', textAlign: 'left', color: '#44403C' };
+  const item: React.CSSProperties = { display: 'flex', alignItems: 'center', gap: 9, width: '100%', background: 'none', border: 'none', padding: '11px 14px', fontSize: 15, cursor: 'pointer', textAlign: 'left', color: 'var(--ink-soft)' };
   const run = (f: () => void) => () => {
     setOpen(false);
     f();
   };
   return (
     <span style={{ position: 'relative', display: 'inline-flex' }} onClick={(e) => e.stopPropagation()}>
-      <button onClick={() => setOpen((o) => !o)} aria-label={`Safety options for ${target.name}`} aria-expanded={open} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#6B645E', padding: 6, display: 'flex' }}>
+      <button onClick={() => setOpen((o) => !o)} aria-label={`Safety options for ${target.name}`} aria-expanded={open} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-quiet)', padding: 6, display: 'flex' }}>
         <Ic name="more_vert" size={21} />
       </button>
       {open && (
-        <span style={{ position: 'absolute', top: '100%', right: 0, zIndex: 40, background: '#fff', border: '1px solid #EDE6DF', borderRadius: 12, boxShadow: '0 10px 28px rgba(33,29,26,0.18)', width: 190, overflow: 'hidden', display: 'block' }}>
+        <span style={{ position: 'absolute', top: '100%', right: 0, zIndex: 40, background: '#fff', border: '1px solid var(--line)', borderRadius: 12, boxShadow: '0 10px 28px rgba(33,29,26,0.18)', width: 190, overflow: 'hidden', display: 'block' }}>
           <button style={item} onClick={run(() => h.openReport(target))}><Ic name="flag" size={18} />Report</button>
           <button style={item} onClick={run(() => window.confirm(`Block ${target.name}? You won't see each other again.`) && void h.blockMember(target))}><Ic name="block" size={18} />Block</button>
           {target.matchId && (
@@ -317,7 +317,7 @@ export function EmailAlerts() {
   }, []);
   if (on === null) return null;
   return (
-    <div style={{ borderTop: '1px solid #EDE6DF', paddingTop: 18 }}>
+    <div style={{ borderTop: '1px solid var(--line)', paddingTop: 18 }}>
       <label style={{ display: 'flex', gap: 12, alignItems: 'flex-start', cursor: 'pointer' }}>
         <input
           type="checkbox"
@@ -339,7 +339,7 @@ export function EmailAlerts() {
         />
         <span>
           <span style={{ display: 'block', fontSize: 15, fontWeight: 600 }}>Email me about matches and messages</span>
-          <span style={{ display: 'block', fontSize: 14, color: '#57534E', marginTop: 3, lineHeight: 1.5 }}>The emails never include names or what anyone wrote.</span>
+          <span style={{ display: 'block', fontSize: 14, color: 'var(--text)', marginTop: 3, lineHeight: 1.5 }}>The emails never include names or what anyone wrote.</span>
         </span>
       </label>
       {err && <p role="alert" style={{ ...errStyle, marginTop: 8 }}>{err}</p>}
@@ -396,7 +396,7 @@ export function DeleteAccount({ h }: { h: H }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   return (
-    <div style={{ borderTop: '1px solid #EDE6DF', paddingTop: 18 }}>
+    <div style={{ borderTop: '1px solid var(--line)', paddingTop: 18 }}>
       <button onClick={() => setOpen(true)} style={{ background: 'none', border: 'none', padding: 0, color: '#b91c1c', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>Delete my account</button>
       {open && (
         <Sheet title="Delete your account" onClose={() => setOpen(false)}>

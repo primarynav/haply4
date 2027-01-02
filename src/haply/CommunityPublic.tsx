@@ -35,9 +35,9 @@ export function CatPills({ h, small }: { h: H; small?: boolean }) {
               fontWeight: 500,
               cursor: 'pointer',
               transition: 'all .15s',
-              background: on ? '#211D1A' : '#fff',
-              color: on ? '#fff' : '#44403C',
-              border: on ? '1px solid #211D1A' : '1px solid #D6CCC2'
+              background: on ? 'var(--ink)' : '#fff',
+              color: on ? '#fff' : 'var(--ink-soft)',
+              border: on ? '1px solid var(--ink)' : '1px solid var(--line-strong)'
             }}
           >
             {c}
@@ -54,7 +54,7 @@ export function SortToggle({ h }: { h: H }) {
     { key: 'new' as const, label: 'New', icon: 'schedule' }
   ];
   return (
-    <div style={{ display: 'flex', gap: 4, background: '#F0E9E2', borderRadius: 999, padding: 4, flexShrink: 0 }}>
+    <div style={{ display: 'flex', gap: 4, background: 'var(--sand)', borderRadius: 999, padding: 4, flexShrink: 0 }}>
       {options.map((o) => {
         const on = h.commSort === o.key;
         return (
@@ -72,7 +72,7 @@ export function SortToggle({ h }: { h: H }) {
               fontWeight: 600,
               cursor: 'pointer',
               background: on ? '#fff' : 'transparent',
-              color: on ? '#211D1A' : '#6B645E',
+              color: on ? 'var(--ink)' : 'var(--text-quiet)',
               boxShadow: on ? '0 1px 3px rgba(33,29,26,0.12)' : 'none'
             }}
           >
@@ -92,30 +92,30 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
   const list = (h.comments[post.id] || []).filter((c) => !h.blocked.includes(c.userId));
   const nameBlock = (
     <>
-      <img src={av.src} alt={post.name} style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, background: '#F0E9E2' }} />
+      <img src={av.src} alt={post.name} style={{ width: 40, height: 40, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, background: 'var(--sand)' }} />
       <div>
         {/* No verification badge here: a post card has no authenticated identity
             loaded, and seeded posts have no account at all. The hover card and
             profile page show the real badge once identity resolves — showing a
             check on every author would assert a verification nobody performed. */}
-        <div style={{ fontSize: 15, fontWeight: 600, color: '#211D1A', display: 'flex', alignItems: 'center', gap: 5 }}>{post.name}</div>
-        <div style={{ fontSize: 14, color: '#6B645E' }}>{post.time}</div>
+        <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 5 }}>{post.name}</div>
+        <div style={{ fontSize: 14, color: 'var(--text-quiet)' }}>{post.time}</div>
       </div>
     </>
   );
   return (
-    <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 16, display: 'flex' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '18px 10px', width: 48, flexShrink: 0, borderRight: '1px solid #F0E9E2' }}>
+    <div style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 16, display: 'flex' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '18px 10px', width: 48, flexShrink: 0, borderRight: '1px solid var(--sand)' }}>
         <button
           onClick={() => h.togglePostLike(post.id)}
           title="Upvote"
           aria-label={`Upvote ${post.title}`}
           aria-pressed={liked}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 8, display: 'flex', color: liked ? '#e11d48' : '#A8A29E' }}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 8, display: 'flex', color: liked ? 'var(--brand)' : 'var(--faint)' }}
         >
           <Ic name="arrow_upward" fill={liked} size={22} />
         </button>
-        <span style={{ fontSize: 14, fontWeight: 700, color: liked ? '#e11d48' : '#44403C' }}>{post.likes + (liked ? 1 : 0)}</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: liked ? 'var(--brand)' : 'var(--ink-soft)' }}>{post.likes + (liked ? 1 : 0)}</span>
       </div>
       <div style={{ flex: 1, minWidth: 0, padding: '20px 24px 20px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
@@ -128,18 +128,18 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
           )}
           {post.userId && post.userId !== h.user?.id && <SafetyMenu h={h} target={{ id: post.userId, name: post.name, postId: post.id }} />}
         </div>
-        <h3 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 6px', color: '#211D1A' }}>{post.title}</h3>
+        <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 6px', color: 'var(--ink)' }}>{post.title}</h2>
         {/* Short posts were saved with this filler as their body. */}
-        {post.body && post.body !== 'Posted to the Haply community.' && <p style={{ fontSize: 15, color: '#44403C', margin: '0 0 14px', lineHeight: 1.6, overflowWrap: 'anywhere' }}>{post.body}</p>}
+        {post.body && post.body !== 'Posted to the Haply community.' && <p style={{ fontSize: 15, color: 'var(--ink-soft)', margin: '0 0 14px', lineHeight: 1.6, overflowWrap: 'anywhere' }}>{post.body}</p>}
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
-          <button onClick={() => h.toggleComments(post.id)} aria-expanded={open} aria-label={`${post.comments} ${post.comments === 1 ? 'reply' : 'replies'}`} style={{ minHeight: 36, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#6B645E', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
+          <button onClick={() => h.toggleComments(post.id)} aria-expanded={open} aria-label={`${post.comments} ${post.comments === 1 ? 'reply' : 'replies'}`} style={{ minHeight: 36, display: 'flex', alignItems: 'center', gap: 6, fontSize: 14, color: 'var(--text-quiet)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
             <Ic name="chat_bubble" size={18} />
             {post.comments}
           </button>
-          <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', background: '#FFF1F2', color: '#be123c', fontSize: 14, fontWeight: 600, padding: '4px 12px', borderRadius: 999 }}>{post.cat}</span>
+          <span style={{ marginLeft: 'auto', whiteSpace: 'nowrap', background: 'var(--brand-50)', color: 'var(--brand-dark)', fontSize: 14, fontWeight: 600, padding: '4px 12px', borderRadius: 999 }}>{post.cat}</span>
         </div>
         {open && (
-        <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #F0E9E2', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid var(--sand)', display: 'flex', flexDirection: 'column', gap: 12 }}>
           {list.map((c) => {
             const cav = generatedAvatarDataUri(c.userId, c.name.charAt(0));
             return (
@@ -147,24 +147,24 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
                 <IdentityLink h={h} target={{ kind: 'member', uid: c.userId, name: c.name }} style={{ flexShrink: 0 }}>
                   <img src={cav} alt={c.name} style={{ width: 30, height: 30, borderRadius: '50%' }} />
                 </IdentityLink>
-                <div style={{ background: '#FAF7F4', borderRadius: 12, padding: '8px 12px', flex: 1 }}>
+                <div style={{ background: 'var(--cream)', borderRadius: 12, padding: '8px 12px', flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
                     <IdentityLink h={h} target={{ kind: 'member', uid: c.userId, name: c.name }}>
                       <span style={{ fontSize: 14, fontWeight: 600 }}>{c.name}</span>
                     </IdentityLink>
-                    <span style={{ fontSize: 14, color: '#6B645E' }}>{c.time}</span>
+                    <span style={{ fontSize: 14, color: 'var(--text-quiet)' }}>{c.time}</span>
                     {h.user && c.userId !== h.user.id && (
                       <span style={{ marginLeft: 'auto' }}>
                         <SafetyMenu h={h} target={{ id: c.userId, name: c.name, commentId: c.id }} />
                       </span>
                     )}
                   </div>
-                  <p style={{ fontSize: 14, color: '#44403C', margin: '2px 0 0', lineHeight: 1.5 }}>{c.body}</p>
+                  <p style={{ fontSize: 14, color: 'var(--ink-soft)', margin: '2px 0 0', lineHeight: 1.5 }}>{c.body}</p>
                 </div>
               </div>
             );
           })}
-          {list.length === 0 && <p style={{ fontSize: 14, color: '#6B645E', margin: 0 }}>No replies yet — be the first.</p>}
+          {list.length === 0 && <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: 0 }}>No replies yet. Yours could be the first.</p>}
           {h.user ? (
             <div style={{ display: 'flex', gap: 10 }}>
               <img src={generatedAvatarDataUri(h.user.id || h.userName, h.userInitial)} alt="" style={{ width: 30, height: 30, borderRadius: '50%', flexShrink: 0 }} />
@@ -178,15 +178,15 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
                   if (e.key === 'Enter') h.submitComment(post.id);
                 }}
                 className="fcb-rose"
-                style={{ flex: 1, minWidth: 0, border: '1px solid #EDE6DF', borderRadius: 999, padding: '8px 14px', fontSize: 14, outline: 'none', background: '#FAF7F4' }}
+                style={{ flex: 1, minWidth: 0, border: '1px solid var(--line)', borderRadius: 999, padding: '8px 14px', fontSize: 14, outline: 'none', background: 'var(--cream)' }}
               />
-              <button onClick={() => h.submitComment(post.id)} aria-label="Send reply" className="hvb-rosedeep" style={{ width: 38, height: 38, flexShrink: 0, background: '#e11d48', color: '#fff', border: 'none', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <button onClick={() => h.submitComment(post.id)} aria-label="Send reply" className="hvb-rosedeep" style={{ width: 38, height: 38, flexShrink: 0, background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: '50%', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Ic name="send" size={17} />
               </button>
             </div>
           ) : (
-            <p style={{ fontSize: 14, color: '#6B645E', margin: 0 }}>
-              <button onClick={h.goGetStarted} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#be123c', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 14 }}>
+            <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: 0 }}>
+              <button onClick={h.goGetStarted} className="hvc-rose" style={{ background: 'none', border: 'none', color: 'var(--brand-dark)', fontWeight: 600, cursor: 'pointer', padding: 0, fontSize: 14 }}>
                 Join free
               </button>{' '}
               to reply.
@@ -201,19 +201,19 @@ export function PostCard({ post, h }: { post: Post; h: H }) {
 
 export function Composer({ h, dash }: { h: H; dash?: boolean }) {
   return (
-    <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 16, padding: 16, marginBottom: dash ? 20 : 24 }}>
+    <div style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 16, padding: 16, marginBottom: dash ? 20 : 24 }}>
       <div style={{ display: 'flex', gap: 12 }}>
         <img src={generatedAvatarDataUri(h.user?.id || h.userName, h.userInitial)} alt="" style={{ width: 40, height: 40, borderRadius: '50%', flexShrink: 0 }} />
         <textarea
-          placeholder={dash ? "What's on your mind? The community's listening…" : 'Share something with the community...'}
+          placeholder={dash ? "What's on your mind?" : 'What’s on your mind?'}
           value={h.postDraft}
           onChange={(e) => h.setPostDraft(e.target.value)}
           className="fcb-rose"
-          style={{ flex: 1, border: '1px solid #EDE6DF', borderRadius: 10, padding: '10px 12px', fontSize: 15, resize: 'none', minHeight: dash ? 56 : 60, outline: 'none', background: '#FAF7F4' }}
+          style={{ flex: 1, border: '1px solid var(--line)', borderRadius: 10, padding: '10px 12px', fontSize: 15, resize: 'none', minHeight: dash ? 56 : 60, outline: 'none', background: 'var(--cream)' }}
         />
       </div>
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 10 }}>
-        <button onClick={h.submitPost} className="hvb-rosedeep" style={{ background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: dash ? '8px 20px' : '9px 22px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
+        <button onClick={h.submitPost} className="hvb-rosedeep" style={{ background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 999, padding: dash ? '8px 20px' : '9px 22px', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}>
           Post
         </button>
       </div>
@@ -223,23 +223,23 @@ export function Composer({ h, dash }: { h: H; dash?: boolean }) {
 
 export function CommunityPublic({ h }: { h: H }) {
   return (
-    <div style={{ minHeight: 'var(--app-h)', background: '#FAF7F4' }}>
-      <div style={{ background: '#FAF7F4', borderBottom: '1px solid #EDE6DF', position: 'sticky', top: 0, zIndex: 50 }}>
+    <div style={{ minHeight: 'var(--app-h)', background: 'var(--cream)' }}>
+      <header style={{ background: 'var(--cream)', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0, zIndex: 50 }}>
         <div style={{ maxWidth: 1200, margin: '0 auto', padding: '0 clamp(16px,4vw,32px)', display: 'flex', alignItems: 'center', gap: 16, height: 64 }}>
-          <button onClick={h.goBackFromCommunity} className="hvc-rose" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: '#57534E', fontSize: 15, cursor: 'pointer', padding: 0 }}>
+          <button onClick={h.goBackFromCommunity} className="hvc-rose" style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: 'var(--text)', fontSize: 15, cursor: 'pointer', padding: 0 }}>
             <Ic name="arrow_back" size={20} />
             <span>Back</span>
           </button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginLeft: 8 }}>
-            <Logo size={26} color="#e11d48" />
+            <Logo size={26} color="var(--brand)" />
             <div>
               <h1 style={{ fontFamily: serif, fontSize: 18, fontWeight: 700, margin: 0 }}>Haply Community</h1>
-              <p style={{ fontSize: 14, color: '#6B645E', margin: 0 }}>The divorced dating community</p>
+              <p style={{ fontSize: 14, color: 'var(--text-quiet)', margin: 0 }}>Divorced. Not done.</p>
             </div>
           </div>
         </div>
-      </div>
-      <div style={{ maxWidth: 760, margin: '0 auto', padding: '36px clamp(16px,4vw,32px)' }}>
+      </header>
+      <main style={{ maxWidth: 760, margin: '0 auto', padding: '36px clamp(16px,4vw,32px)' }}>
         <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <CatPills h={h} />
@@ -249,12 +249,12 @@ export function CommunityPublic({ h }: { h: H }) {
         {h.user ? (
           <Composer h={h} />
         ) : (
-          <div style={{ background: '#fff', border: '1.5px dashed #FECDD3', borderRadius: 16, padding: '20px 24px', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+          <div style={{ background: '#fff', border: '1.5px dashed var(--brand-200)', borderRadius: 16, padding: '20px 24px', marginBottom: 24, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
             <div>
-              <h3 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 600 }}>Join the conversation</h3>
-              <p style={{ margin: 0, fontSize: 14, color: '#57534E' }}>Membership is free — verified divorced people only.</p>
+              <h2 style={{ margin: '0 0 4px', fontSize: 16, fontWeight: 600 }}>Want to reply?</h2>
+              <p style={{ margin: 0, fontSize: 14, color: 'var(--text)' }}>Join free. It's for people who are divorced or legally separated.</p>
             </div>
-            <button onClick={h.goGetStarted} className="hvb-rosedeep" style={{ background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 22px', fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
+            <button onClick={h.goGetStarted} className="hvb-rosedeep" style={{ background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 999, padding: '10px 22px', fontSize: 14, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap' }}>
               Join free
             </button>
           </div>
@@ -264,7 +264,7 @@ export function CommunityPublic({ h }: { h: H }) {
             <PostCard key={po.id} post={po} h={h} />
           ))}
         </div>
-      </div>
+      </main>
     </div>
   );
 }

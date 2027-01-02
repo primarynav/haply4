@@ -346,7 +346,7 @@ export default function HaplyApp() {
   const [page, setPage] = useState<Page>('home');
   const [dashTab, setDashTab] = useState<DashTab>('community');
   const [user, setUser] = useState<User | null>(null);
-  const [datingOn, setDatingOn] = useState(true);
+  const [datingOn, setDatingOn] = useState(false);
   const [communityOn, setCommunityOn] = useState(true);
 
   const [authOpen, setAuthOpen] = useState(false);
@@ -396,7 +396,7 @@ export default function HaplyApp() {
   chatIdRef.current = chatId;
 
   const [aiMsgs, setAiMsgs] = useState<AiMsg[]>([
-    { from: 'ai', text: "Hi — I'm your matchmaker. Tell me about yourself and what you're looking for: your age, your city, kids, what you enjoy. I'll build your intro, save it to your profile, and use it to introduce you to members who fit. You can change anything just by telling me." }
+    { from: 'ai', text: "Hello. I’m your matchmaker. Tell me a little about yourself: your age, your city, whether you have kids and how you like to spend a free day. Then tell me who you’d like to meet. I’ll write a short intro for your profile and suggest members who fit. If I get something wrong, just say so." }
   ]);
   const [aiDraft, setAiDraft] = useState('');
   const [aiTyping, setAiTyping] = useState(false);
@@ -747,7 +747,7 @@ export default function HaplyApp() {
     // The likes insert policy refuses an unverified member, so without this the
     // click would come back as a generic save failure and tell them nothing.
     if (!isDemo(id) && !verification.divorceVerified) {
-      showToast('Verify your divorce to like and match — it takes a couple of minutes');
+      showToast('Confirm your divorce or separation first, then you can like people');
       setDashTab('profile');
       return;
     }
@@ -772,7 +772,7 @@ export default function HaplyApp() {
     void sendLikeAction(id, 'like').then((res) => {
       if (!res) {
         setLiked((l) => l.filter((x) => x !== id));
-        showToast("That didn't save — please try again.");
+        showToast("That didn't save. Please try again.");
         return;
       }
       matchCount.current = new Set(res.matches.map((m) => m.matchId));
@@ -797,7 +797,7 @@ export default function HaplyApp() {
     const text = chatDraft.trim();
     if (!id || !text) return;
     if (violatesLanguagePolicy(text)) {
-      showToast('Our safety bot flagged that wording — Haply runs on kindness. Please rephrase 💛');
+      showToast('Our safety check stopped that one. Could you put it another way?');
       return;
     }
     setConvos((c) => ({ ...c, [id]: [...(c[id] || []), { from: 'me', text, time: 'Just now' }] }));
@@ -815,7 +815,7 @@ export default function HaplyApp() {
           // Take it back out of the thread: leaving it there looks delivered.
           setConvos((c) => ({ ...c, [id]: (c[id] || []).filter((m) => !(m.from === 'me' && m.text === text && m.time === 'Just now')) }));
           setChatDraft(text);
-          showToast("That message didn't send — please try again.");
+          showToast("That didn't send. Please try again.");
           return;
         }
         void fetchMatches().then((rows) => rows && setMatchRows(rows));
@@ -849,7 +849,7 @@ export default function HaplyApp() {
     const text = aiDraft.trim();
     if (!text || aiTyping) return;
     if (violatesLanguagePolicy(text)) {
-      showToast('Our safety bot flagged that wording — Haply runs on kindness. Please rephrase 💛');
+      showToast('Our safety check stopped that one. Could you put it another way?');
       return;
     }
     const history: AiMsg[] = [...aiMsgs, { from: 'me', text, at: nowLabel() }];
@@ -908,7 +908,7 @@ export default function HaplyApp() {
     if (loaded === 'error') {
       // Going on without a profile would save blanks over a real one.
       setAuthError("We couldn't load your account. Please check your connection and try again.");
-      showToast("We couldn't load your account — please try again.");
+      showToast("We couldn't load your account. Please try again.");
       return;
     }
     const answers = recallSignup(u);
@@ -920,14 +920,17 @@ export default function HaplyApp() {
     const name = existing?.name || u.name;
     const stage = existing?.journey.stage ?? answers.stage ?? null;
     const metro = existing?.journey.metro ?? answers.metro ?? null;
-    const wantsDating = existing ? existing.datingOn : answers.intent !== 'community' && datingOpen(stage, metro);
+    // Off until someone asks for it. A row that exists but never got a stage is a
+    // signup still being finished, so the answers just given decide.
+    const fresh = !existing || (!existing.journey.stage && !!answers.intent);
+    const wantsDating = fresh ? (answers.intent === 'dating' || answers.intent === 'both') && datingOpen(stage, metro) : existing.datingOn;
 
     const saved =
       existing && !Object.keys(answers).length
         ? true
         : await saveProfile(u.id, name, profile, wantsDating, { intent: answers.intent, postal: answers.postal, metro, stage });
     if (!saved) {
-      showToast("We couldn't finish setting up your account — please try again.");
+      showToast("We couldn't finish setting up your account. Please try again.");
       return;
     }
     if (!existing && answers.intent && answers.intent !== 'community' && metro === METRO_OUTSIDE && answers.postal) void joinWaitlist(u.email, answers.postal, 'dating');
@@ -1040,14 +1043,14 @@ export default function HaplyApp() {
         else if (r.needsConfirm) {
           setAuthError('');
           setAuthType('login');
-          showToast('Almost there — check your email to confirm your account, then log in 💛');
+          showToast('Almost there. Check your email to confirm your account, then log in');
         } else if (r.user) {
-          await enterAsUser(r.user, { toast: `Welcome to Haply, ${r.user.name} — your free account is ready 💛` });
+          await enterAsUser(r.user, { toast: `Welcome to Haply, ${r.user.name}! Your account is ready` });
         }
       } else {
         const r = await signInEmail(authEmail.trim(), authPassword);
         if (r.error) setAuthError(r.error);
-        else if (r.user) await enterAsUser(r.user, { toast: `Welcome back, ${r.user.name}!` });
+        else if (r.user) await enterAsUser(r.user, { toast: `Good to see you, ${r.user.name}` });
       }
     } finally {
       emailFlowActive.current = false;
@@ -1057,7 +1060,7 @@ export default function HaplyApp() {
   const invite = async () => {
     if (await shareLink('A community for people who are divorced or separated.', INVITE_LINK)) return;
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(INVITE_LINK).catch(() => {});
-    showToast('Invite link copied — share it with someone starting over 💛');
+    showToast('Link copied. Send it to a friend');
   };
 
   const blockLocal = async (id: string): Promise<boolean> => {
@@ -1105,7 +1108,7 @@ export default function HaplyApp() {
       void signOutBackend();
       clearSession();
       nav('home');
-      showToast('You have been logged out');
+      showToast('You’re logged out');
     },
 
     gsIntent,
@@ -1183,7 +1186,7 @@ export default function HaplyApp() {
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
       void joinWaitlist(email, gsPostal).then((r) => {
         if (r.ok) setGsWaitlistDone(true);
-        else showToast("Couldn't save that just now — please try again.");
+        else showToast("That didn't save. Please try again.");
       });
     },
     gsJoinAnyway: () => {
@@ -1336,16 +1339,16 @@ export default function HaplyApp() {
     setDashTab,
     tabDiscover: () => {
       if (datingOn) setDashTab('discover');
-      else showToast("Dating is off — turn it on from your profile");
+      else showToast("Dating is off. You can turn it on in your profile");
     },
     tabAI: () => {
       if (datingOn) setDashTab('ai-match');
-      else showToast("Dating is off — turn it on from your profile");
+      else showToast("Dating is off. You can turn it on in your profile");
     },
     turnDatingOn: () => {
       setDatingOn(true);
       setDashTab('discover');
-      showToast('Dating is on — welcome to Discover 💛');
+      showToast('Dating is on. Take your time');
     },
     toggleDating: () => {
       const next = !datingOn;
@@ -1354,7 +1357,7 @@ export default function HaplyApp() {
         showToast('Dating is on. Verify your divorce so other members can see you');
         return;
       }
-      showToast(next ? "Dating is on — you're visible in Discover" : "Dating is off — you're hidden from Discover");
+      showToast(next ? "Dating is on. Members can find you in Discover" : "Dating is off. You're hidden from Discover");
     },
     toggleCommunity: () => {
       if (!user?.id) return;
@@ -1435,11 +1438,11 @@ export default function HaplyApp() {
     submitPost: () => {
       const text = postDraft.trim();
       if (!text) {
-        showToast('Write something first!');
+        showToast('Write something first');
         return;
       }
       if (violatesLanguagePolicy(text)) {
-        showToast('Our safety bot flagged that wording — Haply runs on kindness. Please rephrase 💛');
+        showToast('Our safety check stopped that one. Could you put it another way?');
         return;
       }
       const cat = commCat === 'All Topics' ? 'Divorce Support' : commCat;
@@ -1450,15 +1453,15 @@ export default function HaplyApp() {
         void createPost(user.id, user.name, cat, title, body).then((row) => {
           if (row) {
             setPosts((ps) => [row, ...ps.filter((p) => !p.time.startsWith('Sending'))]);
-            showToast('Posted to the community 💬');
+            showToast('Posted');
           } else {
             setPostDraft(text);
-            showToast("Couldn't post that right now — please try again.");
+            showToast("That didn't post. Please try again.");
           }
         });
       } else {
         setPosts((ps) => [{ id: Date.now(), name: 'You', cat, time: 'Just now', title, body, likes: 0, comments: 0 }, ...ps]);
-        showToast('Posted to the community 💬');
+        showToast('Posted');
       }
     },
 
@@ -1478,7 +1481,7 @@ export default function HaplyApp() {
       const text = (commentDrafts[postId] || '').trim();
       if (!text || !user?.id) return;
       if (violatesLanguagePolicy(text)) {
-        showToast('Our safety bot flagged that wording — Haply runs on kindness. Please rephrase 💛');
+        showToast('Our safety check stopped that one. Could you put it another way?');
         return;
       }
       setCommentDrafts((d) => ({ ...d, [postId]: '' }));
@@ -1488,7 +1491,7 @@ export default function HaplyApp() {
           setPosts((ps) => ps.map((p) => (p.id === postId ? { ...p, comments: p.comments + 1 } : p)));
         } else {
           setCommentDrafts((d) => ({ ...d, [postId]: d[postId] || text }));
-          showToast("Couldn't post your reply right now — please try again.");
+          showToast("Your reply didn't post. Please try again.");
         }
       });
     },
@@ -1510,7 +1513,7 @@ export default function HaplyApp() {
         void fetchLatestVerification(user.id).then(setLatestVerification);
         if (result.status === 'approved') {
           setVerification({ divorceVerified: true, divorceStatus: fields.statusClaimed, divorceVerifiedAt: new Date().toISOString() });
-          showToast("You're verified — your badge is now visible to other members 💛");
+          showToast("You're verified. Other members can see your badge");
         } else {
           setVerification((v) => ({ ...v, divorceVerified: false }));
         }
@@ -1555,7 +1558,7 @@ export default function HaplyApp() {
           is. Only ever rendered when the backend is not the production one. */}
       {IS_STAGING_BACKEND && (
         <div
-          style={{ position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, background: '#211D1A', color: '#FDE68A', fontSize: 14, fontWeight: 600, textAlign: 'center', padding: '6px 12px', letterSpacing: '0.02em' }}
+          style={{ pointerEvents: 'none', position: 'fixed', bottom: 0, left: 0, right: 0, zIndex: 9999, background: 'var(--ink)', color: 'var(--warn-line)', fontSize: 14, fontWeight: 600, textAlign: 'center', padding: '6px 12px', letterSpacing: '0.02em' }}
         >
           Staging — separate test database. Nothing here is real.
         </div>

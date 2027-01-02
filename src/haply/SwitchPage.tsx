@@ -20,7 +20,7 @@ import { Ic, Logo, serif } from './ui';
  * exactly what the launch-metro focus exists to solve.
  */
 
-const CHECK = ({ on }: { on: boolean }) => <Ic name={on ? 'check_circle' : 'remove'} fill={on} size={19} color={on ? '#16a34a' : '#D6CCC2'} />;
+const CHECK = ({ on }: { on: boolean }) => <Ic name={on ? 'check_circle' : 'remove'} fill={on} size={19} color={on ? 'var(--good)' : 'var(--line-strong)'} />;
 
 const ROWS: { label: string; haply: boolean; note: string }[] = [
   { label: 'Divorce verified against a document', haply: true, note: 'Optional, free, and shown as a badge' },
@@ -36,21 +36,21 @@ export function SwitchPage({ h }: { h: H }) {
   }, []);
 
   return (
-    <div style={{ minHeight: 'var(--app-h)', background: '#FAF7F4' }}>
-      <div style={{ borderBottom: '1px solid #EDE6DF' }}>
+    <div style={{ minHeight: 'var(--app-h)', background: 'var(--cream)' }}>
+      <header style={{ borderBottom: '1px solid var(--line)' }}>
         <div style={{ maxWidth: 1000, margin: '0 auto', padding: '16px clamp(16px,4vw,32px)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <button onClick={h.goHome} style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}>
-            <Logo size={26} color="#e11d48" />
-            <span style={{ fontFamily: serif, fontSize: 19, fontWeight: 700, color: '#211D1A' }}>Haply</span>
+            <Logo size={26} color="var(--brand)" />
+            <span style={{ fontFamily: serif, fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>Haply</span>
           </button>
-          <button onClick={h.openLogin} className="hvc-rose" style={{ background: 'none', border: 'none', color: '#44403C', fontSize: 14, cursor: 'pointer', padding: 0 }}>
+          <button onClick={h.openLogin} className="hvc-rose" style={{ background: 'none', border: 'none', color: 'var(--ink-soft)', fontSize: 14, cursor: 'pointer', padding: 0 }}>
             Log in
           </button>
         </div>
-      </div>
+      </header>
 
-      <div style={{ maxWidth: 780, margin: '0 auto', padding: '56px clamp(16px,4vw,32px) 72px' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#FFF1F2', border: '1px solid #FECDD3', color: '#be123c', padding: '7px 14px', borderRadius: 999, fontSize: 14, fontWeight: 600, marginBottom: 20 }}>
+      <main style={{ maxWidth: 780, margin: '0 auto', padding: '56px clamp(16px,4vw,32px) 72px' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'var(--brand-50)', border: '1px solid var(--brand-200)', color: 'var(--brand-dark)', padding: '7px 14px', borderRadius: 999, fontSize: 14, fontWeight: 600, marginBottom: 20 }}>
           <Ic name="swap_horiz" size={16} />
           For members of sites that are closing
         </div>
@@ -59,24 +59,24 @@ export function SwitchPage({ h }: { h: H }) {
           Your dating site is closing. You don't have to start over alone.
         </h1>
 
-        <p style={{ fontSize: 17, color: '#44403C', lineHeight: 1.7, margin: '0 0 16px' }}>
+        <p style={{ fontSize: 17, color: 'var(--ink-soft)', lineHeight: 1.7, margin: '0 0 16px' }}>
           EliteSingles closed on 30 April 2026, and its parent company — which also runs SilverSingles, JDate and ChristianMingle — entered insolvency
           proceedings earlier this year. If you were paying one of them to meet someone serious, that's a genuinely annoying place to be left.
         </p>
-        <p style={{ fontSize: 17, color: '#44403C', lineHeight: 1.7, margin: '0 0 32px' }}>
+        <p style={{ fontSize: 17, color: 'var(--ink-soft)', lineHeight: 1.7, margin: '0 0 32px' }}>
           Haply is built for one group of people: those who are divorced or separated. Not a general dating app with a filter for it — the whole product
           assumes it.
         </p>
 
-        <div style={{ background: '#fff', border: '1px solid #EDE6DF', borderRadius: 18, padding: 'clamp(20px,4vw,28px)', marginBottom: 28 }}>
+        <div style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 18, padding: 'clamp(20px,4vw,28px)', marginBottom: 28 }}>
           <h2 style={{ fontSize: 17, fontWeight: 700, margin: '0 0 18px' }}>What you get here</h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {ROWS.map((r) => (
               <div key={r.label} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                 <CHECK on={r.haply} />
                 <div>
-                  <div style={{ fontSize: 15, fontWeight: 600, color: '#211D1A' }}>{r.label}</div>
-                  <div style={{ fontSize: 14, color: '#6B645E', marginTop: 2, lineHeight: 1.5 }}>{r.note}</div>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>{r.label}</div>
+                  <div style={{ fontSize: 14, color: 'var(--text-quiet)', marginTop: 2, lineHeight: 1.5 }}>{r.note}</div>
                 </div>
               </div>
             ))}
@@ -86,12 +86,12 @@ export function SwitchPage({ h }: { h: H }) {
         {/* Being straight about our size. The audience for this page has just
             been let down by a platform; overselling would be the fastest way to
             lose them a second time. */}
-        <div style={{ background: '#FFFBEB', border: '1px solid #FDE68A', borderRadius: 16, padding: 'clamp(18px,4vw,24px)', marginBottom: 32 }}>
+        <div style={{ background: 'var(--warn-bg)', border: '1px solid var(--warn-line)', borderRadius: 16, padding: 'clamp(18px,4vw,24px)', marginBottom: 32 }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Ic name="info" fill size={19} color="#b45309" />
+            <Ic name="info" fill size={19} color="var(--warn)" />
             Where we honestly are
           </h2>
-          <p style={{ fontSize: 14.5, color: '#44403C', lineHeight: 1.65, margin: 0 }}>
+          <p style={{ fontSize: 15, color: 'var(--ink-soft)', lineHeight: 1.65, margin: 0 }}>
             We're new, and dating is open in {metroListSentence()} so far. We'd rather be genuinely useful where we've opened than thin
             everywhere, because a dating site with nobody near you is the thing you've just experienced. The community is open wherever you are. If dating
             hasn't reached you, leave your email and we'll tell you when it does. Joining is free, and there's nothing to cancel.
@@ -102,21 +102,21 @@ export function SwitchPage({ h }: { h: H }) {
           <button
             onClick={h.goGetStarted}
             className="hvb-rosedeep"
-            style={{ background: '#e11d48', color: '#fff', border: 'none', borderRadius: 999, padding: '15px 30px', fontSize: 16.5, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}
+            style={{ background: 'var(--brand)', color: '#fff', border: 'none', borderRadius: 999, padding: '15px 30px', fontSize: 17, fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 }}
           >
             Join free
             <Ic name="arrow_forward" size={20} />
           </button>
-          <button onClick={h.goCommunity} className="hvb-cream" style={{ background: '#fff', border: '1px solid #D6CCC2', borderRadius: 999, padding: '15px 26px', fontSize: 16, fontWeight: 600, color: '#211D1A', cursor: 'pointer' }}>
+          <button onClick={h.goCommunity} className="hvb-cream" style={{ background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 999, padding: '15px 26px', fontSize: 16, fontWeight: 600, color: 'var(--ink)', cursor: 'pointer' }}>
             Look around first
           </button>
         </div>
 
-        <p style={{ fontSize: 14, color: '#6B645E', lineHeight: 1.6, margin: '28px 0 0' }}>
+        <p style={{ fontSize: 14, color: 'var(--text-quiet)', lineHeight: 1.6, margin: '28px 0 0' }}>
           Haply is not affiliated with, endorsed by, or connected to EliteSingles, SilverSingles, Spark Networks or any of their brands. Company names are used
           only to describe publicly reported events.
         </p>
-      </div>
+      </main>
     </div>
   );
 }

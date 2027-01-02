@@ -18,6 +18,37 @@
   --app-h: 100vh;
   --app-top: 0px;
   --sheet-h: calc(var(--app-h) - 32px);
+
+  /* Every colour in the app comes from here, so a rebrand is this one block.
+     Contrast is measured on white and --cream; keep text at 4.5:1 or better. */
+  --brand: #e11d48; /* buttons, active items */
+  --brand-dark: #be123c; /* links, text on tints */
+  --brand-50: #fff1f2;
+  --brand-100: #ffe4e6;
+  --brand-200: #fecdd3;
+  --brand-300: #fda4af;
+  --brand-400: #fb7185;
+  --ink: #211d1a; /* main text */
+  --ink-soft: #44403c;
+  --text: #57534e; /* body copy */
+  --text-quiet: #6b645e; /* smallest text */
+  --faint: #766f69; /* placeholders, quiet icons */
+  --on-dark: #b5aea8; /* quiet text on --ink */
+  --line: #ede6df; /* card edges */
+  --line-strong: #d6ccc2; /* button edges */
+  --sand: #f0e9e2;
+  --cream: #faf7f4; /* page */
+  --good: #15803d;
+  --good-text: #166534;
+  --good-bg: #f0fdf4;
+  --good-line: #bbf7d0;
+  --warn: #b45309;
+  --warn-text: #92400e;
+  --warn-bg: #fffbeb;
+  --warn-tint: #fef3c7;
+  --warn-line: #fde68a;
+  --danger: #dc2626;
+
   color-scheme: only light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -34,15 +65,15 @@ body {
 body {
   margin: 0;
   font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  color: #211d1a;
-  background: #faf7f4;
+  color: var(--ink);
+  background: var(--cream);
   -webkit-font-smoothing: antialiased;
 }
 a {
-  color: #e11d48;
+  color: var(--brand-dark);
 }
 a:hover {
-  color: #be123c;
+  color: var(--ink);
 }
 button,
 input,
@@ -51,7 +82,7 @@ textarea {
 }
 input::placeholder,
 textarea::placeholder {
-  color: #a8a29e;
+  color: var(--faint);
 }
 
 /* Material Symbols: .mso outlined, .msf filled */
@@ -115,34 +146,34 @@ textarea::placeholder {
 @media (hover: hover) {
 /* Hover states (inline styles need !important to be overridden) */
 .hvc-rose:hover {
-  color: #e11d48 !important;
+  color: var(--brand-dark) !important;
 }
 .hvc-rose300:hover {
-  color: #fb7185 !important;
+  color: var(--brand-400) !important;
 }
 .hvc-ink:hover {
-  color: #211d1a !important;
+  color: var(--ink) !important;
 }
 .hvb-sand:hover {
-  background: #f0e9e2 !important;
+  background: var(--sand) !important;
 }
 .hvb-rosedeep:hover {
-  background: #be123c !important;
+  background: var(--brand-dark) !important;
 }
 .hvb-rose:hover {
-  background: #e11d48 !important;
+  background: var(--brand) !important;
 }
 .hvb-rose50:hover {
-  background: #fff1f2 !important;
+  background: var(--brand-50) !important;
 }
 .hvb-rose100:hover {
-  background: #ffe4e6 !important;
+  background: var(--brand-100) !important;
 }
 .hvb-cream:hover {
-  background: #faf7f4 !important;
+  background: var(--cream) !important;
 }
 .hvb-ink2:hover {
-  background: #44403c !important;
+  background: var(--ink-soft) !important;
 }
 .hvb-white30:hover {
   background: rgba(255, 255, 255, 0.3) !important;
@@ -156,21 +187,21 @@ textarea::placeholder {
 }
 .hv-groupcard:hover {
   box-shadow: 0 12px 24px -10px rgba(33, 29, 26, 0.15) !important;
-  border-color: #fecdd3 !important;
+  border-color: var(--brand-200) !important;
 }
 .hv-matchcard:hover {
   box-shadow: 0 8px 20px -8px rgba(33, 29, 26, 0.18) !important;
-  border-color: #fecdd3 !important;
+  border-color: var(--brand-200) !important;
 }
 }
 
 /* Focus states for inputs */
 .fcb-rose:focus {
-  border-color: #e11d48 !important;
+  border-color: var(--brand) !important;
   background: #fff !important;
 }
 .fc-rose:focus {
-  border-color: #e11d48 !important;
+  border-color: var(--brand) !important;
 }
 
 /* Primary dashboard navigation.
@@ -194,11 +225,11 @@ textarea::placeholder {
 @media (hover: hover) {
   .dash-tab:hover:not([data-on='1']) {
     background: rgba(225, 27, 72, 0.08) !important;
-    color: #be123c !important;
+    color: var(--brand-dark) !important;
   }
 }
 .dash-tab:focus-visible {
-  outline: 2px solid #e11d48;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
 }
 
@@ -395,7 +426,7 @@ input[type='date']::-webkit-date-and-time-value {
   button.dot::after {
     content: '';
     position: absolute;
-    inset: -17px -4px;
+    inset: -10px 0;
   }
 }
 button,
@@ -407,6 +438,45 @@ a,
 button:focus-visible,
 a:focus-visible,
 [role='button']:focus-visible {
-  outline: 2px solid #e11d48;
+  outline: 2px solid var(--brand);
   outline-offset: 2px;
+}
+
+/* Fields show focus even where an inline style removed the outline. */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--brand) !important;
+  outline-offset: 1px;
+}
+.overlay:focus,
+[data-modal]:focus {
+  outline: none;
+}
+/* A profile card's name is its button; this stretches it over the whole card. */
+.card-open {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 0 !important;
+}
+.card-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

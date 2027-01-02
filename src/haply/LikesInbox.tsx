@@ -33,18 +33,18 @@ export function LikesInbox({ h }: { h: H }) {
 
   if (count === null || count === 0) return null;
 
-  const card: React.CSSProperties = { background: '#fff', border: '1px solid #EDE6DF', borderRadius: 18, padding: 22, marginBottom: 18 };
+  const card: React.CSSProperties = { background: '#fff', border: '1px solid var(--line)', borderRadius: 18, padding: 22, marginBottom: 18 };
 
   if (!isSubscriber) {
     return (
       <div style={card}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-          <Ic name="favorite" fill size={22} color="#e11d48" />
-          <h2 style={{ fontFamily: serif, fontSize: 21, fontWeight: 600, margin: 0 }}>
+          <Ic name="favorite" fill size={22} color="var(--brand)" />
+          <h2 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: 0 }}>
             {count === 1 ? '1 person likes you' : `${count} people like you`}
           </h2>
         </div>
-        <p style={{ color: '#57534E', fontSize: 14.5, lineHeight: 1.6, margin: '0 0 16px' }}>
+        <p style={{ color: 'var(--text)', fontSize: 15, lineHeight: 1.6, margin: '0 0 16px' }}>
           {count === 1 ? 'They have' : "They've"} already said yes.{' '}
           {isNative ? 'Like them back in Discover and you match.' : 'Haply Plus shows you who, so you can decide rather than wait to be found.'}
         </p>
@@ -56,7 +56,7 @@ export function LikesInbox({ h }: { h: H }) {
 
   return (
     <div style={card}>
-      <h2 style={{ fontFamily: serif, fontSize: 21, fontWeight: 600, margin: '0 0 14px' }}>
+      <h2 style={{ fontFamily: serif, fontSize: 22, fontWeight: 600, margin: '0 0 14px' }}>
         {people.length === 1 ? '1 person likes you' : `${people.length} people like you`}
       </h2>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(240px,1fr))', gap: 14 }}>
@@ -64,7 +64,7 @@ export function LikesInbox({ h }: { h: H }) {
           <button
             key={p.id}
             onClick={() => h.doLike(p.id)}
-            style={{ display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', background: '#FAF7F4', border: '1px solid #EDE6DF', borderRadius: 14, padding: 12, cursor: 'pointer' }}
+            style={{ display: 'flex', gap: 12, alignItems: 'center', textAlign: 'left', background: 'var(--cream)', border: '1px solid var(--line)', borderRadius: 14, padding: 12, cursor: 'pointer' }}
           >
             <img src={initialsAvatar(p.name, p.id)} alt="" style={{ width: 52, height: 52, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
             <div style={{ minWidth: 0 }}>
@@ -72,8 +72,8 @@ export function LikesInbox({ h }: { h: H }) {
                 {p.name}
                 {p.age ? `, ${p.age}` : ''}
               </div>
-              {p.city && <div style={{ fontSize: 14, color: '#6B645E' }}>{p.city}</div>}
-              <div style={{ fontSize: 14, color: '#be123c', fontWeight: 600, marginTop: 3 }}>Like back to match</div>
+              {p.city && <div style={{ fontSize: 14, color: 'var(--text-quiet)' }}>{p.city}</div>}
+              <div style={{ fontSize: 14, color: 'var(--brand-dark)', fontWeight: 600, marginTop: 3 }}>Like back to match</div>
             </div>
           </button>
         ))}
@@ -129,7 +129,7 @@ function Upgrade({ h }: { h: H }) {
 
   if (!clientId || !planId) {
     return (
-      <p style={{ background: '#FAF7F4', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: '#57534E', margin: 0, lineHeight: 1.55 }}>
+      <p style={{ background: 'var(--cream)', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: 'var(--text)', margin: 0, lineHeight: 1.55 }}>
         Haply Plus isn't open for sign-ups yet. Nothing is charged and nothing is stored — we'll say so here when it is.
       </p>
     );
@@ -137,7 +137,7 @@ function Upgrade({ h }: { h: H }) {
 
   if (done) {
     return (
-      <p style={{ background: '#F0FDF4', border: '1px solid #BBF7D0', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: '#166534', margin: 0, lineHeight: 1.55 }}>
+      <p style={{ background: 'var(--good-bg)', border: '1px solid var(--good-line)', borderRadius: 12, padding: '12px 14px', fontSize: 14, color: 'var(--good-text)', margin: 0, lineHeight: 1.55 }}>
         Thanks — PayPal has your subscription. It can take a moment to confirm; refresh and these names will be here.
       </p>
     );
