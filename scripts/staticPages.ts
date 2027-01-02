@@ -104,8 +104,8 @@ p{margin:0 0 17px}
 ul,ol{margin:0 0 20px;padding-left:22px}
 li{margin-bottom:9px}
 .note{background:#fff;border:1px solid var(--line);border-left:3px solid var(--rose);border-radius:0 12px 12px 0;padding:18px 20px;margin:26px 0}
-.note h4{margin:0 0 6px;font-size:15px;color:var(--ink)}
-.note p{margin:0;font-size:15px}
+.note .nt{font-weight:700;margin:0 0 6px;font-size:15px;color:var(--ink)}
+.note p:not(.nt){margin:0;font-size:15px}
 .faq{margin:26px 0 8px}
 .faq details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
 .faq summary{font-weight:700;color:var(--ink);cursor:pointer;font-size:16px}
@@ -200,7 +200,7 @@ function legalPage(kind: 'privacy' | 'terms'): EmittedFile[] {
 <div class="legal">
 ${sections.map((s) => `<h2>${esc(s.heading)}</h2>\n<p>${esc(s.body)}</p>`).join('\n')}
 </div>
-<div class="note"><h4>The other document</h4><p>${
+<div class="note"><p class="nt">The other document</p><p>${
     isPrivacy
       ? `This policy sits alongside our <a href="/terms">Terms of Service</a>, which set out what a verification badge does and does not mean.`
       : `These terms sit alongside our <a href="/privacy">Privacy Policy</a>, which sets out what we collect and how long we keep it.`
@@ -245,7 +245,7 @@ function renderBlock(b: Block): string {
     case 'ol':
       return `<ol>${b.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ol>`;
     case 'note':
-      return `<div class="note"><h4>${esc(b.heading)}</h4><p>${esc(b.text)}</p></div>`;
+      return `<div class="note"><p class="nt">${esc(b.heading)}</p><p>${esc(b.text)}</p></div>`;
     case 'faq':
       // <details> rather than a script toggle: it works with JS disabled, which
       // is the entire premise of these pages, and it is keyboard accessible for

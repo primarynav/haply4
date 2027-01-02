@@ -27,7 +27,7 @@ export const STAGES: StageMeta[] = [
   {
     value: 'separated',
     label: 'Just separated',
-    blurb: "It's recent. I'm still working out what daily life looks like.",
+    blurb: "It's recent. I'm still working out the day to day.",
     icon: 'filter_drama',
     datingAvailable: false,
     leadWith: 'community'
@@ -35,7 +35,7 @@ export const STAGES: StageMeta[] = [
   {
     value: 'healing',
     label: 'Finding my feet',
-    blurb: "Past the worst of it. Rebuilding, not looking to date yet.",
+    blurb: "I'm past the worst of it, but not looking to date yet.",
     icon: 'self_improvement',
     datingAvailable: false,
     leadWith: 'community'
@@ -43,7 +43,7 @@ export const STAGES: StageMeta[] = [
   {
     value: 'ready',
     label: 'Open to dating',
-    blurb: "I'd like to meet someone when the right person comes along.",
+    blurb: "I'd like to meet someone. No rush.",
     icon: 'favorite',
     datingAvailable: true,
     leadWith: 'dating'

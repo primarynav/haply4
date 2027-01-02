@@ -94,22 +94,22 @@ export const HERO_SLIDES: HeroSlide[] = [
     src: '/images/hero-1.jpg',
     alt: 'Two people talking and smiling over coffee at a café window',
     label: 'Coffee',
-    caption: 'Coffee that turns into three hours',
-    sub: 'Dating Again · a community favorite'
+    caption: 'Coffee that runs long',
+    sub: 'Dating, when you’re ready'
   },
   {
     src: '/images/hero-2.jpg',
     alt: 'A couple laughing together outdoors',
     label: 'Laughing',
-    caption: 'Someone who laughs at the same things',
-    sub: 'Community · your people'
+    caption: 'Someone who gets the joke',
+    sub: 'Good company'
   },
   {
     src: '/images/hero-3.jpg',
     alt: 'A couple walking together at golden hour',
     label: 'Walks',
-    caption: 'Long walks, no explaining needed',
-    sub: 'City groups · real meetups'
+    caption: 'A walk and a real talk',
+    sub: 'City groups, coming soon'
   }
 ];
 
@@ -274,9 +274,9 @@ export const GROUPS: CityGroup[] = [
 ];
 
 export const EVENTS: HaplyEvent[] = [
-  { name: 'Dinner clubs', sub: 'Meet over a good meal', icon: 'restaurant' },
-  { name: 'Group hikes', sub: 'Fresh air with your people', icon: 'hiking' },
-  { name: 'Book clubs', sub: 'New chapters, literally', icon: 'menu_book' }
+  { name: 'Dinner clubs', sub: 'A table for more than one', icon: 'restaurant' },
+  { name: 'Group hikes', sub: 'Easy pace, good company', icon: 'hiking' },
+  { name: 'Book clubs', sub: 'Read it, or just come for the talk', icon: 'menu_book' }
 ];
 
 /** Lightweight respectful-language screen — placeholder for server-side moderation bots. */

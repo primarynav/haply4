@@ -234,7 +234,7 @@ export async function loadProfile(uid: string): Promise<LoadedProfile | 'missing
         intro: data.intro ?? undefined,
         customIntro: data.custom_intro ?? undefined
       },
-      datingOn: data.dating_on ?? true,
+      datingOn: data.dating_on ?? false,
       communityOn: data.community_on ?? true,
       verification: {
         divorceVerified: data.divorce_verified ?? false,

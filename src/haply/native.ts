@@ -75,3 +75,39 @@ export function startDeviceFit(): void {
   // The setting can change while the app waits in the background.
   document.addEventListener('visibilitychange', () => !document.hidden && textSize());
 }
+
+/**
+ * Keyboard and screen reader care for every dialog, in one place: focus moves
+ * into the newest one, Tab stays inside it, and focus returns to where the
+ * person was when it closes.
+ */
+export function startDialogFocus(): void {
+  const open: { el: HTMLElement; from: HTMLElement | null }[] = [];
+  const sync = () => {
+    while (open.length && !open[open.length - 1].el.isConnected) {
+      const { from } = open.pop()!;
+      if (from?.isConnected) from.focus({ preventScroll: true });
+    }
+    for (const el of document.querySelectorAll<HTMLElement>('.overlay, [data-modal]')) {
+      if (open.some((o) => o.el === el)) continue;
+      open.push({ el, from: document.activeElement as HTMLElement | null });
+      // The dialog itself, not its first field, so a phone's keyboard stays down.
+      el.tabIndex = -1;
+      if (!el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    }
+  };
+  new MutationObserver(sync).observe(document.body, { childList: true, subtree: true });
+  document.addEventListener('keydown', (e) => {
+    const top = open[open.length - 1]?.el;
+    if (e.key !== 'Tab' || !top) return;
+    const stops = [...top.querySelectorAll<HTMLElement>('button, a[href], input, select, textarea, [tabindex="0"]')].filter((x) => !x.hasAttribute('disabled') && x.offsetParent !== null);
+    if (!stops.length) return;
+    const first = stops[0];
+    const last = stops[stops.length - 1];
+    const at = document.activeElement as HTMLElement;
+    if (!top.contains(at) || at === top || (e.shiftKey ? at === first : at === last)) {
+      e.preventDefault();
+      (e.shiftKey ? last : first).focus();
+    }
+  });
+}
