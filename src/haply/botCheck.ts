@@ -69,6 +69,8 @@ export async function botCheckToken(): Promise<string | undefined> {
       sitekey: SITE_KEY,
       execution: 'execute',
       appearance: 'interaction-only',
+      // The normal box needs 300px, more than a phone leaves it here.
+      size: box.clientWidth < 300 ? 'compact' : 'flexible',
       callback: (t: string) => finish(t),
       'error-callback': () => {
         finish();
